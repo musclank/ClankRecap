@@ -5,22 +5,24 @@ ClankRecap turns long-form information into a clear, useful overview.
 ## Product foundation
 
 - Universal text input for articles, transcripts, conversations, notes, and research
-- Recap, key-insight, and content-structure views
+- AI-generated recap, key insights, and content structure
 - Browser-local saved recap library
 - Responsive dark interface
-- No API key, database, or account required for the first preview
+- No separate AI-provider API key required
+
+## AI processing
+
+The app calls a small server-side endpoint at `/api/recap`, which uses the Cloudflare Workers AI binding and the `@cf/google/gemma-4-26b-a4b-it` model.
+
+The Wrangler configuration declares the `AI` binding. No third-party API key is stored in the app. Source text is sent to Cloudflare Workers AI when a user requests an AI recap; the local preview is used if the AI service is unavailable.
+
+Source material is currently limited to 20,000 characters per request. Workers AI usage is subject to Cloudflare account limits and charges. Review the current Workers AI pricing and usage in your Cloudflare dashboard before inviting public traffic.
 
 ## Runtime and hosting
 
 Production target: **Cloudflare Workers**.
 
-The current Next.js application is configured with the OpenNext Cloudflare adapter. This keeps the existing Next.js App Router code and prepares it for the Workers runtime.
-
-Cloudflare currently recommends vinext for new Next.js applications. OpenNext remains a documented deployment path and is used here to preserve the existing Next.js project with minimal changes. Revisit vinext if a compatibility or maintenance reason makes migration worthwhile.
-
-## Preview limitation
-
-The current recap generator is a lightweight extractive browser-side preview. It does not call an AI model and does not fetch or parse external URLs. This keeps the first version simple and private while the product experience is validated.
+The Next.js application uses the OpenNext Cloudflare adapter to run the App Router on Workers.
 
 ## Local development
 
@@ -28,6 +30,8 @@ The current recap generator is a lightweight extractive browser-side preview. It
 npm install
 npm run dev
 ```
+
+Workers AI does not run as a local mock. The configured remote binding calls Cloudflare's service, so AI requests made during local development also use your Cloudflare account and may incur usage charges.
 
 ## Test on the Cloudflare Workers runtime
 
@@ -43,13 +47,13 @@ Authenticate Wrangler with your Cloudflare account, then run:
 npm run deploy
 ```
 
-You can also connect this GitHub repository to Cloudflare Workers Builds. Use `npx opennextjs-cloudflare build` as the build command and `npx opennextjs-cloudflare deploy` as the deploy command.
+Cloudflare Workers Builds can also deploy this repository using `npm run deploy`.
 
 ## Next product milestones
 
-1. Add a server-side AI provider behind a small, replaceable interface.
-2. Add safe URL ingestion for supported public pages.
-3. Add transcript and file import.
+1. Add safe URL ingestion for supported public pages.
+2. Add transcript and file import.
+3. Add abuse protection before opening AI generation to unrestricted public traffic.
 4. Add persistent accounts and synced archives only when needed.
 
 ## Stack
@@ -58,5 +62,6 @@ You can also connect this GitHub repository to Cloudflare Workers Builds. Use `n
 - React
 - TypeScript
 - OpenNext Cloudflare adapter
+- Cloudflare Workers AI
 - Cloudflare Workers
 - Plain CSS
