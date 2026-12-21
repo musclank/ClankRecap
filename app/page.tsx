@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Recap = { id: string; title: string; source: string; summary: string; points: string[]; date: string };
 
@@ -48,6 +48,19 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<"recap" | "insights" | "timeline">("recap");
   const [result, setResult] = useState<Recap | null>(null);
   const [saved, setSaved] = useState<Recap[]>([]);
+  const [libraryReady, setLibraryReady] = useState(false);
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("clankrecap-library");
+      if (stored) setSaved(JSON.parse(stored) as Recap[]);
+    } catch {
+      localStorage.removeItem("clankrecap-library");
+    }
+    setLibraryReady(true);
+  }, []);
+  useEffect(() => {
+    if (libraryReady) localStorage.setItem("clankrecap-library", JSON.stringify(saved));
+  }, [saved, libraryReady]);
   const [showLibrary, setShowLibrary] = useState(false);
   const wordCount = useMemo(() => content.trim() ? content.trim().split(/\s+/).length : 0, [content]);
 
@@ -87,10 +100,10 @@ export default function Home() {
       </section>
 
       <section className="workspace" id="workspace">
-        <div className="section-heading"><div><span className="kicker">THE WORKSPACE</span><h2>Bring the context.</h2></div><span className="step-label">INPUT <b>→</b> CLARITY</span></div>
+        <div className="section-heading"><div><span className="kicker">THE WORKSPACE</span><h2>Bring the context.</h2></div><span className="step-label">INPUT TO CLARITY</span></div>
         <div className="workspace-grid">
           <div className="input-panel panel">
-            <div className="panel-top"><div><span className="panel-index">01</span><h3>Source material</h3></div><span className="live-label">READY</span></div>
+            <div className="panel-top"><div><h3>Source material</h3></div><span className="live-label">READY</span></div>
             <label htmlFor="source-title">TITLE <span>OPTIONAL</span></label>
             <input id="source-title" value={title} onChange={e => setTitle(e.target.value)} placeholder="Give this a name..." />
             <label htmlFor="source-type">SOURCE <span>OPTIONAL</span></label>
@@ -104,7 +117,7 @@ export default function Home() {
           </div>
 
           <div className="output-panel panel">
-            <div className="panel-top"><div><span className="panel-index">02</span><h3>Your clarity report</h3></div><span className={result ? "live-label complete" : "live-label"}>{result ? "GENERATED" : "AWAITING INPUT"}</span></div>
+            <div className="panel-top"><div><h3>Your clarity report</h3></div><span className={result ? "live-label complete" : "live-label"}>{result ? "GENERATED" : "AWAITING INPUT"}</span></div>
             {result ? <>
               <div className="result-title"><span className="result-source">{result.source} · {result.date}</span><h3>{result.title}</h3></div>
               <div className="tabs" role="tablist"><button className={activeTab === "recap" ? "active" : ""} onClick={() => setActiveTab("recap")}>Recap</button><button className={activeTab === "insights" ? "active" : ""} onClick={() => setActiveTab("insights")}>Key insights</button><button className={activeTab === "timeline" ? "active" : ""} onClick={() => setActiveTab("timeline")}>Structure</button></div>
@@ -118,7 +131,7 @@ export default function Home() {
         </div>
       </section>
 
-      {showLibrary && <section className="library-panel panel"><div className="panel-top"><div><span className="panel-index">03</span><h3>Your saved recaps</h3></div><button className="clear-button" onClick={() => setShowLibrary(false)}>Close</button></div>{saved.length ? saved.map(item => <button className="saved-item" key={item.id} onClick={() => { setResult(item); setTitle(item.title); setShowLibrary(false); }}>{item.title}<span>{item.date}</span></button>) : <p className="library-empty">Your library is empty. Save a recap to keep it close.</p>}</section>}
+      {showLibrary && <section className="library-panel panel"><div className="panel-top"><div><h3>Your saved recaps</h3></div><button className="clear-button" onClick={() => setShowLibrary(false)}>Close</button></div>{saved.length ? saved.map(item => <button className="saved-item" key={item.id} onClick={() => { setResult(item); setTitle(item.title); setShowLibrary(false); }}>{item.title}<span>{item.date}</span></button>) : <p className="library-empty">Your library is empty. Save a recap to keep it close.</p>}</section>}
 
       <section className="how-section" id="how"><span className="kicker">A BETTER WAY TO CONSUME INFORMATION</span><h2>From overload to <em>overview.</em></h2><div className="feature-grid"><article><span className="feature-number">A</span><h3>Capture anything</h3><p>Start with text from an article, transcript, meeting, research, or conversation.</p></article><article><span className="feature-number">B</span><h3>Find the signal</h3><p>Surface the central message and the details worth remembering.</p></article><article><span className="feature-number">C</span><h3>Keep the insight</h3><p>Save useful recaps in a lightweight personal library.</p></article></div></section>
       <footer><a className="brand footer-brand" href="#"><span className="brand-mark">c<span>.</span></span><span>clank<span className="brand-light">recap</span></span></a><span>MAKE ROOM FOR WHAT MATTERS.</span><span>© 2026 CLANKRECAP</span></footer>
