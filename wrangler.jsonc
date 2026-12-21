@@ -3,10 +3,16 @@
   "name": "clankrecap",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-21",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
+  },
+  "ai": {
+    "binding": "AI",
+    "remote": true
   },
   "observability": {
     "enabled": true
