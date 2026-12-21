@@ -18,8 +18,6 @@ For every UI, visual, user-facing copy, or code-comment task:
 5. Preserve accessibility, keyboard behavior, responsive layouts, and meaningful loading, empty, success, and error states.
 6. Run the available relevant checks before reporting completion. State clearly when a check could not be run.
 
-The active anti-slop mode for this project session is DURING: apply the rules while planning and implementing, not only as a final audit.
-
 ## Code quality
 
 - Keep TypeScript types explicit where they improve safety.
