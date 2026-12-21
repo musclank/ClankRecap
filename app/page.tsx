@@ -37,7 +37,8 @@ function makeRecap(raw: string, title: string, source: string): Recap {
     source: source.trim() || "Pasted content",
     summary: summary || "Add more content to create a recap.",
     points: points.length ? points : ["Add more content to extract key points."],
-    date: new Date().toLocaleDateString()
+    date: new Date().toLocaleDateString(),
+    engine: "local"
   };
 }
 
@@ -48,7 +49,9 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<"recap" | "insights" | "timeline">("recap");
   const [result, setResult] = useState<Recap | null>(null);
   const [saved, setSaved] = useState<Recap[]>([]);
-  const [libraryReady, setLibraryReady] = useState(false);\n  const [isGenerating, setIsGenerating] = useState(false);\n  const [generationError, setGenerationError] = useState("");
+  const [libraryReady, setLibraryReady] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generationError, setGenerationError] = useState("");
   useEffect(() => {
     try {
       const stored = localStorage.getItem("clankrecap-library");
@@ -64,11 +67,26 @@ export default function Home() {
   const [showLibrary, setShowLibrary] = useState(false);
   const wordCount = useMemo(() => content.trim() ? content.trim().split(/\s+/).length : 0, [content]);
 
-  function generate() {
-    if (!content.trim()) return;
-    const next = makeRecap(content, title, source);
-    setResult(next);
-    setActiveTab("recap");
+  async function generate() {
+    if (!content.trim() || isGenerating) return;
+    setIsGenerating(true);
+    setGenerationError("");
+    try {
+      const response = await fetch("/api/recap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content, title, source })
+      });
+      const payload = await response.json() as { recap?: Recap; error?: string };
+      if (!response.ok || !payload.recap) throw new Error(payload.error || "AI recap is unavailable.");
+      setResult(payload.recap);
+    } catch (error) {
+      setResult(makeRecap(content, title, source));
+      setGenerationError((error instanceof Error ? error.message : "AI recap is unavailable.") + " Showing a local preview instead.");
+    } finally {
+      setActiveTab("recap");
+      setIsGenerating(false);
+    }
   }
 
   function save() {
@@ -112,8 +130,8 @@ export default function Home() {
             <textarea id="source-content" value={content} onChange={e => setContent(e.target.value)} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
             <div className="input-footer"><span>{wordCount.toLocaleString()} words</span><button className="clear-button" onClick={() => { setContent(""); setResult(null); }}>Clear input</button></div>
             <div className="sample-row"><span>TRY A SAMPLE</span><button onClick={() => loadSample(0)}>AI article</button><button onClick={() => loadSample(1)}>Meeting notes</button></div>
-            <button className="primary-button" onClick={generate} disabled={!content.trim()}><span>Generate recap</span><span className="button-symbol">✳</span></button>
-            <p className="privacy-note"><span>◈</span> Preview runs locally in your browser. Your text is not uploaded.</p>
+            <button className="primary-button" onClick={generate} disabled={!content.trim() || isGenerating}><span>{isGenerating ? "Generating with AI..." : "Generate AI recap"}</span><span className="button-symbol">✳</span></button>
+            <p className="privacy-note"><span>◈</span> AI processing sends your source text to Cloudflare Workers AI.</p>
           </div>
 
           <div className="output-panel panel">
