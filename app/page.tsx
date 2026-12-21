@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-type Recap = { id: string; title: string; source: string; summary: string; points: string[]; date: string };
+type Recap = { id: string; title: string; source: string; summary: string; points: string[]; structure?: string[]; date: string; engine?: "ai" | "local" };
 
 const samples = [
   {
@@ -48,7 +48,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<"recap" | "insights" | "timeline">("recap");
   const [result, setResult] = useState<Recap | null>(null);
   const [saved, setSaved] = useState<Recap[]>([]);
-  const [libraryReady, setLibraryReady] = useState(false);
+  const [libraryReady, setLibraryReady] = useState(false);\n  const [isGenerating, setIsGenerating] = useState(false);\n  const [generationError, setGenerationError] = useState("");
   useEffect(() => {
     try {
       const stored = localStorage.getItem("clankrecap-library");
@@ -89,7 +89,7 @@ export default function Home() {
       <header className="topbar">
         <a className="brand" href="#" aria-label="ClankRecap home"><span className="brand-mark">c<span>.</span></span><span>clank<span className="brand-light">recap</span></span></a>
         <nav className="topnav"><a href="#workspace">Workspace</a><a href="#how">How it works</a><button className="library-button" onClick={() => setShowLibrary(v => !v)}>Library <span className="count">{saved.length}</span></button></nav>
-        <div className="top-status"><span className="status-dot" /> Local preview</div>
+        <div className="top-status"><span className="status-dot" /> AI WORKSPACE</div>
       </header>
 
       <section className="hero">
@@ -123,9 +123,9 @@ export default function Home() {
               <div className="tabs" role="tablist"><button className={activeTab === "recap" ? "active" : ""} onClick={() => setActiveTab("recap")}>Recap</button><button className={activeTab === "insights" ? "active" : ""} onClick={() => setActiveTab("insights")}>Key insights</button><button className={activeTab === "timeline" ? "active" : ""} onClick={() => setActiveTab("timeline")}>Structure</button></div>
               {activeTab === "recap" && <div className="result-body"><span className="result-label">THE SHORT VERSION</span><p>{result.summary}</p></div>}
               {activeTab === "insights" && <div className="result-body"><span className="result-label">WHAT MATTERS</span><ul>{result.points.map((point, i) => <li key={i}>{point}</li>)}</ul></div>}
-              {activeTab === "timeline" && <div className="result-body"><span className="result-label">CONTENT FLOW</span><div className="timeline">{result.points.map((point, i) => <div className="timeline-item" key={i}><span>{String(i + 1).padStart(2, "0")}</span><p>{point}</p></div>)}</div></div>}
+              {activeTab === "timeline" && <div className="result-body"><span className="result-label">CONTENT FLOW</span><div className="timeline">{(result.structure ?? result.points).map((point, i) => <div className="timeline-item" key={i}><span>{String(i + 1).padStart(2, "0")}</span><p>{point}</p></div>)}</div></div>}
               <div className="result-actions"><button className="save-button" onClick={save}>{saved.some(item => item.id === result.id) ? "Saved to library" : "Save to library"}</button><button className="copy-button" onClick={() => navigator.clipboard?.writeText(result.title + "\n\n" + result.summary + "\n\n" + result.points.map(p => "• " + p).join("\n"))}>Copy recap</button></div>
-              <p className="preview-disclaimer">Local extractive preview · Not an AI-generated analysis yet</p>
+              {generationError && <p className="preview-disclaimer">{generationError}</p>}\n              <p className="preview-disclaimer">{result.engine === "ai" ? "AI-generated recap · Powered by Cloudflare Workers AI" : "Local extractive preview · AI service is not connected"}</p>
             </> : <div className="empty-state"><div className="empty-orbit"><span>✳</span></div><h3>Your next insight<br />starts here.</h3><p>Drop in any content and your recap will appear in this space.</p><div className="empty-lines"><i /><i /><i /></div><span className="empty-caption">WAITING FOR SOURCE MATERIAL</span></div>}
           </div>
         </div>
