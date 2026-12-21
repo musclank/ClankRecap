@@ -16,7 +16,7 @@ The app calls a small server-side endpoint at `/api/recap`, which uses the Cloud
 
 The Wrangler configuration declares the `AI` binding. No third-party API key is stored in the app. Source text is sent to Cloudflare Workers AI when a user requests an AI recap; the local preview is used if the AI service is unavailable.
 
-Source material is currently limited to 20,000 characters per request. Workers AI usage is subject to Cloudflare account limits and charges. Review the current Workers AI pricing and usage in your Cloudflare dashboard before inviting public traffic.
+Source material is currently limited to 20,000 characters per request. The endpoint validates JSON input, rejects cross-origin browser requests, caps output fields, and disables response caching. These checks are not a substitute for request rate limiting or bot protection. Configure a Cloudflare WAF rate-limiting rule for `/api/recap` before opening the service to unrestricted public traffic. Workers AI usage is subject to Cloudflare account limits and charges. Review current pricing and usage in your Cloudflare dashboard.
 
 ## Runtime and hosting
 
