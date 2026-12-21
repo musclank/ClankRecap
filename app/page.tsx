@@ -1,0 +1,127 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+type Recap = { id: string; title: string; source: string; summary: string; points: string[]; date: string };
+
+const samples = [
+  {
+    title: "The future of artificial intelligence",
+    source: "Sample article",
+    text: "Artificial intelligence is changing how people work, learn, and create. Modern AI systems can process large amounts of information and help people discover patterns that would otherwise take hours to find. The most useful applications do not replace human judgment; they make it easier to focus attention on decisions that matter. Teams are adopting AI for research, customer support, software development, and education. At the same time, reliability, privacy, and transparency remain important challenges. Organizations need clear policies and human review when AI is used for consequential decisions. The next phase of adoption will depend on making these systems useful, understandable, and accessible."
+  },
+  {
+    title: "A product meeting recap",
+    source: "Sample conversation",
+    text: "The team agreed to simplify onboarding before adding new features. The first priority is reducing the number of steps between opening the product and completing the first task. Design will prepare a revised flow by Friday. Engineering will estimate the work after reviewing the prototype. The team also agreed to measure activation and time to first value. A follow-up review is scheduled for next week."
+  }
+];
+
+function sentences(text: string) {
+  return text.replace(/\s+/g, " ").match(/[^.!?]+[.!?]?/g)?.map(s => s.trim()).filter(Boolean) ?? [];
+}
+
+function makeRecap(raw: string, title: string, source: string): Recap {
+  const parts = sentences(raw);
+  const summary = parts.slice(0, Math.min(3, Math.max(1, Math.ceil(parts.length / 4)))).join(" ");
+  const points = parts
+    .map((sentence, index) => ({ sentence, index, score: sentence.split(" ").length }))
+    .filter(item => item.sentence.length > 35)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .sort((a, b) => a.index - b.index)
+    .map(item => item.sentence);
+  return {
+    id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()),
+    title: title.trim() || "Untitled recap",
+    source: source.trim() || "Pasted content",
+    summary: summary || "Add more content to create a recap.",
+    points: points.length ? points : ["Add more content to extract key points."],
+    date: new Date().toLocaleDateString()
+  };
+}
+
+export default function Home() {
+  const [content, setContent] = useState("");
+  const [title, setTitle] = useState("");
+  const [source, setSource] = useState("");
+  const [activeTab, setActiveTab] = useState<"recap" | "insights" | "timeline">("recap");
+  const [result, setResult] = useState<Recap | null>(null);
+  const [saved, setSaved] = useState<Recap[]>([]);
+  const [showLibrary, setShowLibrary] = useState(false);
+  const wordCount = useMemo(() => content.trim() ? content.trim().split(/\s+/).length : 0, [content]);
+
+  function generate() {
+    if (!content.trim()) return;
+    const next = makeRecap(content, title, source);
+    setResult(next);
+    setActiveTab("recap");
+  }
+
+  function save() {
+    if (!result || saved.some(item => item.id === result.id)) return;
+    setSaved(current => [result, ...current]);
+  }
+
+  function loadSample(index: number) {
+    const sample = samples[index];
+    setTitle(sample.title);
+    setSource(sample.source);
+    setContent(sample.text);
+    setResult(null);
+  }
+
+  return (
+    <main className="shell">
+      <header className="topbar">
+        <a className="brand" href="#" aria-label="ClankRecap home"><span className="brand-mark">c<span>.</span></span><span>clank<span className="brand-light">recap</span></span></a>
+        <nav className="topnav"><a href="#workspace">Workspace</a><a href="#how">How it works</a><button className="library-button" onClick={() => setShowLibrary(v => !v)}>Library <span className="count">{saved.length}</span></button></nav>
+        <div className="top-status"><span className="status-dot" /> Local preview</div>
+      </header>
+
+      <section className="hero">
+        <div className="eyebrow"><span className="spark">✳</span> YOUR PERSONAL CLARITY ENGINE</div>
+        <h1>Less scrolling.<br /><em>More understanding.</em></h1>
+        <p className="hero-copy">Turn long content into the things that matter.<br className="desktop-break" /> One clear recap, ready when you are.</p>
+        <div className="hero-tags"><span>ARTICLES</span><i /> <span>VIDEOS</span><i /> <span>CONVERSATIONS</span><i /> <span>RESEARCH</span></div>
+      </section>
+
+      <section className="workspace" id="workspace">
+        <div className="section-heading"><div><span className="kicker">THE WORKSPACE</span><h2>Bring the context.</h2></div><span className="step-label">INPUT <b>→</b> CLARITY</span></div>
+        <div className="workspace-grid">
+          <div className="input-panel panel">
+            <div className="panel-top"><div><span className="panel-index">01</span><h3>Source material</h3></div><span className="live-label">READY</span></div>
+            <label htmlFor="source-title">TITLE <span>OPTIONAL</span></label>
+            <input id="source-title" value={title} onChange={e => setTitle(e.target.value)} placeholder="Give this a name..." />
+            <label htmlFor="source-type">SOURCE <span>OPTIONAL</span></label>
+            <input id="source-type" value={source} onChange={e => setSource(e.target.value)} placeholder="Article, video, meeting, thread..." />
+            <label htmlFor="source-content">PASTE YOUR CONTENT</label>
+            <textarea id="source-content" value={content} onChange={e => setContent(e.target.value)} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
+            <div className="input-footer"><span>{wordCount.toLocaleString()} words</span><button className="clear-button" onClick={() => { setContent(""); setResult(null); }}>Clear input</button></div>
+            <div className="sample-row"><span>TRY A SAMPLE</span><button onClick={() => loadSample(0)}>AI article</button><button onClick={() => loadSample(1)}>Meeting notes</button></div>
+            <button className="primary-button" onClick={generate} disabled={!content.trim()}><span>Generate recap</span><span className="button-symbol">✳</span></button>
+            <p className="privacy-note"><span>◈</span> Preview runs locally in your browser. Your text is not uploaded.</p>
+          </div>
+
+          <div className="output-panel panel">
+            <div className="panel-top"><div><span className="panel-index">02</span><h3>Your clarity report</h3></div><span className={result ? "live-label complete" : "live-label"}>{result ? "GENERATED" : "AWAITING INPUT"}</span></div>
+            {result ? <>
+              <div className="result-title"><span className="result-source">{result.source} · {result.date}</span><h3>{result.title}</h3></div>
+              <div className="tabs" role="tablist"><button className={activeTab === "recap" ? "active" : ""} onClick={() => setActiveTab("recap")}>Recap</button><button className={activeTab === "insights" ? "active" : ""} onClick={() => setActiveTab("insights")}>Key insights</button><button className={activeTab === "timeline" ? "active" : ""} onClick={() => setActiveTab("timeline")}>Structure</button></div>
+              {activeTab === "recap" && <div className="result-body"><span className="result-label">THE SHORT VERSION</span><p>{result.summary}</p></div>}
+              {activeTab === "insights" && <div className="result-body"><span className="result-label">WHAT MATTERS</span><ul>{result.points.map((point, i) => <li key={i}>{point}</li>)}</ul></div>}
+              {activeTab === "timeline" && <div className="result-body"><span className="result-label">CONTENT FLOW</span><div className="timeline">{result.points.map((point, i) => <div className="timeline-item" key={i}><span>{String(i + 1).padStart(2, "0")}</span><p>{point}</p></div>)}</div></div>}
+              <div className="result-actions"><button className="save-button" onClick={save}>{saved.some(item => item.id === result.id) ? "Saved to library" : "Save to library"}</button><button className="copy-button" onClick={() => navigator.clipboard?.writeText(result.title + "\n\n" + result.summary + "\n\n" + result.points.map(p => "• " + p).join("\n"))}>Copy recap</button></div>
+              <p className="preview-disclaimer">Local extractive preview · Not an AI-generated analysis yet</p>
+            </> : <div className="empty-state"><div className="empty-orbit"><span>✳</span></div><h3>Your next insight<br />starts here.</h3><p>Drop in any content and your recap will appear in this space.</p><div className="empty-lines"><i /><i /><i /></div><span className="empty-caption">WAITING FOR SOURCE MATERIAL</span></div>}
+          </div>
+        </div>
+      </section>
+
+      {showLibrary && <section className="library-panel panel"><div className="panel-top"><div><span className="panel-index">03</span><h3>Your saved recaps</h3></div><button className="clear-button" onClick={() => setShowLibrary(false)}>Close</button></div>{saved.length ? saved.map(item => <button className="saved-item" key={item.id} onClick={() => { setResult(item); setTitle(item.title); setShowLibrary(false); }}>{item.title}<span>{item.date}</span></button>) : <p className="library-empty">Your library is empty. Save a recap to keep it close.</p>}</section>}
+
+      <section className="how-section" id="how"><span className="kicker">A BETTER WAY TO CONSUME INFORMATION</span><h2>From overload to <em>overview.</em></h2><div className="feature-grid"><article><span className="feature-number">A</span><h3>Capture anything</h3><p>Start with text from an article, transcript, meeting, research, or conversation.</p></article><article><span className="feature-number">B</span><h3>Find the signal</h3><p>Surface the central message and the details worth remembering.</p></article><article><span className="feature-number">C</span><h3>Keep the insight</h3><p>Save useful recaps in a lightweight personal library.</p></article></div></section>
+      <footer><a className="brand footer-brand" href="#"><span className="brand-mark">c<span>.</span></span><span>clank<span className="brand-light">recap</span></span></a><span>MAKE ROOM FOR WHAT MATTERS.</span><span>© 2026 CLANKRECAP</span></footer>
+    </main>
+  );
+}
