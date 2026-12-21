@@ -61,9 +61,10 @@ export default function Home() {
         setSaved(Array.isArray(parsed) ? parsed.filter((item): item is Recap => Boolean(item && typeof item === "object" && typeof item.id === "string" && typeof item.title === "string" && typeof item.summary === "string" && Array.isArray(item.points))) : []);
       }
     } catch {
-      localStorage.removeItem("clankrecap-library");
+      setSaved([]);
+    } finally {
+      setLibraryReady(true);
     }
-    setLibraryReady(true);
   }, []);
   useEffect(() => {
     if (libraryReady) localStorage.setItem("clankrecap-library", JSON.stringify(saved));
@@ -142,9 +143,9 @@ export default function Home() {
           <div className="input-panel panel">
             <div className="panel-top"><div><h3>Source material</h3></div><span className="live-label">READY</span></div>
             <label htmlFor="source-title">TITLE <span>OPTIONAL</span></label>
-            <input id="source-title" value={title} onChange={e => setTitle(e.target.value)} placeholder="Give this a name..." />
+            <input id="source-title" maxLength={160} value={title} onChange={e => setTitle(e.target.value)} placeholder="Give this a name..." />
             <label htmlFor="source-type">SOURCE <span>OPTIONAL</span></label>
-            <input id="source-type" value={source} onChange={e => setSource(e.target.value)} placeholder="Article, video, meeting, thread..." />
+            <input id="source-type" maxLength={100} value={source} onChange={e => setSource(e.target.value)} placeholder="Article, video, meeting, thread..." />
             <label htmlFor="source-content">PASTE YOUR CONTENT</label>
             <textarea id="source-content" maxLength={20000} value={content} onChange={e => setContent(e.target.value)} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
             <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setResult(null); setGenerationError(""); setCopied(false); }}>Clear input</button></div>
@@ -157,7 +158,7 @@ export default function Home() {
             <div className="panel-top"><div><h3>Your clarity report</h3></div><span className={result ? "live-label complete" : "live-label"}>{result ? "GENERATED" : "AWAITING INPUT"}</span></div>
             {result ? <>
               <div className="result-title"><span className="result-source">{result.source} · {result.date}</span><h3>{result.title}</h3></div>
-              <div className="tabs" role="tablist"><button id="tab-recap" role="tab" aria-selected={activeTab === "recap"} aria-controls="panel-recap" tabIndex={activeTab === "recap" ? 0 : -1} className={activeTab === "recap" ? "active" : ""} onClick={() => setActiveTab("recap")}>Recap</button><button id="tab-insights" role="tab" aria-selected={activeTab === "insights"} aria-controls="panel-insights" tabIndex={activeTab === "insights" ? 0 : -1} className={activeTab === "insights" ? "active" : ""} onClick={() => setActiveTab("insights")}>Key insights</button><button id="tab-structure" role="tab" aria-selected={activeTab === "timeline"} aria-controls="panel-structure" tabIndex={activeTab === "timeline" ? 0 : -1} className={activeTab === "timeline" ? "active" : ""} onClick={() => setActiveTab("timeline")}>Structure</button></div>
+              <div className="tabs" role="tablist"><button id="tab-recap" role="tab" aria-selected={activeTab === "recap"} aria-controls="panel-recap" className={activeTab === "recap" ? "active" : ""} onClick={() => setActiveTab("recap")}>Recap</button><button id="tab-insights" role="tab" aria-selected={activeTab === "insights"} aria-controls="panel-insights" className={activeTab === "insights" ? "active" : ""} onClick={() => setActiveTab("insights")}>Key insights</button><button id="tab-structure" role="tab" aria-selected={activeTab === "timeline"} aria-controls="panel-structure" className={activeTab === "timeline" ? "active" : ""} onClick={() => setActiveTab("timeline")}>Structure</button></div>
               {activeTab === "recap" && <div className="result-body" id="panel-recap" role="tabpanel" aria-labelledby="tab-recap" tabIndex={0}><span className="result-label">THE SHORT VERSION</span><p>{result.summary}</p></div>}
               {activeTab === "insights" && <div className="result-body" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabIndex={0}><span className="result-label">WHAT MATTERS</span><ul>{result.points.map((point, i) => <li key={i}>{point}</li>)}</ul></div>}
               {activeTab === "timeline" && <div className="result-body" id="panel-structure" role="tabpanel" aria-labelledby="tab-structure" tabIndex={0}><span className="result-label">CONTENT FLOW</span><div className="timeline">{(result.structure ?? result.points).map((point, i) => <div className="timeline-item" key={i}><span className="timeline-marker" aria-hidden="true" /><p>{point}</p></div>)}</div></div>}
