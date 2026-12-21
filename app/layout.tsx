@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "ClankRecap — Make sense of everything",
   description: "Turn long content into clear recaps, key insights, and timelines.",
   applicationName: "ClankRecap",
-  metadataBase: new URL("https://clankrecap.vercel.app"),
+  metadataBase: new URL("https://clankrecap.papahjahat9999.workers.dev"),
   openGraph: {
     title: "ClankRecap",
     description: "Less scrolling. More understanding.",
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="id">
       <body>{children}</body>
     </html>
   );
