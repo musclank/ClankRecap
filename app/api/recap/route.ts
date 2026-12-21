@@ -75,6 +75,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       recap: {
+        id: crypto.randomUUID(),
         title: title.trim() || "Untitled recap",
         source: source.trim() || "Pasted content",
         summary: parsed.summary,
