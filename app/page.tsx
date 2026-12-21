@@ -67,7 +67,13 @@ export default function Home() {
     }
   }, []);
   useEffect(() => {
-    if (libraryReady) localStorage.setItem("clankrecap-library", JSON.stringify(saved));
+    if (libraryReady) {
+      try {
+        localStorage.setItem("clankrecap-library", JSON.stringify(saved));
+      } catch {
+        // Keep the workspace usable when browser storage is unavailable or full.
+      }
+    }
   }, [saved, libraryReady]);
   const [showLibrary, setShowLibrary] = useState(false);
   const wordCount = useMemo(() => content.trim() ? content.trim().split(/\s+/).length : 0, [content]);
@@ -76,6 +82,7 @@ export default function Home() {
     if (!content.trim() || isGenerating) return;
     setIsGenerating(true);
     setGenerationError("");
+    setCopied(false);
     try {
       const response = await fetch("/api/recap", {
         method: "POST",
@@ -120,6 +127,7 @@ export default function Home() {
     setContent(sample.text);
     setResult(null);
     setGenerationError("");
+    setCopied(false);
   }
 
   return (
