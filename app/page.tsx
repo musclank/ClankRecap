@@ -127,8 +127,8 @@ export default function Home() {
             <label htmlFor="source-type">SOURCE <span>OPTIONAL</span></label>
             <input id="source-type" value={source} onChange={e => setSource(e.target.value)} placeholder="Article, video, meeting, thread..." />
             <label htmlFor="source-content">PASTE YOUR CONTENT</label>
-            <textarea id="source-content" value={content} onChange={e => setContent(e.target.value)} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
-            <div className="input-footer"><span>{wordCount.toLocaleString()} words</span><button className="clear-button" onClick={() => { setContent(""); setResult(null); }}>Clear input</button></div>
+            <textarea id="source-content" maxLength={20000} value={content} onChange={e => setContent(e.target.value)} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
+            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><button className="clear-button" onClick={() => { setContent(""); setResult(null); }}>Clear input</button></div>
             <div className="sample-row"><span>TRY A SAMPLE</span><button onClick={() => loadSample(0)}>AI article</button><button onClick={() => loadSample(1)}>Meeting notes</button></div>
             <button className="primary-button" onClick={generate} disabled={!content.trim() || isGenerating}><span>{isGenerating ? "Generating with AI..." : "Generate AI recap"}</span><span className="button-symbol">✳</span></button>
             <p className="privacy-note"><span>◈</span> AI processing sends your source text to Cloudflare Workers AI.</p>
