@@ -24,3 +24,5 @@
 
 .url-import-row{display:flex;gap:8px}.url-import-row input{min-width:0;flex:1}.url-import-button{flex:none;padding:0 13px;border:1px solid #52613d;border-radius:3px;background:#171d19;color:var(--lime);font-size:10px}.url-import-button:hover:not(:disabled){border-color:var(--lime)}.url-import-button:disabled{opacity:.4;cursor:not-allowed}.url-import-note{margin:7px 0 15px;color:#68736b;font:9px 'DM Mono',monospace}
 @media(max-width:420px){.url-import-row{flex-direction:column}.url-import-button{min-height:38px}}
+
+.analysis-group{margin-top:20px}.analysis-group h4{margin:0 0 8px;color:var(--lime);font:9px 'DM Mono',monospace;letter-spacing:.13em}.analysis-group ul{margin:0 0 8px}
