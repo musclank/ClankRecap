@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type KeyboardEvent } from "react";
 
 type Recap = { id: string; title: string; source: string; summary: string; points: string[]; structure?: string[]; date: string; engine?: "ai" | "local" };
 
@@ -53,6 +53,7 @@ export default function Home() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [fileError, setFileError] = useState("");
   useEffect(() => {
     try {
       const stored = localStorage.getItem("clankrecap-library");
@@ -77,6 +78,44 @@ export default function Home() {
   }, [saved, libraryReady]);
   const [showLibrary, setShowLibrary] = useState(false);
   const wordCount = useMemo(() => content.trim() ? content.trim().split(/\s+/).length : 0, [content]);
+
+  async function handleFileImport(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+    const supported = ["txt", "md", "csv", "json"];
+    if (!supported.includes(extension)) {
+      setFileError("Choose a TXT, Markdown, CSV, or JSON file.");
+      return;
+    }
+    if (file.size > 80_000) {
+      setFileError("This file is too large. Keep it under 80 KB.");
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      if (!text.trim()) {
+        setFileError("This file is empty.");
+        return;
+      }
+      if (text.length > 20_000 || new TextEncoder().encode(text).byteLength > 80_000) {
+        setFileError("This file is too large. Keep it under 20,000 characters.");
+        return;
+      }
+      setContent(text);
+      setTitle(file.name.replace(/\\.[^.]+$/, "").slice(0, 160));
+      setSource(extension.toUpperCase() + " file");
+      setResult(null);
+      setGenerationError("");
+      setCopied(false);
+      setFileError("");
+    } catch {
+      setFileError("Could not read this file. Try another text document.");
+    }
+  }
 
   function handleTabKey(event: KeyboardEvent<HTMLDivElement>) {
     const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
@@ -174,8 +213,9 @@ export default function Home() {
             <input id="source-type" maxLength={100} value={source} onChange={e => setSource(e.target.value)} placeholder="Article, video, meeting, thread..." />
             <label htmlFor="source-content">PASTE YOUR CONTENT</label>
             <textarea id="source-content" maxLength={20000} value={content} onChange={e => setContent(e.target.value)} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
-            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setResult(null); setGenerationError(""); setCopied(false); }}>Clear input</button></div>
-            <div className="sample-row"><span>TRY A SAMPLE</span><button onClick={() => loadSample(0)}>AI article</button><button onClick={() => loadSample(1)}>Meeting notes</button></div>
+            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setResult(null); setGenerationError(""); setCopied(false); setFileError(""); }}>Clear input</button></div>
+            <div className="sample-row"><span>ADD CONTENT</span><label className="file-button" htmlFor="source-file">Import file</label><input id="source-file" className="file-input" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" onChange={handleFileImport} /><button type="button" onClick={() => loadSample(0)}>AI article</button><button type="button" onClick={() => loadSample(1)}>Meeting notes</button></div>
+            {fileError && <p className="file-error" role="alert">{fileError}</p>}
             <button className="primary-button" onClick={generate} disabled={!content.trim() || isGenerating}><span>{isGenerating ? "Generating with AI..." : "Generate AI recap"}</span><span className="button-symbol">✳</span></button>
             <p className="privacy-note"><span>◈</span> AI processing sends your source text to Cloudflare Workers AI.</p>
           </div>
