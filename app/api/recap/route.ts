@@ -113,11 +113,36 @@ export async function POST(request: Request) {
       return fail("The AI model returned an empty response. Please try again.", 502);
     }
 
-    const unfenced = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+    const unfenced = raw.replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "").trim();
     const firstBrace = unfenced.indexOf("{");
-    const lastBrace = unfenced.lastIndexOf("}");
-    if (firstBrace < 0 || lastBrace <= firstBrace) {
+    if (firstBrace < 0) {
       return fail("The AI response was not valid JSON. Please try again.", 502);
+    }
+
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let end = -1;
+    for (let index = firstBrace; index < unfenced.length; index++) {
+      const character = unfenced[index];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (character === "\\") escaped = true;
+        else if (character === '"') inString = false;
+        continue;
+      }
+      if (character === '"') inString = true;
+      else if (character === "{") depth++;
+      else if (character === "}") {
+        depth--;
+        if (depth === 0) {
+          end = index;
+          break;
+        }
+      }
+    }
+    if (end < 0) {
+      return fail("The AI response was incomplete JSON. Please try again.", 502);
     }
 
     let parsed: {
@@ -130,27 +155,34 @@ export async function POST(request: Request) {
       verificationNotes?: unknown;
     };
     try {
-      parsed = JSON.parse(unfenced.slice(firstBrace, lastBrace + 1)) as typeof parsed;
+      parsed = JSON.parse(unfenced.slice(firstBrace, end + 1)) as typeof parsed;
     } catch {
       return fail("The AI response could not be parsed. Please try again.", 502);
     }
 
-    const points = Array.isArray(parsed.insights)
-      ? parsed.insights.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 6).map(item => item.slice(0, 500))
-      : [];
-    const structure = Array.isArray(parsed.structure)
-      ? parsed.structure.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 6).map(item => item.slice(0, 500))
-      : [];
-    const classify = (value: unknown) => Array.isArray(value)
-      ? value.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 5).map(item => item.trim().slice(0, 500))
-      : [];
-    const facts = classify(parsed.facts);
-    const opinions = classify(parsed.opinions);
-    const conclusions = classify(parsed.conclusions);
-    const verificationNotes = classify(parsed.verificationNotes);
+    const readList = (value: unknown, maxItems: number): string[] | null => {
+      if (!Array.isArray(value) || value.length > maxItems) return null;
+      const items: string[] = [];
+      for (const item of value) {
+        if (typeof item !== "string" || !item.trim() || item.length > 500) return null;
+        const normalized = item.trim();
+        if (!items.some(existing => existing.toLocaleLowerCase() === normalized.toLocaleLowerCase())) {
+          items.push(normalized);
+        }
+      }
+      return items;
+    };
+    const points = readList(parsed.insights, 6);
+    const structure = readList(parsed.structure, 6);
+    const facts = readList(parsed.facts, 5);
+    const opinions = readList(parsed.opinions, 5);
+    const conclusions = readList(parsed.conclusions, 5);
+    const verificationNotes = readList(parsed.verificationNotes, 5);
 
-    if (typeof parsed.summary !== "string" || !parsed.summary.trim() || points.length < 1 || structure.length < 1) {
-      return fail("The AI response was incomplete. Please try again.", 502);
+    if (typeof parsed.summary !== "string" || !parsed.summary.trim() || parsed.summary.length > 2400
+      || !points || points.length < 1 || !structure || structure.length < 1
+      || !facts || !opinions || !conclusions || !verificationNotes) {
+      return fail("The AI response was incomplete or did not match the expected format. Please try again.", 502);
     }
 
     return NextResponse.json({
