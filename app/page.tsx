@@ -72,6 +72,7 @@ export default function Home() {
   const [libraryNotice, setLibraryNotice] = useState("");
   const [draftReady, setDraftReady] = useState(false);
   const [draftStatus, setDraftStatus] = useState("Draft saved locally");
+  const [hasPreviousDraft, setHasPreviousDraft] = useState(false);
   useEffect(() => {
     try {
       const rawDraft = localStorage.getItem("clankrecap-draft");
@@ -88,8 +89,18 @@ export default function Home() {
           }
         }
       }
+      const previousRaw = localStorage.getItem("clankrecap-draft-previous");
+      if (previousRaw) {
+        const previous: unknown = JSON.parse(previousRaw);
+        if (previous && typeof previous === "object") {
+          const item = previous as Record<string, unknown>;
+          setHasPreviousDraft(typeof item.content === "string" && item.content.length <= 20_000
+            && typeof item.title === "string" && item.title.length <= 160
+            && typeof item.source === "string" && item.source.length <= 100);
+        }
+      }
     } catch {
-      // Ignore an invalid draft and keep the workspace available.
+      // Ignore invalid drafts and keep the workspace available.
     } finally {
       setDraftReady(true);
     }
@@ -99,6 +110,18 @@ export default function Home() {
     setDraftStatus("Saving draft...");
     const timeout = window.setTimeout(() => {
       try {
+        const currentRaw = localStorage.getItem("clankrecap-draft");
+        if (currentRaw) {
+          const current: unknown = JSON.parse(currentRaw);
+          if (current && typeof current === "object") {
+            const item = current as Record<string, unknown>;
+            if (typeof item.content === "string" && typeof item.title === "string" && typeof item.source === "string"
+              && (item.content !== content || item.title !== title || item.source !== source)) {
+              localStorage.setItem("clankrecap-draft-previous", currentRaw);
+              setHasPreviousDraft(true);
+            }
+          }
+        }
         if (!content && !title && !source) {
           localStorage.removeItem("clankrecap-draft");
           setDraftStatus("Draft cleared");
@@ -140,6 +163,29 @@ export default function Home() {
       }
     }
   }, [saved, libraryReady]);
+  function restorePreviousDraft() {
+    try {
+      const raw = localStorage.getItem("clankrecap-draft-previous");
+      if (!raw) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return;
+      const draft = parsed as Record<string, unknown>;
+      if (typeof draft.content !== "string" || draft.content.length > 20_000
+        || typeof draft.title !== "string" || draft.title.length > 160
+        || typeof draft.source !== "string" || draft.source.length > 100) return;
+      setContent(draft.content);
+      setTitle(draft.title);
+      setSource(draft.source);
+      setResult(null);
+      setGenerationError("");
+      setCopied(false);
+      setDraftStatus("Restoring previous draft...");
+    } catch {
+      setDraftStatus("Previous draft unavailable");
+      setHasPreviousDraft(false);
+    }
+  }
+
   const [showLibrary, setShowLibrary] = useState(false);
   const [libraryQuery, setLibraryQuery] = useState("");
   const filteredSaved = useMemo(() => {
@@ -389,7 +435,7 @@ export default function Home() {
             <input id="source-type" maxLength={100} value={source} onChange={e => setSource(e.target.value)} placeholder="Article, video, meeting, thread..." />
             <label htmlFor="source-content">PASTE YOUR CONTENT</label>
             <textarea id="source-content" maxLength={20000} value={content} onChange={e => setContent(e.target.value)} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
-            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><span className="draft-status" role="status">{draftStatus}</span><button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setResult(null); setGenerationError(""); setCopied(false); setFileError(""); }}>Clear input</button></div>
+            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><span className="draft-status" role="status">{draftStatus}</span>{hasPreviousDraft && <button type="button" className="restore-draft" onClick={restorePreviousDraft}>Restore previous</button>}<button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setResult(null); setGenerationError(""); setCopied(false); setFileError(""); }}>Clear input</button></div>
             <div className="sample-row"><span>ADD CONTENT</span><label className="file-button" htmlFor="source-file">Import file</label><input id="source-file" className="file-input" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" onChange={handleFileImport} /><button type="button" onClick={() => loadSample(0)}>AI article</button><button type="button" onClick={() => loadSample(1)}>Meeting notes</button></div>
             {fileError && <p className="file-error" role="alert">{fileError}</p>}
             <button className="primary-button" onClick={generate} disabled={!content.trim() || isGenerating}><span>{isGenerating ? "Generating with AI..." : "Generate AI recap"}</span><span className="button-symbol">✳</span></button>
