@@ -87,6 +87,35 @@ function fromJsonLd(html: string): ArticleData {
   return candidates.sort((a, b) => (b.body?.length ?? 0) - (a.body?.length ?? 0))[0] ?? {};
 }
 
+async function readHtml(response: Response, maxBytes: number) {
+  if (!response.body) return null;
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let html = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+
+      html += decoder.decode(value, { stream: true });
+    }
+
+    html += decoder.decode();
+    return html;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 function extractArticle(html: string, fallbackTitle: string) {
   const structured = fromJsonLd(html);
   const title = structured.title
@@ -150,8 +179,8 @@ export async function POST(request: Request) {
     if (!type.includes("text/html") && !type.includes("application/xhtml+xml")) return fail("This link does not return an HTML article.", 415);
     const declared = Number(response.headers.get("content-length") || 0);
     if (declared > 1_500_000) return fail("This article page is too large to import.", 413);
-    const html = await response.text();
-    if (new TextEncoder().encode(html).byteLength > 1_500_000) return fail("This article page is too large to import.", 413);
+    const html = await readHtml(response, 1_500_000);
+    if (html === null) return fail("This article page is too large to import.", 413);
 
     const article = extractArticle(html, target.hostname);
     if (article.content.replace(/\s/g, "").length < 200) return fail("Not enough readable article text was found. Try importing a different page or paste the text manually.", 422);
