@@ -59,6 +59,8 @@ function makeRecap(raw: string, title: string, source: string): Recap {
 
 export default function Home() {
   const [content, setContent] = useState("");
+  const [articleUrl, setArticleUrl] = useState("");
+  const [isExtracting, setIsExtracting] = useState(false);
   const [title, setTitle] = useState("");
   const [source, setSource] = useState("");
   const [activeTab, setActiveTab] = useState<"recap" | "insights" | "timeline">("recap");
@@ -277,6 +279,33 @@ export default function Home() {
     tabs[nextIndex].click();
   }
 
+  async function importArticleUrl() {
+    const value = articleUrl.trim();
+    if (!value || isExtracting) return;
+    setIsExtracting(true);
+    setFileError("");
+    setGenerationError("");
+    try {
+      const response = await fetch("/api/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: value })
+      });
+      const payload = await response.json() as { title?: string; content?: string; source?: string; error?: string };
+      if (!response.ok || !payload.content) throw new Error(payload.error || "Could not extract this article.");
+      setTitle((payload.title || new URL(value).hostname).slice(0, 160));
+      setSource(payload.source || "Web article");
+      setContent(payload.content.slice(0, 20_000));
+      setResult(null);
+      setCopied(false);
+      setArticleUrl(value);
+    } catch (error) {
+      setFileError(error instanceof Error ? error.message : "Could not extract this article.");
+    } finally {
+      setIsExtracting(false);
+    }
+  }
+
   async function generate() {
     if (!content.trim() || isGenerating) return;
     setIsGenerating(true);
@@ -460,13 +489,16 @@ export default function Home() {
         <div className="workspace-grid">
           <div className="input-panel panel">
             <div className="panel-top"><div><h3>Source material</h3></div><span className="live-label">READY</span></div>
+            <label htmlFor="article-url">ARTICLE URL</label>
+            <div className="url-import-row"><input id="article-url" type="url" inputMode="url" value={articleUrl} onChange={event => setArticleUrl(event.target.value)} placeholder="https://example.com/article" aria-describedby="url-import-note" /><button type="button" className="url-import-button" onClick={importArticleUrl} disabled={!articleUrl.trim() || isExtracting}>{isExtracting ? "Reading..." : "Import article"}</button></div>
+            <p className="url-import-note" id="url-import-note">Public web articles only. Some sites block automated reading.</p>
             <label htmlFor="source-title">TITLE <span>OPTIONAL</span></label>
             <input id="source-title" maxLength={160} value={title} onChange={e => setTitle(e.target.value)} placeholder="Give this a name..." />
             <label htmlFor="source-type">SOURCE <span>OPTIONAL</span></label>
             <input id="source-type" maxLength={100} value={source} onChange={e => setSource(e.target.value)} placeholder="Article, video, meeting, thread..." />
             <label htmlFor="source-content">PASTE YOUR CONTENT</label>
             <textarea id="source-content" maxLength={20000} value={content} onChange={e => setContent(e.target.value)} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
-            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><span className="draft-status" role="status">{draftStatus}</span>{hasPreviousDraft && <button type="button" className="restore-draft" onClick={restorePreviousDraft}>Restore previous</button>}<button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setResult(null); setGenerationError(""); setCopied(false); setFileError(""); }}>Clear input</button></div>
+            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><span className="draft-status" role="status">{draftStatus}</span>{hasPreviousDraft && <button type="button" className="restore-draft" onClick={restorePreviousDraft}>Restore previous</button>}<button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setArticleUrl(""); setResult(null); setGenerationError(""); setCopied(false); setFileError(""); }}>Clear input</button></div>
             <div className="sample-row"><span>ADD CONTENT</span><label className="file-button" htmlFor="source-file">Import file</label><input id="source-file" className="file-input" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" onChange={handleFileImport} /><button type="button" onClick={() => loadSample(0)}>AI article</button><button type="button" onClick={() => loadSample(1)}>Meeting notes</button></div>
             {fileError && <p className="file-error" role="alert">{fileError}</p>}
             <button className="primary-button" onClick={generate} disabled={!content.trim() || isGenerating}><span>{isGenerating ? "Generating with AI..." : "Generate AI recap"}</span><span className="button-symbol">✳</span></button>
