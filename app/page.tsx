@@ -276,6 +276,13 @@ export default function Home() {
     }
   }
 
+  function handleEditorKey(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      if (content.trim() && !isGenerating) void generate();
+    }
+  }
+
   function handleTabKey(event: KeyboardEvent<HTMLDivElement>) {
     const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const currentIndex = tabs.indexOf(document.activeElement as HTMLButtonElement);
@@ -530,8 +537,8 @@ export default function Home() {
             <label htmlFor="source-type">SOURCE <span>OPTIONAL</span></label>
             <input id="source-type" maxLength={100} value={source} onChange={e => setSource(e.target.value)} placeholder="Article, video, meeting, thread..." />
             <label htmlFor="source-content">PASTE YOUR CONTENT</label>
-            <textarea id="source-content" maxLength={20000} value={content} onChange={e => setContent(e.target.value)} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
-            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><span className="draft-status" role="status">{draftStatus}</span>{hasPreviousDraft && <button type="button" className="restore-draft" onClick={restorePreviousDraft}>Restore previous</button>}<button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setArticleUrl(""); setResult(null); setGenerationError(""); setCopied(false); setFileError(""); }}>Clear input</button></div>
+            <textarea id="source-content" maxLength={20000} value={content} onChange={e => setContent(e.target.value)} onKeyDown={handleEditorKey} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
+            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><span className="keyboard-hint">Ctrl / ⌘ + Enter to generate</span><span className="draft-status" role="status">{draftStatus}</span>{hasPreviousDraft && <button type="button" className="restore-draft" onClick={restorePreviousDraft}>Restore previous</button>}<button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setArticleUrl(""); setResult(null); setGenerationError(""); setCopied(false); setFileError(""); }}>Clear input</button></div>
             <div className="sample-row"><span>ADD CONTENT</span><label className="file-button" htmlFor="source-file">Import file</label><input id="source-file" className="file-input" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" onChange={handleFileImport} /><button type="button" onClick={() => loadSample(0)}>AI article</button><button type="button" onClick={() => loadSample(1)}>Meeting notes</button></div>
             {fileError && <p className="file-error" role="alert">{fileError}</p>}
             <button className="primary-button" onClick={generate} disabled={!content.trim() || isGenerating}><span>{isGenerating ? "Generating with AI..." : "Generate AI recap"}</span><span className="button-symbol">✳</span></button>
