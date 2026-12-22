@@ -237,6 +237,7 @@ export default function Home() {
     return saved.filter(item => [item.title, item.source, item.summary, ...item.points].some(value => value.toLocaleLowerCase().includes(query)));
   }, [saved, libraryQuery]);
   const wordCount = useMemo(() => content.trim() ? content.trim().split(/\s+/).length : 0, [content]);
+  const resultMatchesContent = Boolean(result?.sourceFingerprint && result.sourceFingerprint === fingerprint(content));
 
   async function handleFileImport(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -546,9 +547,9 @@ export default function Home() {
           </div>
 
           <div className="output-panel panel">
-            <div className="panel-top"><div><h3>Your clarity report</h3></div><span className={result ? "live-label complete" : "live-label"} role="status" aria-live="polite" aria-atomic="true">{result ? "GENERATED" : "AWAITING INPUT"}</span></div>
+            <div className="panel-top"><div><h3>Your clarity report</h3></div><span className={result ? "live-label complete" : "live-label"} role="status" aria-live="polite" aria-atomic="true">{result ? (resultMatchesContent ? "GENERATED" : "PREVIOUS SOURCE") : "AWAITING INPUT"}</span></div>
             {result ? <>
-              <div className="result-title"><span className="result-source">{result.source} · {result.date}</span><h3>{result.title}</h3></div>
+              <div className="result-title"><span className="result-source">{result.source} · {result.date}</span><h3>{result.title}</h3></div>{!resultMatchesContent && <p className="stale-result" role="status">This report was created from earlier content. Generate a new recap to update it.</p>}
               <div className="tabs" role="tablist" aria-label="Recap views" onKeyDown={handleTabKey}><button id="tab-recap" type="button" role="tab" tabIndex={activeTab === "recap" ? 0 : -1} aria-selected={activeTab === "recap"} aria-controls="panel-recap" className={activeTab === "recap" ? "active" : ""} onClick={() => setActiveTab("recap")}>Recap</button><button id="tab-insights" type="button" role="tab" tabIndex={activeTab === "insights" ? 0 : -1} aria-selected={activeTab === "insights"} aria-controls="panel-insights" className={activeTab === "insights" ? "active" : ""} onClick={() => setActiveTab("insights")}>Key insights</button><button id="tab-structure" type="button" role="tab" tabIndex={activeTab === "timeline" ? 0 : -1} aria-selected={activeTab === "timeline"} aria-controls="panel-structure" className={activeTab === "timeline" ? "active" : ""} onClick={() => setActiveTab("timeline")}>Structure</button></div>
               <div className="reading-tools" aria-label="Reading preferences"><span>TEXT SIZE</span><button type="button" aria-label="Decrease text size" disabled={readingSize <= 13} onClick={() => setReadingSize(size => Math.max(13, size - 2))}>A−</button><span aria-live="polite">{readingSize}px</span><button type="button" aria-label="Increase text size" disabled={readingSize >= 19} onClick={() => setReadingSize(size => Math.min(19, size + 2))}>A+</button></div>
               {activeTab === "recap" && <div className="result-body" id="panel-recap" role="tabpanel" aria-labelledby="tab-recap" tabIndex={0}><span className="result-label">THE SHORT VERSION</span><p style={{ fontSize: `${readingSize}px` }}>{result.summary}</p></div>}
