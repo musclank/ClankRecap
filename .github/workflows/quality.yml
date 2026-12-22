@@ -32,3 +32,5 @@ jobs:
         run: npx tsc --noEmit
       - name: Build Next.js application
         run: npm run build
+      - name: Build Cloudflare Worker with OpenNext
+        run: npx opennextjs-cloudflare build
