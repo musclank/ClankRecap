@@ -16,5 +16,15 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+  "ratelimits": [
+    {
+      "name": "CLANKRECAP_AI_LIMITER",
+      "namespace_id": "20261222",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    }
+  ]
 }
