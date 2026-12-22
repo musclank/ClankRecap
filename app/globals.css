@@ -33,3 +33,6 @@
 @media(max-width:560px){.keyboard-hint{order:4;flex-basis:100%}}
 
 .stale-result{margin:10px 0 0;padding:9px 11px;border-left:2px solid #b18c52;background:#1a1711;color:#c7ad80;font:9px 'DM Mono',monospace;line-height:1.6}
+
+
+.recap-summary{margin:12px 0 22px}.recap-takeaways{border-top:1px solid var(--line);padding-top:16px}.recap-takeaways h4{margin:0 0 9px;color:var(--lime);font:9px "DM Mono",monospace;letter-spacing:.13em}.recap-takeaways ul{margin:0;padding-left:17px}.recap-takeaways li{padding:0 0 10px 5px}.recap-takeaways li::marker{color:var(--lime)}
