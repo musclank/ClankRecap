@@ -53,7 +53,7 @@ function isPublicIPv6(value: string) {
   }
   // Publicly routable IPv6 unicast currently uses the 2000::/3 global range.
   if (!/^[23]/.test(address)) return false;
-  if (address.startsWith("2001:db8:") || address.startsWith("2001:0000:")) return false;
+  if (/^2001:(?:0?db8|0{1,4}):/.test(address)) return false;
   return true;
 }
 
