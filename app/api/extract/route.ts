@@ -10,10 +10,10 @@ function allowedUrl(value: string): URL | null {
     const url = new URL(value);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
     if (url.username || url.password || url.port) return null;
-    const host = url.hostname.toLowerCase().replace(/\\.$/, "");
+    const host = url.hostname.toLowerCase().replace(/\.$/, "");
     if (!host.includes(".") || host.length > 253 || host === "localhost"
       || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")
-      || /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(host) || host.includes(":")
+      || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || host.includes(":")
       || !/^[a-z0-9.-]+$/.test(host) || host.split(".").some(label => !label || label.length > 63 || label.startsWith("-") || label.endsWith("-"))) return null;
     url.hash = "";
     return url;
@@ -30,21 +30,21 @@ function decodeEntities(value: string) {
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/&#(\\d+);/g, (_, code: string) => String.fromCharCode(Number(code)))
-    .replace(/&#x([\\da-f]+);/gi, (_, code: string) => String.fromCharCode(parseInt(code, 16)));
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCharCode(Number(code)))
+    .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCharCode(parseInt(code, 16)));
 }
 
 function cleanHtml(html: string) {
-  const preferred = html.match(/<(?:article|main)\\b[^>]*>([\\s\\S]*?)<\\/(?:article|main)>/i)?.[1] ?? html;
+  const preferred = html.match(/<(?:article|main)\b[^>]*>([\s\S]*?)<\/(?:article|main)>/i)?.[1] ?? html;
   return decodeEntities(preferred
-    .replace(/<!--[\\s\\S]*?-->/g, " ")
-    .replace(/<(script|style|noscript|svg|nav|header|footer|aside|form|button)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi, " ")
-    .replace(/<(br|\\/p|\\/div|\\/h[1-6]|\\/li|\\/section)[^>]*>/gi, "\\n")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(script|style|noscript|svg|nav|header|footer|aside|form|button)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<(br|\/p|\/div|\/h[1-6]|\/li|\/section)[^>]*>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/[ \\t]+/g, " ")
-    .replace(/\\n\\s*/g, "\\n")
-    .replace(/\\n{3,}/g, "\\n\\n"))
-    .split("\\n").map(line => line.trim()).filter(Boolean).join("\\n")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*/g, "\n")
+    .replace(/\n{3,}/g, "\n\n"))
+    .split("\n").map(line => line.trim()).filter(Boolean).join("\n")
     .slice(0, 20_000);
 }
 
@@ -94,11 +94,11 @@ export async function POST(request: Request) {
     const html = await response.text();
     if (new TextEncoder().encode(html).byteLength > 1_500_000) return fail("This article page is too large to import.", 413);
 
-    const titleMatch = html.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i)
-      || html.match(/<meta\\s+[^>]*(?:property|name)=["'](?:og:title|twitter:title)["'][^>]*content=["']([^"']+)/i);
+    const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)
+      || html.match(/<meta\s+[^>]*(?:property|name)=["'](?:og:title|twitter:title)["'][^>]*content=["']([^"']+)/i);
     const title = titleMatch ? decodeEntities(titleMatch[1].replace(/<[^>]+>/g, " ").trim()).slice(0, 160) : target.hostname;
     const content = cleanHtml(html);
-    if (content.replace(/\\s/g, "").length < 200) return fail("Not enough readable article text was found. Try importing a different page or paste the text manually.", 422);
+    if (content.replace(/\s/g, "").length < 200) return fail("Not enough readable article text was found. Try importing a different page or paste the text manually.", 422);
     return NextResponse.json({ title, content, source: `Web article · ${target.hostname}` }, { headers });
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") return fail("The article took too long to respond. Please try again.", 504);
