@@ -265,7 +265,7 @@ export default function Home() {
         return;
       }
       setContent(text);
-      setTitle(file.name.replace(/\\.[^.]+$/, "").slice(0, 160));
+      setTitle(file.name.replace(/\.[^.]+$/, "").slice(0, 160));
       setSource(extension.toUpperCase() + " file");
       setResult(null);
       setGenerationError("");
@@ -375,7 +375,7 @@ export default function Home() {
         "",
         "SOURCE: " + result.source
       ];
-      await navigator.clipboard.writeText(sections.join("\\n"));
+      await navigator.clipboard.writeText(sections.join("\n"));
       setGenerationError("");
       setCopied(true);
     } catch {
