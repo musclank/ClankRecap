@@ -2,27 +2,40 @@
 
 ClankRecap turns long-form information into a clear, useful overview.
 
-## Product foundation
+## What it does
 
-- Universal text input for articles, transcripts, conversations, notes, and research
-- AI-generated recap, key insights, and content structure
-- Browser-local saved recap library
-- Responsive dark interface
-- No separate AI-provider API key required
+- Generate an AI recap, key takeaways, facts, opinions, conclusions, verification notes, and source structure.
+- Create a local extractive preview when AI generation is unavailable.
+- Import source material by pasting text, entering a public article URL, or uploading a TXT, Markdown, CSV, or JSON file.
+- Adjust reading size, copy a recap, or export it as Markdown.
+- Keep recent history and a searchable saved library in the current browser.
+- Save drafts automatically in the current browser.
 
 ## AI processing
 
-The app calls a small server-side endpoint at `/api/recap`, which uses the Cloudflare Workers AI binding and the `@cf/google/gemma-4-26b-a4b-it` model.
+The app sends source text to the server-side `/api/recap` endpoint when AI generation is requested. The endpoint uses the Cloudflare Workers AI binding with the `@cf/google/gemma-4-26b-a4b-it` model.
 
-The Wrangler configuration declares the `AI` binding. No third-party API key is stored in the app. Source text is sent to Cloudflare Workers AI when a user requests an AI recap; the local preview is used if the AI service is unavailable.
+No third-party AI-provider API key is stored in the app. If AI generation is unavailable, ClankRecap creates a local extractive preview instead. Source text is limited to 20,000 characters per request.
 
-Source material is currently limited to 20,000 characters per request. The endpoint validates JSON input, rejects cross-origin browser requests, caps output fields, and disables response caching. A Cloudflare Workers Rate Limiting binding limits AI generation to 10 requests per 60 seconds per client IP. Cloudflare documents these limits as approximate and local to each Cloudflare location, not a strict global quota; users behind the same public IP may share the allowance. For stronger public-abuse protection, add a Cloudflare WAF rule for `/api/recap` and monitor HTTP 429 responses. Workers AI usage is subject to Cloudflare account limits and charges. Review current pricing and usage in your Cloudflare dashboard.
+The endpoint validates JSON input, rejects cross-origin browser requests, caps output fields, and disables response caching. A Cloudflare Workers Rate Limiting binding limits AI generation to 10 requests per 60 seconds per client IP. Cloudflare documents these limits as approximate and local to each Cloudflare location, not a strict global quota; users behind the same public IP may share the allowance. For stronger public-abuse protection, consider a Cloudflare WAF rule for `/api/recap` and monitor HTTP 429 responses. Workers AI usage is subject to Cloudflare account limits and charges; review current pricing and usage in your Cloudflare dashboard.
+
+## URL and file imports
+
+The `/api/extract` endpoint accepts public HTTP(S) article URLs and extracts readable page content from supported pages. It applies URL, redirect, response-size, timeout, and public-address checks. Extraction is best-effort: sites that block automated requests, require sign-in, or render content only in a browser may not be importable.
+
+File import currently supports TXT, Markdown, CSV, and JSON files up to 80 KB, with extracted text limited to 20,000 characters.
+
+## Privacy and storage
+
+Drafts, recent history, and saved recaps are stored in the browser's local storage. They are not synced between devices or browsers. Clearing site data can remove this local library.
+
+When AI generation is requested, the supplied source text is sent to Cloudflare Workers AI for processing. Review your source material before submitting it.
 
 ## Runtime and hosting
 
 Production target: **Cloudflare Workers**.
 
-The Next.js application uses the OpenNext Cloudflare adapter to run the App Router on Workers.
+The Next.js application uses the OpenNext Cloudflare adapter to run the App Router on Workers. Wrangler configuration includes the Workers AI binding, rate limiter, static assets, and observability.
 
 ## Local development
 
@@ -49,12 +62,12 @@ npm run deploy
 
 Cloudflare Workers Builds can also deploy this repository using `npm run deploy`.
 
-## Next product milestones
+## Next improvements
 
-1. Add safe URL ingestion for supported public pages.
-2. Add transcript and file import.
-3. Add stronger abuse protection and monitoring if public traffic grows.
-4. Add persistent accounts and synced archives only when needed.
+- Expand extraction coverage for more article and transcript formats.
+- Add automated tests for URL extraction and recap response validation.
+- Improve operational monitoring as public usage grows.
+- Consider optional cross-device sync only if users need it.
 
 ## Stack
 
