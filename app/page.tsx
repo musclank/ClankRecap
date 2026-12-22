@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ChangeEvent, type KeyboardEvent } from "react";
 
-type Recap = { id: string; title: string; source: string; summary: string; points: string[]; facts?: string[]; opinions?: string[]; conclusions?: string[]; verificationNotes?: string[]; structure?: string[]; date: string; generatedAt?: string; engine?: "ai" | "local" };
+type Recap = { id: string; title: string; source: string; summary: string; points: string[]; facts?: string[]; opinions?: string[]; conclusions?: string[]; verificationNotes?: string[]; structure?: string[]; date: string; generatedAt?: string; sourceFingerprint?: string; engine?: "ai" | "local" };
 
 const samples = [
   {
@@ -16,6 +16,17 @@ const samples = [
     text: "The team agreed to simplify onboarding before adding new features. The first priority is reducing the number of steps between opening the product and completing the first task. Design will prepare a revised flow by Friday. Engineering will estimate the work after reviewing the prototype. The team also agreed to measure activation and time to first value. A follow-up review is scheduled for next week."
   }
 ];
+
+function fingerprint(text: string) {
+  let first = 0x811c9dc5;
+  let second = 0x9e3779b9;
+  for (let index = 0; index < text.length; index++) {
+    const code = text.charCodeAt(index);
+    first = Math.imul(first ^ code, 0x01000193);
+    second = Math.imul(second ^ (code + index), 0x85ebca6b);
+  }
+  return (first >>> 0).toString(16).padStart(8, "0") + (second >>> 0).toString(16).padStart(8, "0");
+}
 
 function sentences(text: string) {
   return text.replace(/\s+/g, " ").match(/[^.!?]+[.!?]?/g)?.map(s => s.trim()).filter(Boolean) ?? [];
@@ -34,6 +45,7 @@ function isRecap(value: unknown): value is Recap {
     && item.points.every(point => typeof point === "string" && point.length <= 2_000)
     && (["facts", "opinions", "conclusions", "verificationNotes"] as const).every(key => item[key] === undefined || (Array.isArray(item[key]) && item[key].length <= 8 && item[key].every(point => typeof point === "string" && point.length <= 500)))
     && (item.structure === undefined || (Array.isArray(item.structure) && item.structure.length <= 30 && item.structure.every(point => typeof point === "string" && point.length <= 2_000)))
+    && (item.sourceFingerprint === undefined || (typeof item.sourceFingerprint === "string" && /^[a-f0-9]{16}$/.test(item.sourceFingerprint)))
     && (item.engine === undefined || item.engine === "ai" || item.engine === "local");
 }
 
@@ -54,6 +66,7 @@ function makeRecap(raw: string, title: string, source: string): Recap {
     summary: summary || "Add more content to create a recap.",
     points: points.length ? points : ["Add more content to extract key points."],
     date: new Date().toLocaleDateString(),
+    sourceFingerprint: fingerprint(raw),
     engine: "local"
   };
 }
@@ -320,7 +333,7 @@ export default function Home() {
       });
       const payload = await response.json() as { recap?: Recap; error?: string };
       if (!response.ok || !payload.recap) throw new Error(payload.error || "AI recap is unavailable.");
-      const generated = { ...payload.recap, generatedAt: new Date().toISOString() };
+      const generated = { ...payload.recap, sourceFingerprint: fingerprint(content), generatedAt: new Date().toISOString() };
       setResult(generated);
       setHistory(current => [generated, ...current.filter(item => item.id !== generated.id)].slice(0, 100));
     } catch (error) {
@@ -534,7 +547,7 @@ export default function Home() {
               {activeTab === "recap" && <div className="result-body" id="panel-recap" role="tabpanel" aria-labelledby="tab-recap" tabIndex={0}><span className="result-label">THE SHORT VERSION</span><p style={{ fontSize: `${readingSize}px` }}>{result.summary}</p></div>}
               {activeTab === "insights" && <div className="result-body" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabIndex={0}><span className="result-label">WHAT MATTERS</span>{[["FACTS", result.facts], ["OPINIONS", result.opinions], ["CONCLUSIONS", result.conclusions]].map(([label, items]) => Array.isArray(items) && items.length ? <section className="analysis-group" key={label as string}><h4>{label as string}</h4><ul>{(items as string[]).map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul></section> : null)}{!result.facts?.length && !result.opinions?.length && !result.conclusions?.length && <ul>{result.points.map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul>}{!!result.verificationNotes?.length && <section className="analysis-group verification-group"><h4>CHECK BEFORE SHARING</h4><ul>{result.verificationNotes.map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul><p className="verification-note">Assessment is limited to the supplied material. No external fact-checking was performed.</p></section>}</div>}
               {activeTab === "timeline" && <div className="result-body" id="panel-structure" role="tabpanel" aria-labelledby="tab-structure" tabIndex={0}><span className="result-label">CONTENT FLOW</span><div className="timeline">{(result.structure ?? result.points).map((point, i) => <div className="timeline-item" key={i}><span className="timeline-marker" aria-hidden="true" /><p style={{ fontSize: `${readingSize}px` }}>{point}</p></div>)}</div></div>}
-              <div className="result-actions"><button className="save-button" onClick={save}>{saved.some(item => item.id === result.id) ? "Saved to library" : "Save to library"}</button><button className="copy-button" onClick={generate} disabled={isGenerating || !content.trim()}>{isGenerating ? "Generating..." : result.engine === "ai" ? "Regenerate" : "Try AI"}</button><button className="copy-button" onClick={copyRecap}>{copied ? "Copied" : "Copy recap"}</button><button className="copy-button" onClick={exportRecap}>Export .md</button></div>
+              <div className="result-actions"><button className="save-button" onClick={save}>{saved.some(item => item.id === result.id) ? "Saved to library" : "Save to library"}</button>{result.sourceFingerprint === fingerprint(content) && <button className="copy-button" onClick={generate} disabled={isGenerating || !content.trim()}>{isGenerating ? "Generating..." : result.engine === "ai" ? "Regenerate" : "Try AI"}</button>}<button className="copy-button" onClick={copyRecap}>{copied ? "Copied" : "Copy recap"}</button><button className="copy-button" onClick={exportRecap}>Export .md</button></div>
               {generationError && <p className="preview-disclaimer">{generationError}</p>}
               <p className="preview-disclaimer">{result.engine === "ai" ? "AI-generated recap · Powered by Cloudflare Workers AI" : "Local extractive preview · AI service is not connected"}</p>
             </> : <div className="empty-state"><div className="empty-orbit"><span>✳</span></div><h3>Your next insight<br />starts here.</h3><p>Drop in any content and your recap will appear in this space.</p><div className="empty-lines"><i /><i /><i /></div><span className="empty-caption">WAITING FOR SOURCE MATERIAL</span></div>}
