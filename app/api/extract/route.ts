@@ -24,6 +24,68 @@ function allowedUrl(value: string): URL | null {
   }
 }
 
+type DnsAnswer = { type?: number; data?: string };
+type DnsResponse = { Status?: number; Answer?: DnsAnswer[] };
+
+function isPublicIPv4(value: string) {
+  const parts = value.split(".").map(Number);
+  if (parts.length !== 4 || parts.some(part => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+  const [a, b, c] = parts;
+  if (a === 0 || a === 10 || a === 127 || a >= 224) return false;
+  if (a === 100 && b >= 64 && b <= 127) return false;
+  if (a === 169 && b === 254) return false;
+  if (a === 172 && b >= 16 && b <= 31) return false;
+  if (a === 192 && (b === 0 || b === 168)) return false;
+  if (a === 192 && b === 0 && c === 2) return false;
+  if (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) return false;
+  if (a === 203 && b === 0 && c === 113) return false;
+  if (a === 192 && b === 88 && c === 99) return false;
+  if (a === 255) return false;
+  return true;
+}
+
+function isPublicIPv6(value: string) {
+  const address = value.toLowerCase().split("%")[0];
+  if (!address.includes(":")) return false;
+  if (address.startsWith("::ffff:")) {
+    const mapped = address.slice(7);
+    return mapped.includes(".") && isPublicIPv4(mapped);
+  }
+  // Publicly routable IPv6 unicast currently uses the 2000::/3 global range.
+  if (!/^[23]/.test(address)) return false;
+  if (address.startsWith("2001:db8:") || address.startsWith("2001:0000:")) return false;
+  return true;
+}
+
+async function hasOnlyPublicDnsAnswers(host: string) {
+  const lookup = async (type: "A" | "AAAA") => {
+    const url = new URL("https://cloudflare-dns.com/dns-query");
+    url.searchParams.set("name", host);
+    url.searchParams.set("type", type);
+    const response = await fetch(url, {
+      headers: { Accept: "application/dns-json" },
+      signal: AbortSignal.timeout(4_000)
+    });
+    if (!response.ok) throw new Error("DNS lookup failed");
+    return await response.json() as DnsResponse;
+  };
+
+  const [ipv4, ipv6] = await Promise.all([lookup("A"), lookup("AAAA")]);
+  if (ipv4.Status !== 0 && ipv4.Status !== 3) return false;
+  if (ipv6.Status !== 0 && ipv6.Status !== 3) return false;
+
+  const records = [
+    ...(ipv4.Answer ?? []).filter(answer => answer.type === 1),
+    ...(ipv6.Answer ?? []).filter(answer => answer.type === 28)
+  ];
+  if (!records.length) return false;
+
+  return records.every(answer => {
+    if (!answer.data) return false;
+    return answer.type === 1 ? isPublicIPv4(answer.data) : isPublicIPv6(answer.data);
+  });
+}
+
 function decodeEntities(value: string) {
   return value
     .replace(/&nbsp;|&#160;/gi, " ")
@@ -150,6 +212,16 @@ export async function POST(request: Request) {
     let target = allowedUrl(body.url.trim());
     if (!target) return fail("Use a public HTTP or HTTPS article URL without a custom port.", 400);
 
+    // Resolve every destination, including redirects, and reject non-public address records.
+    // The platform fetch still performs its own DNS resolution; this is defense in depth.
+    try {
+      if (!await hasOnlyPublicDnsAnswers(target.hostname)) {
+        return fail("This address does not resolve exclusively to public IP addresses.", 400);
+      }
+    } catch {
+      return fail("The article address could not be safely verified. Please try again.", 502);
+    }
+
     const env = getCloudflareContext().env as unknown as { CLANKRECAP_AI_LIMITER?: RateLimiter };
     const limiter = env.CLANKRECAP_AI_LIMITER;
     const clientIp = request.headers.get("cf-connecting-ip");
@@ -169,6 +241,13 @@ export async function POST(request: Request) {
         if (!location || attempt === 3) return fail("This article redirects too many times.", 422);
         const next = allowedUrl(new URL(location, target).toString());
         if (!next) return fail("The article redirects to an unsupported address.", 422);
+        try {
+          if (!await hasOnlyPublicDnsAnswers(next.hostname)) {
+            return fail("The article redirects to an address that is not publicly routable.", 422);
+          }
+        } catch {
+          return fail("The redirect address could not be safely verified.", 502);
+        }
         target = next;
         continue;
       }
