@@ -80,11 +80,13 @@ export async function POST(request: Request) {
     if (!limiter) {
       return fail("AI request protection is not configured yet. Please try again later.", 503);
     }
-    if (clientIp) {
-      const { success } = await limiter.limit({ key: `recap:${clientIp}` });
-      if (!success) {
-        return fail("Too many recap requests. Please wait a minute before trying again.", 429);
-      }
+    if (!clientIp) {
+      return fail("Request identity could not be verified. Please try again later.", 503);
+    }
+
+    const { success } = await limiter.limit({ key: `recap:${clientIp}` });
+    if (!success) {
+      return fail("Too many recap requests. Please wait a minute before trying again.", 429);
     }
 
     const ai = env.AI;
