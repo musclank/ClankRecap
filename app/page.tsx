@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 
 type Recap = { id: string; title: string; source: string; summary: string; points: string[]; structure?: string[]; date: string; engine?: "ai" | "local" };
 
@@ -77,6 +77,23 @@ export default function Home() {
   }, [saved, libraryReady]);
   const [showLibrary, setShowLibrary] = useState(false);
   const wordCount = useMemo(() => content.trim() ? content.trim().split(/\s+/).length : 0, [content]);
+
+  function handleTabKey(event: KeyboardEvent<HTMLDivElement>) {
+    const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const currentIndex = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    if (currentIndex < 0 || tabs.length === 0) return;
+
+    let nextIndex = currentIndex;
+    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = tabs.length - 1;
+    else return;
+
+    event.preventDefault();
+    tabs[nextIndex].focus();
+    tabs[nextIndex].click();
+  }
 
   async function generate() {
     if (!content.trim() || isGenerating) return;
@@ -167,7 +184,7 @@ export default function Home() {
             <div className="panel-top"><div><h3>Your clarity report</h3></div><span className={result ? "live-label complete" : "live-label"}>{result ? "GENERATED" : "AWAITING INPUT"}</span></div>
             {result ? <>
               <div className="result-title"><span className="result-source">{result.source} · {result.date}</span><h3>{result.title}</h3></div>
-              <div className="tabs" role="tablist"><button id="tab-recap" role="tab" aria-selected={activeTab === "recap"} aria-controls="panel-recap" className={activeTab === "recap" ? "active" : ""} onClick={() => setActiveTab("recap")}>Recap</button><button id="tab-insights" role="tab" aria-selected={activeTab === "insights"} aria-controls="panel-insights" className={activeTab === "insights" ? "active" : ""} onClick={() => setActiveTab("insights")}>Key insights</button><button id="tab-structure" role="tab" aria-selected={activeTab === "timeline"} aria-controls="panel-structure" className={activeTab === "timeline" ? "active" : ""} onClick={() => setActiveTab("timeline")}>Structure</button></div>
+              <div className="tabs" role="tablist" aria-label="Recap views" onKeyDown={handleTabKey}><button id="tab-recap" type="button" role="tab" tabIndex={activeTab === "recap" ? 0 : -1} aria-selected={activeTab === "recap"} aria-controls="panel-recap" className={activeTab === "recap" ? "active" : ""} onClick={() => setActiveTab("recap")}>Recap</button><button id="tab-insights" type="button" role="tab" tabIndex={activeTab === "insights" ? 0 : -1} aria-selected={activeTab === "insights"} aria-controls="panel-insights" className={activeTab === "insights" ? "active" : ""} onClick={() => setActiveTab("insights")}>Key insights</button><button id="tab-structure" type="button" role="tab" tabIndex={activeTab === "timeline" ? 0 : -1} aria-selected={activeTab === "timeline"} aria-controls="panel-structure" className={activeTab === "timeline" ? "active" : ""} onClick={() => setActiveTab("timeline")}>Structure</button></div>
               {activeTab === "recap" && <div className="result-body" id="panel-recap" role="tabpanel" aria-labelledby="tab-recap" tabIndex={0}><span className="result-label">THE SHORT VERSION</span><p>{result.summary}</p></div>}
               {activeTab === "insights" && <div className="result-body" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabIndex={0}><span className="result-label">WHAT MATTERS</span><ul>{result.points.map((point, i) => <li key={i}>{point}</li>)}</ul></div>}
               {activeTab === "timeline" && <div className="result-body" id="panel-structure" role="tabpanel" aria-labelledby="tab-structure" tabIndex={0}><span className="result-label">CONTENT FLOW</span><div className="timeline">{(result.structure ?? result.points).map((point, i) => <div className="timeline-item" key={i}><span className="timeline-marker" aria-hidden="true" /><p>{point}</p></div>)}</div></div>}
