@@ -14,6 +14,10 @@ type AIService = {
   run(model: string, input: AIInput): Promise<AIResponse>;
 };
 
+type RateLimiter = {
+  limit(input: { key: string }): Promise<{ success: boolean }>;
+};
+
 const jsonHeaders = { "Cache-Control": "no-store" };
 
 function fail(error: string, status: number) {
@@ -70,7 +74,20 @@ export async function POST(request: Request) {
     const title = typeof body.title === "string" ? body.title.trim().slice(0, 160) : "";
     const source = typeof body.source === "string" ? body.source.trim().slice(0, 100) : "";
 
-    const ai = (getCloudflareContext().env as unknown as { AI?: AIService }).AI;
+    const env = getCloudflareContext().env as unknown as { AI?: AIService; CLANKRECAP_AI_LIMITER?: RateLimiter };
+    const limiter = env.CLANKRECAP_AI_LIMITER;
+    const clientIp = request.headers.get("cf-connecting-ip");
+    if (!limiter) {
+      return fail("AI request protection is not configured yet. Please try again later.", 503);
+    }
+    if (clientIp) {
+      const { success } = await limiter.limit({ key: `recap:${clientIp}` });
+      if (!success) {
+        return fail("Too many recap requests. Please wait a minute before trying again.", 429);
+      }
+    }
+
+    const ai = env.AI;
     if (!ai) {
       return fail("Cloudflare Workers AI is not connected yet. Add the AI binding to this Worker.", 503);
     }
