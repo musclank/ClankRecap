@@ -54,6 +54,8 @@ export default function Home() {
   const [generationError, setGenerationError] = useState("");
   const [copied, setCopied] = useState(false);
   const [fileError, setFileError] = useState("");
+  const [libraryError, setLibraryError] = useState("");
+  const [libraryNotice, setLibraryNotice] = useState("");
   useEffect(() => {
     try {
       const stored = localStorage.getItem("clankrecap-library");
@@ -243,6 +245,69 @@ export default function Home() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  async function importLibraryBackup(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".json")) {
+      setLibraryError("Choose a ClankRecap JSON backup file.");
+      setLibraryNotice("");
+      return;
+    }
+    if (file.size > 1_000_000) {
+      setLibraryError("Backup is too large. Keep it under 1 MB.");
+      setLibraryNotice("");
+      return;
+    }
+    try {
+      const backup: unknown = JSON.parse(await file.text());
+      if (!backup || typeof backup !== "object") throw new Error("This file is not a valid backup.");
+      const data = backup as { app?: unknown; version?: unknown; recaps?: unknown };
+      if (data.app !== "ClankRecap" || data.version !== 1 || !Array.isArray(data.recaps)) {
+        throw new Error("This is not a supported ClankRecap library backup.");
+      }
+      if (data.recaps.length > 500) throw new Error("A backup can contain up to 500 recaps.");
+      const validRecaps: Recap[] = [];
+      for (const entry of data.recaps) {
+        if (!entry || typeof entry !== "object") throw new Error("The backup contains an invalid recap.");
+        const item = entry as Record<string, unknown>;
+        if (["id", "title", "source", "summary", "date"].some(key => typeof item[key] !== "string")) {
+          throw new Error("The backup contains an incomplete recap.");
+        }
+        if ((item.id as string).length > 200 || (item.title as string).length > 160 || (item.source as string).length > 100 || (item.summary as string).length > 10_000 || (item.date as string).length > 100) {
+          throw new Error("The backup contains a recap with oversized fields.");
+        }
+        if (!Array.isArray(item.points) || item.points.length > 30 || !item.points.every(point => typeof point === "string" && point.length <= 2_000)) {
+          throw new Error("The backup contains invalid key insights.");
+        }
+        if (item.structure !== undefined && (!Array.isArray(item.structure) || item.structure.length > 30 || !item.structure.every(point => typeof point === "string" && point.length <= 2_000))) {
+          throw new Error("The backup contains an invalid structure.");
+        }
+        if (item.engine !== undefined && item.engine !== "ai" && item.engine !== "local") {
+          throw new Error("The backup contains an unsupported recap engine.");
+        }
+        validRecaps.push({
+          id: item.id as string,
+          title: item.title as string,
+          source: item.source as string,
+          summary: item.summary as string,
+          points: item.points as string[],
+          structure: item.structure as string[] | undefined,
+          date: item.date as string,
+          engine: item.engine as "ai" | "local" | undefined
+        });
+      }
+      const existingIds = new Set(saved.map(item => item.id));
+      const unique = validRecaps.filter(item => item.id && !existingIds.has(item.id));
+      setSaved(current => [...unique, ...current].slice(0, 500));
+      setLibraryError("");
+      setLibraryNotice(unique.length ? unique.length + (unique.length === 1 ? " recap imported." : " recaps imported.") : "All recaps in this backup are already in your library.");
+    } catch (error) {
+      setLibraryError(error instanceof Error ? error.message : "Could not read this backup file.");
+      setLibraryNotice("");
+    }
+  }
+
   function removeSaved(id: string) {
     setSaved(current => current.filter(item => item.id !== id));
   }
@@ -306,7 +371,7 @@ export default function Home() {
         </div>
       </section>
 
-      {showLibrary && <section className="library-panel panel"><div className="panel-top"><div><h3>Your saved recaps</h3><span className="library-total">{saved.length} SAVED</span></div><div className="library-tools"><button className="library-export" onClick={exportLibrary} disabled={saved.length === 0}>Export backup</button><button className="clear-button" onClick={() => setShowLibrary(false)}>Close</button></div></div>{saved.length > 0 && <input className="library-search" type="search" aria-label="Search saved recaps" placeholder="Search title, source, or content..." value={libraryQuery} onChange={event => setLibraryQuery(event.target.value)} />}{filteredSaved.length ? filteredSaved.map(item => <div className="saved-row" key={item.id}><button className="saved-item" onClick={() => { setResult(item); setTitle(item.title); setSource(item.source); setActiveTab("recap"); setShowLibrary(false); }}>{item.title}<span>{item.date}</span></button><button className="remove-saved" aria-label={`Delete ${item.title} from library`} onClick={() => removeSaved(item.id)}>Remove</button></div>) : <p className="library-empty">{saved.length ? "No recaps match your search." : "Your library is empty. Save a recap to keep it close."}</p>}</section>}
+      {showLibrary && <section className="library-panel panel"><div className="panel-top"><div><h3>Your saved recaps</h3><span className="library-total">{saved.length} SAVED</span></div>{libraryError && <p className="library-error" role="alert">{libraryError}</p>}{libraryNotice && <p className="library-notice" role="status">{libraryNotice}</p>}<div className="library-tools"><button className="library-export" onClick={exportLibrary} disabled={saved.length === 0}>Export backup</button><label className="library-import" htmlFor="library-backup-file">Import backup</label><input id="library-backup-file" className="file-input" type="file" accept=".json,application/json" onChange={importLibraryBackup} /><button className="clear-button" onClick={() => setShowLibrary(false)}>Close</button></div></div>{saved.length > 0 && <input className="library-search" type="search" aria-label="Search saved recaps" placeholder="Search title, source, or content..." value={libraryQuery} onChange={event => setLibraryQuery(event.target.value)} />}{filteredSaved.length ? filteredSaved.map(item => <div className="saved-row" key={item.id}><button className="saved-item" onClick={() => { setResult(item); setTitle(item.title); setSource(item.source); setActiveTab("recap"); setShowLibrary(false); }}>{item.title}<span>{item.date}</span></button><button className="remove-saved" aria-label={`Delete ${item.title} from library`} onClick={() => removeSaved(item.id)}>Remove</button></div>) : <p className="library-empty">{saved.length ? "No recaps match your search." : "Your library is empty. Save a recap to keep it close."}</p>}</section>}
 
       <section className="how-section" id="how"><span className="kicker">A BETTER WAY TO CONSUME INFORMATION</span><h2>From overload to <em>overview.</em></h2><div className="feature-grid"><article><span className="feature-number">A</span><h3>Capture anything</h3><p>Start with text from an article, transcript, meeting, research, or conversation.</p></article><article><span className="feature-number">B</span><h3>Find the signal</h3><p>Surface the central message and the details worth remembering.</p></article><article><span className="feature-number">C</span><h3>Keep the insight</h3><p>Save useful recaps in a lightweight personal library.</p></article></div></section>
       <footer><a className="brand footer-brand" href="#"><span className="brand-mark">c<span>.</span></span><span>clank<span className="brand-light">recap</span></span></a><span>MAKE ROOM FOR WHAT MATTERS.</span><span>© 2026 CLANKRECAP</span></footer>
