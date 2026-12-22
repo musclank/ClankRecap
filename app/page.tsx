@@ -70,6 +70,54 @@ export default function Home() {
   const [fileError, setFileError] = useState("");
   const [libraryError, setLibraryError] = useState("");
   const [libraryNotice, setLibraryNotice] = useState("");
+  const [draftReady, setDraftReady] = useState(false);
+  const [draftStatus, setDraftStatus] = useState("Draft saved locally");
+  useEffect(() => {
+    try {
+      const rawDraft = localStorage.getItem("clankrecap-draft");
+      if (rawDraft) {
+        const parsed: unknown = JSON.parse(rawDraft);
+        if (parsed && typeof parsed === "object") {
+          const draft = parsed as Record<string, unknown>;
+          if (typeof draft.content === "string" && draft.content.length <= 20_000
+            && typeof draft.title === "string" && draft.title.length <= 160
+            && typeof draft.source === "string" && draft.source.length <= 100) {
+            setContent(draft.content);
+            setTitle(draft.title);
+            setSource(draft.source);
+          }
+        }
+      }
+    } catch {
+      // Ignore an invalid draft and keep the workspace available.
+    } finally {
+      setDraftReady(true);
+    }
+  }, []);
+  useEffect(() => {
+    if (!draftReady) return;
+    setDraftStatus("Saving draft...");
+    const timeout = window.setTimeout(() => {
+      try {
+        if (!content && !title && !source) {
+          localStorage.removeItem("clankrecap-draft");
+          setDraftStatus("Draft cleared");
+        } else {
+          localStorage.setItem("clankrecap-draft", JSON.stringify({
+            version: 1,
+            content,
+            title,
+            source,
+            updatedAt: new Date().toISOString()
+          }));
+          setDraftStatus("Draft saved locally");
+        }
+      } catch {
+        setDraftStatus("Local draft storage unavailable");
+      }
+    }, 500);
+    return () => window.clearTimeout(timeout);
+  }, [content, title, source, draftReady]);
   useEffect(() => {
     try {
       const stored = localStorage.getItem("clankrecap-library");
@@ -341,7 +389,7 @@ export default function Home() {
             <input id="source-type" maxLength={100} value={source} onChange={e => setSource(e.target.value)} placeholder="Article, video, meeting, thread..." />
             <label htmlFor="source-content">PASTE YOUR CONTENT</label>
             <textarea id="source-content" maxLength={20000} value={content} onChange={e => setContent(e.target.value)} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
-            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setResult(null); setGenerationError(""); setCopied(false); setFileError(""); }}>Clear input</button></div>
+            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><span className="draft-status" role="status">{draftStatus}</span><button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setResult(null); setGenerationError(""); setCopied(false); setFileError(""); }}>Clear input</button></div>
             <div className="sample-row"><span>ADD CONTENT</span><label className="file-button" htmlFor="source-file">Import file</label><input id="source-file" className="file-input" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" onChange={handleFileImport} /><button type="button" onClick={() => loadSample(0)}>AI article</button><button type="button" onClick={() => loadSample(1)}>Meeting notes</button></div>
             {fileError && <p className="file-error" role="alert">{fileError}</p>}
             <button className="primary-button" onClick={generate} disabled={!content.trim() || isGenerating}><span>{isGenerating ? "Generating with AI..." : "Generate AI recap"}</span><span className="button-symbol">✳</span></button>
