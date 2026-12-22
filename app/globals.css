@@ -28,3 +28,6 @@
 .analysis-group{margin-top:20px}.analysis-group h4{margin:0 0 8px;color:var(--lime);font:9px 'DM Mono',monospace;letter-spacing:.13em}.analysis-group ul{margin:0 0 8px}
 
 .verification-group{border-top:1px solid #3a4436;padding-top:14px}.verification-group h4{color:#e6c27a}.verification-note{margin:8px 0 0;color:#778276;font:9px 'DM Mono',monospace;line-height:1.6}
+
+.keyboard-hint{color:#68736b;font:8px "DM Mono",monospace;letter-spacing:.02em}
+@media(max-width:560px){.keyboard-hint{order:4;flex-basis:100%}}
