@@ -16,7 +16,7 @@ The app calls a small server-side endpoint at `/api/recap`, which uses the Cloud
 
 The Wrangler configuration declares the `AI` binding. No third-party API key is stored in the app. Source text is sent to Cloudflare Workers AI when a user requests an AI recap; the local preview is used if the AI service is unavailable.
 
-Source material is currently limited to 20,000 characters per request. The endpoint validates JSON input, rejects cross-origin browser requests, caps output fields, and disables response caching. These checks are not a substitute for request rate limiting or bot protection. Configure a Cloudflare WAF rate-limiting rule for `/api/recap` before opening the service to unrestricted public traffic. Workers AI usage is subject to Cloudflare account limits and charges. Review current pricing and usage in your Cloudflare dashboard.
+Source material is currently limited to 20,000 characters per request. The endpoint validates JSON input, rejects cross-origin browser requests, caps output fields, and disables response caching. A Cloudflare Workers Rate Limiting binding limits AI generation to 10 requests per 60 seconds per client IP. Cloudflare documents these limits as approximate and local to each Cloudflare location, not a strict global quota; users behind the same public IP may share the allowance. For stronger public-abuse protection, add a Cloudflare WAF rule for `/api/recap` and monitor HTTP 429 responses. Workers AI usage is subject to Cloudflare account limits and charges. Review current pricing and usage in your Cloudflare dashboard.
 
 ## Runtime and hosting
 
@@ -53,7 +53,7 @@ Cloudflare Workers Builds can also deploy this repository using `npm run deploy`
 
 1. Add safe URL ingestion for supported public pages.
 2. Add transcript and file import.
-3. Add abuse protection before opening AI generation to unrestricted public traffic.
+3. Add stronger abuse protection and monitoring if public traffic grows.
 4. Add persistent accounts and synced archives only when needed.
 
 ## Stack
