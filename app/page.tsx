@@ -340,7 +340,22 @@ export default function Home() {
       return;
     }
     try {
-      await navigator.clipboard.writeText(result.title + "\n\n" + result.summary + "\n\n" + result.points.map(point => "• " + point).join("\n"));
+      const sections = [
+        result.title,
+        "",
+        "SUMMARY",
+        result.summary,
+        "",
+        "KEY INSIGHTS",
+        ...result.points.map(point => "• " + point),
+        ...(result.facts?.length ? ["", "FACTS", ...result.facts.map(point => "• " + point)] : []),
+        ...(result.opinions?.length ? ["", "OPINIONS", ...result.opinions.map(point => "• " + point)] : []),
+        ...(result.conclusions?.length ? ["", "CONCLUSIONS", ...result.conclusions.map(point => "• " + point)] : []),
+        ...(result.verificationNotes?.length ? ["", "CHECK BEFORE SHARING", ...result.verificationNotes.map(point => "• " + point), "Assessment is limited to the supplied material; no external fact-checking was performed."] : []),
+        "",
+        "SOURCE: " + result.source
+      ];
+      await navigator.clipboard.writeText(sections.join("\\n"));
       setGenerationError("");
       setCopied(true);
     } catch {
