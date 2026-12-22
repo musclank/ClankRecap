@@ -36,3 +36,8 @@
 
 
 .recap-summary{margin:12px 0 22px}.recap-takeaways{border-top:1px solid var(--line);padding-top:16px}.recap-takeaways h4{margin:0 0 9px;color:var(--lime);font:9px "DM Mono",monospace;letter-spacing:.13em}.recap-takeaways ul{margin:0;padding-left:17px}.recap-takeaways li{padding:0 0 10px 5px}.recap-takeaways li::marker{color:var(--lime)}
+
+
+/* Global animated background layer */
+.vanta-background{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--bg)}.vanta-background canvas{display:block;width:100%;height:100%}.shell{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.vanta-background{display:none}}

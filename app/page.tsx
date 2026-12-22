@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import VantaBackground from "@/components/vanta-background";
 
 type Recap = { id: string; title: string; source: string; summary: string; points: string[]; facts?: string[]; opinions?: string[]; conclusions?: string[]; verificationNotes?: string[]; structure?: string[]; date: string; generatedAt?: string; sourceFingerprint?: string; engine?: "ai" | "local" };
 
@@ -511,7 +512,9 @@ export default function Home() {
   }
 
   return (
-    <main className="shell">
+    <>
+      <VantaBackground />
+      <main className="shell">
       <header className="topbar">
         <a className="brand" href="#" aria-label="ClankRecap home"><span className="brand-mark">c<span>.</span></span><span>clank<span className="brand-light">recap</span></span></a>
         <nav className="topnav"><a href="#workspace">Workspace</a><a href="#how">How it works</a><button className="library-button" onClick={() => { setShowHistory(v => !v); setShowLibrary(false); }}>History <span className="count">{history.length}</span></button><button className="library-button" onClick={() => { setShowLibrary(v => !v); setShowHistory(false); }}>Library <span className="count">{saved.length}</span></button></nav>
@@ -569,6 +572,7 @@ export default function Home() {
 
       <section className="how-section" id="how"><span className="kicker">A BETTER WAY TO CONSUME INFORMATION</span><h2>From overload to <em>overview.</em></h2><div className="feature-grid"><article><span className="feature-number">A</span><h3>Capture anything</h3><p>Start with text from an article, transcript, meeting, research, or conversation.</p></article><article><span className="feature-number">B</span><h3>Find the signal</h3><p>Surface the central message and the details worth remembering.</p></article><article><span className="feature-number">C</span><h3>Keep the insight</h3><p>Save useful recaps in a lightweight personal library.</p></article></div></section>
       <footer><a className="brand footer-brand" href="#"><span className="brand-mark">c<span>.</span></span><span>clank<span className="brand-light">recap</span></span></a><span>MAKE ROOM FOR WHAT MATTERS.</span><span>© 2026 CLANKRECAP</span></footer>
-    </main>
+      </main>
+    </>
   );
 }
