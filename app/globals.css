@@ -31,3 +31,5 @@
 
 .keyboard-hint{color:#68736b;font:8px "DM Mono",monospace;letter-spacing:.02em}
 @media(max-width:560px){.keyboard-hint{order:4;flex-basis:100%}}
+
+.stale-result{margin:10px 0 0;padding:9px 11px;border-left:2px solid #b18c52;background:#1a1711;color:#c7ad80;font:9px 'DM Mono',monospace;line-height:1.6}
