@@ -108,6 +108,7 @@ export default function Home() {
     }
     try {
       await navigator.clipboard.writeText(result.title + "\n\n" + result.summary + "\n\n" + result.points.map(point => "• " + point).join("\n"));
+      setGenerationError("");
       setCopied(true);
     } catch {
       setCopied(false);
