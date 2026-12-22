@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ChangeEvent, type KeyboardEvent } from "react";
 
-type Recap = { id: string; title: string; source: string; summary: string; points: string[]; structure?: string[]; date: string; engine?: "ai" | "local" };
+type Recap = { id: string; title: string; source: string; summary: string; points: string[]; structure?: string[]; date: string; generatedAt?: string; engine?: "ai" | "local" };
 
 const samples = [
   {
@@ -29,6 +29,7 @@ function isRecap(value: unknown): value is Recap {
     && typeof item.source === "string" && item.source.length <= 100
     && typeof item.summary === "string" && item.summary.length <= 10_000
     && typeof item.date === "string" && item.date.length <= 100
+    && (item.generatedAt === undefined || (typeof item.generatedAt === "string" && item.generatedAt.length <= 40 && !Number.isNaN(Date.parse(item.generatedAt))))
     && Array.isArray(item.points) && item.points.length <= 30
     && item.points.every(point => typeof point === "string" && point.length <= 2_000)
     && (item.structure === undefined || (Array.isArray(item.structure) && item.structure.length <= 30 && item.structure.every(point => typeof point === "string" && point.length <= 2_000)))
@@ -64,6 +65,9 @@ export default function Home() {
   const [readingSize, setReadingSize] = useState(13);
   const [result, setResult] = useState<Recap | null>(null);
   const [saved, setSaved] = useState<Recap[]>([]);
+  const [history, setHistory] = useState<Recap[]>([]);
+  const [historyReady, setHistoryReady] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const [libraryReady, setLibraryReady] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState("");
@@ -142,6 +146,28 @@ export default function Home() {
     }, 500);
     return () => window.clearTimeout(timeout);
   }, [content, title, source, draftReady]);
+  useEffect(() => {
+    try {
+      const storedHistory = localStorage.getItem("clankrecap-history");
+      if (storedHistory) {
+        const parsed: unknown = JSON.parse(storedHistory);
+        setHistory(Array.isArray(parsed) ? parsed.filter(isRecap).slice(0, 100) : []);
+      }
+    } catch {
+      setHistory([]);
+    } finally {
+      setHistoryReady(true);
+    }
+  }, []);
+  useEffect(() => {
+    if (!historyReady) return;
+    try {
+      if (history.length) localStorage.setItem("clankrecap-history", JSON.stringify(history.slice(0, 100)));
+      else localStorage.removeItem("clankrecap-history");
+    } catch {
+      // Keep recap generation available if browser storage is full.
+    }
+  }, [history, historyReady]);
   useEffect(() => {
     try {
       const stored = localStorage.getItem("clankrecap-library");
@@ -264,9 +290,13 @@ export default function Home() {
       });
       const payload = await response.json() as { recap?: Recap; error?: string };
       if (!response.ok || !payload.recap) throw new Error(payload.error || "AI recap is unavailable.");
-      setResult(payload.recap);
+      const generated = { ...payload.recap, generatedAt: new Date().toISOString() };
+      setResult(generated);
+      setHistory(current => [generated, ...current.filter(item => item.id !== generated.id)].slice(0, 100));
     } catch (error) {
-      setResult(makeRecap(content, title, source));
+      const generated = { ...makeRecap(content, title, source), generatedAt: new Date().toISOString() };
+      setResult(generated);
+      setHistory(current => [generated, ...current.filter(item => item.id !== generated.id)].slice(0, 100));
       setGenerationError((error instanceof Error ? error.message : "AI recap is unavailable.") + " Showing a local preview instead.");
     } finally {
       setActiveTab("recap");
@@ -414,7 +444,7 @@ export default function Home() {
     <main className="shell">
       <header className="topbar">
         <a className="brand" href="#" aria-label="ClankRecap home"><span className="brand-mark">c<span>.</span></span><span>clank<span className="brand-light">recap</span></span></a>
-        <nav className="topnav"><a href="#workspace">Workspace</a><a href="#how">How it works</a><button className="library-button" onClick={() => setShowLibrary(v => !v)}>Library <span className="count">{saved.length}</span></button></nav>
+        <nav className="topnav"><a href="#workspace">Workspace</a><a href="#how">How it works</a><button className="library-button" onClick={() => { setShowHistory(v => !v); setShowLibrary(false); }}>History <span className="count">{history.length}</span></button><button className="library-button" onClick={() => { setShowLibrary(v => !v); setShowHistory(false); }}>Library <span className="count">{saved.length}</span></button></nav>
         <div className="top-status"><span className="status-dot" /> AI WORKSPACE</div>
       </header>
 
@@ -459,6 +489,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {showHistory && <section className="history-panel panel"><div className="panel-top"><div><h3>Recap history</h3><span className="library-total">{history.length} RECENT GENERATIONS · STORED IN THIS BROWSER</span></div><div className="library-tools"><button className="library-export" onClick={() => setHistory([])} disabled={history.length === 0}>Clear history</button><button className="clear-button" onClick={() => setShowHistory(false)}>Close</button></div></div>{history.length ? history.map(item => <div className="saved-row" key={item.id}><button className="saved-item" onClick={() => { setResult(item); setTitle(item.title); setSource(item.source); setActiveTab("recap"); setShowHistory(false); }}>{item.title}<span>{item.generatedAt ? new Date(item.generatedAt).toLocaleString() : item.date} · {item.engine === "ai" ? "AI" : "LOCAL"}</span></button><button className="remove-saved" aria-label={"Remove " + item.title + " from history"} onClick={() => setHistory(current => current.filter(entry => entry.id !== item.id))}>Remove</button></div>) : <p className="library-empty">Your history is empty. Generate a recap to see it here.</p>}</section>}
 
       {showLibrary && <section className="library-panel panel"><div className="panel-top"><div><h3>Your saved recaps</h3><span className="library-total">{saved.length} SAVED</span></div><div className="library-tools"><button className="library-export" onClick={exportLibrary} disabled={saved.length === 0}>Export backup</button><label className="library-import" htmlFor="library-backup-file">Import backup</label><input id="library-backup-file" className="file-input" type="file" accept=".json,application/json" onChange={importLibraryBackup} /><button className="clear-button" onClick={() => setShowLibrary(false)}>Close</button></div></div>{libraryError && <p className="library-error" role="alert">{libraryError}</p>}{libraryNotice && <p className="library-notice" role="status">{libraryNotice}</p>}{saved.length > 0 && <input className="library-search" type="search" aria-label="Search saved recaps" placeholder="Search title, source, or content..." value={libraryQuery} onChange={event => setLibraryQuery(event.target.value)} />}{filteredSaved.length ? filteredSaved.map(item => <div className="saved-row" key={item.id}><button className="saved-item" onClick={() => { setResult(item); setTitle(item.title); setSource(item.source); setActiveTab("recap"); setShowLibrary(false); }}>{item.title}<span>{item.date}</span></button><button className="remove-saved" aria-label={`Delete ${item.title} from library`} onClick={() => removeSaved(item.id)}>Remove</button></div>) : <p className="library-empty">{saved.length ? "No recaps match your search." : "Your library is empty. Save a recap to keep it close."}</p>}</section>}
 
