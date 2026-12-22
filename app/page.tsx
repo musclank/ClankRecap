@@ -172,6 +172,47 @@ export default function Home() {
     }
   }
 
+  function exportRecap() {
+    if (!result) return;
+
+    const structure = result.structure?.length ? result.structure : result.points;
+    const markdown = [
+      `# ${result.title}`,
+      "",
+      `- Source: ${result.source}`,
+      `- Date: ${result.date}`,
+      `- Engine: ${result.engine === "ai" ? "Cloudflare Workers AI" : "Local preview"}`,
+      "",
+      "## Summary",
+      "",
+      result.summary,
+      "",
+      "## Key insights",
+      "",
+      ...result.points.map(point => `- ${point}`),
+      "",
+      "## Structure",
+      "",
+      ...structure.map((point, index) => `${index + 1}. ${point}`),
+      ""
+    ].join("\n");
+
+    const safeName = result.title
+      .normalize("NFKD")
+      .replace(/[^a-zA-Z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80) || "clankrecap";
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${safeName}.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function save() {
     if (!result || saved.some(item => item.id === result.id)) return;
     setSaved(current => [result, ...current]);
@@ -228,7 +269,7 @@ export default function Home() {
               {activeTab === "recap" && <div className="result-body" id="panel-recap" role="tabpanel" aria-labelledby="tab-recap" tabIndex={0}><span className="result-label">THE SHORT VERSION</span><p>{result.summary}</p></div>}
               {activeTab === "insights" && <div className="result-body" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabIndex={0}><span className="result-label">WHAT MATTERS</span><ul>{result.points.map((point, i) => <li key={i}>{point}</li>)}</ul></div>}
               {activeTab === "timeline" && <div className="result-body" id="panel-structure" role="tabpanel" aria-labelledby="tab-structure" tabIndex={0}><span className="result-label">CONTENT FLOW</span><div className="timeline">{(result.structure ?? result.points).map((point, i) => <div className="timeline-item" key={i}><span className="timeline-marker" aria-hidden="true" /><p>{point}</p></div>)}</div></div>}
-              <div className="result-actions"><button className="save-button" onClick={save}>{saved.some(item => item.id === result.id) ? "Saved to library" : "Save to library"}</button><button className="copy-button" onClick={copyRecap}>{copied ? "Copied" : "Copy recap"}</button></div>
+              <div className="result-actions"><button className="save-button" onClick={save}>{saved.some(item => item.id === result.id) ? "Saved to library" : "Save to library"}</button><button className="copy-button" onClick={copyRecap}>{copied ? "Copied" : "Copy recap"}</button><button className="copy-button" onClick={exportRecap}>Export .md</button></div>
               {generationError && <p className="preview-disclaimer">{generationError}</p>}
               <p className="preview-disclaimer">{result.engine === "ai" ? "AI-generated recap · Powered by Cloudflare Workers AI" : "Local extractive preview · AI service is not connected"}</p>
             </> : <div className="empty-state"><div className="empty-orbit"><span>✳</span></div><h3>Your next insight<br />starts here.</h3><p>Drop in any content and your recap will appear in this space.</p><div className="empty-lines"><i /><i /><i /></div><span className="empty-caption">WAITING FOR SOURCE MATERIAL</span></div>}
