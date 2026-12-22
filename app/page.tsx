@@ -224,6 +224,25 @@ export default function Home() {
     setSaved(current => [result, ...current]);
   }
 
+  function exportLibrary() {
+    if (saved.length === 0) return;
+    const backup = {
+      app: "ClankRecap",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      recaps: saved
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "clankrecap-library-backup.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function removeSaved(id: string) {
     setSaved(current => current.filter(item => item.id !== id));
   }
@@ -287,7 +306,7 @@ export default function Home() {
         </div>
       </section>
 
-      {showLibrary && <section className="library-panel panel"><div className="panel-top"><div><h3>Your saved recaps</h3><span className="library-total">{saved.length} SAVED</span></div><button className="clear-button" onClick={() => setShowLibrary(false)}>Close</button></div>{saved.length > 0 && <input className="library-search" type="search" aria-label="Search saved recaps" placeholder="Search title, source, or content..." value={libraryQuery} onChange={event => setLibraryQuery(event.target.value)} />}{filteredSaved.length ? filteredSaved.map(item => <div className="saved-row" key={item.id}><button className="saved-item" onClick={() => { setResult(item); setTitle(item.title); setSource(item.source); setActiveTab("recap"); setShowLibrary(false); }}>{item.title}<span>{item.date}</span></button><button className="remove-saved" aria-label={`Delete ${item.title} from library`} onClick={() => removeSaved(item.id)}>Remove</button></div>) : <p className="library-empty">{saved.length ? "No recaps match your search." : "Your library is empty. Save a recap to keep it close."}</p>}</section>}
+      {showLibrary && <section className="library-panel panel"><div className="panel-top"><div><h3>Your saved recaps</h3><span className="library-total">{saved.length} SAVED</span></div><div className="library-tools"><button className="library-export" onClick={exportLibrary} disabled={saved.length === 0}>Export backup</button><button className="clear-button" onClick={() => setShowLibrary(false)}>Close</button></div></div>{saved.length > 0 && <input className="library-search" type="search" aria-label="Search saved recaps" placeholder="Search title, source, or content..." value={libraryQuery} onChange={event => setLibraryQuery(event.target.value)} />}{filteredSaved.length ? filteredSaved.map(item => <div className="saved-row" key={item.id}><button className="saved-item" onClick={() => { setResult(item); setTitle(item.title); setSource(item.source); setActiveTab("recap"); setShowLibrary(false); }}>{item.title}<span>{item.date}</span></button><button className="remove-saved" aria-label={`Delete ${item.title} from library`} onClick={() => removeSaved(item.id)}>Remove</button></div>) : <p className="library-empty">{saved.length ? "No recaps match your search." : "Your library is empty. Save a recap to keep it close."}</p>}</section>}
 
       <section className="how-section" id="how"><span className="kicker">A BETTER WAY TO CONSUME INFORMATION</span><h2>From overload to <em>overview.</em></h2><div className="feature-grid"><article><span className="feature-number">A</span><h3>Capture anything</h3><p>Start with text from an article, transcript, meeting, research, or conversation.</p></article><article><span className="feature-number">B</span><h3>Find the signal</h3><p>Surface the central message and the details worth remembering.</p></article><article><span className="feature-number">C</span><h3>Keep the insight</h3><p>Save useful recaps in a lightweight personal library.</p></article></div></section>
       <footer><a className="brand footer-brand" href="#"><span className="brand-mark">c<span>.</span></span><span>clank<span className="brand-light">recap</span></span></a><span>MAKE ROOM FOR WHAT MATTERS.</span><span>© 2026 CLANKRECAP</span></footer>
