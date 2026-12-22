@@ -10,3 +10,5 @@
 .library-total{font:8px 'DM Mono';letter-spacing:.1em;color:#778276}.library-search{margin:0 0 12px;background:#0b0e0d;border-color:#303a31}.library-search::placeholder{color:#68736b}.library-search:focus{border-color:#718d3d}.library-empty{padding:12px 0}
 
 .library-tools{display:flex;align-items:center;gap:12px}.library-export{background:none;border:1px solid #39443a;border-radius:2px;padding:7px 10px;color:#c2cbc1;font-size:9px}.library-export:hover:not(:disabled){border-color:#728d43;color:var(--lime)}.library-export:disabled{opacity:.35;cursor:not-allowed}
+
+.library-import{display:inline-flex;align-items:center;background:none;border:1px solid #39443a;border-radius:2px;padding:7px 10px;color:#c2cbc1;font:9px "DM Sans",sans-serif;margin:0;cursor:pointer}.library-import:hover{border-color:#728d43;color:var(--lime)}.library-error{font:10px "DM Mono";color:#e5a38f;margin:0 0 12px}.library-notice{font:10px "DM Mono";color:var(--lime);margin:0 0 12px}
