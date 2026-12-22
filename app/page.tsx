@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ChangeEvent, type KeyboardEvent } from "react";
 
-type Recap = { id: string; title: string; source: string; summary: string; points: string[]; facts?: string[]; opinions?: string[]; conclusions?: string[]; structure?: string[]; date: string; generatedAt?: string; engine?: "ai" | "local" };
+type Recap = { id: string; title: string; source: string; summary: string; points: string[]; facts?: string[]; opinions?: string[]; conclusions?: string[]; verificationNotes?: string[]; structure?: string[]; date: string; generatedAt?: string; engine?: "ai" | "local" };
 
 const samples = [
   {
@@ -32,6 +32,7 @@ function isRecap(value: unknown): value is Recap {
     && (item.generatedAt === undefined || (typeof item.generatedAt === "string" && item.generatedAt.length <= 40 && !Number.isNaN(Date.parse(item.generatedAt))))
     && Array.isArray(item.points) && item.points.length <= 30
     && item.points.every(point => typeof point === "string" && point.length <= 2_000)
+    && (["facts", "opinions", "conclusions", "verificationNotes"] as const).every(key => item[key] === undefined || (Array.isArray(item[key]) && item[key].length <= 8 && item[key].every(point => typeof point === "string" && point.length <= 500)))
     && (item.structure === undefined || (Array.isArray(item.structure) && item.structure.length <= 30 && item.structure.every(point => typeof point === "string" && point.length <= 2_000)))
     && (item.engine === undefined || item.engine === "ai" || item.engine === "local");
 }
@@ -367,6 +368,10 @@ export default function Home() {
       "",
       ...result.points.map(point => `- ${point}`),
       "",
+      ...(result.facts?.length ? ["## Facts", "", ...result.facts.map(point => `- ${point}`), ""] : []),
+      ...(result.opinions?.length ? ["## Opinions", "", ...result.opinions.map(point => `- ${point}`), ""] : []),
+      ...(result.conclusions?.length ? ["## Conclusions", "", ...result.conclusions.map(point => `- ${point}`), ""] : []),
+      ...(result.verificationNotes?.length ? ["## Check before sharing", "", ...result.verificationNotes.map(point => `- ${point}`), "", "Assessment is limited to the supplied material; no external fact-checking was performed.", ""] : []),
       "## Structure",
       "",
       ...structure.map((point, index) => `${index + 1}. ${point}`),
@@ -512,7 +517,7 @@ export default function Home() {
               <div className="tabs" role="tablist" aria-label="Recap views" onKeyDown={handleTabKey}><button id="tab-recap" type="button" role="tab" tabIndex={activeTab === "recap" ? 0 : -1} aria-selected={activeTab === "recap"} aria-controls="panel-recap" className={activeTab === "recap" ? "active" : ""} onClick={() => setActiveTab("recap")}>Recap</button><button id="tab-insights" type="button" role="tab" tabIndex={activeTab === "insights" ? 0 : -1} aria-selected={activeTab === "insights"} aria-controls="panel-insights" className={activeTab === "insights" ? "active" : ""} onClick={() => setActiveTab("insights")}>Key insights</button><button id="tab-structure" type="button" role="tab" tabIndex={activeTab === "timeline" ? 0 : -1} aria-selected={activeTab === "timeline"} aria-controls="panel-structure" className={activeTab === "timeline" ? "active" : ""} onClick={() => setActiveTab("timeline")}>Structure</button></div>
               <div className="reading-tools" aria-label="Reading preferences"><span>TEXT SIZE</span><button type="button" aria-label="Decrease text size" disabled={readingSize <= 13} onClick={() => setReadingSize(size => Math.max(13, size - 2))}>A−</button><span aria-live="polite">{readingSize}px</span><button type="button" aria-label="Increase text size" disabled={readingSize >= 19} onClick={() => setReadingSize(size => Math.min(19, size + 2))}>A+</button></div>
               {activeTab === "recap" && <div className="result-body" id="panel-recap" role="tabpanel" aria-labelledby="tab-recap" tabIndex={0}><span className="result-label">THE SHORT VERSION</span><p style={{ fontSize: `${readingSize}px` }}>{result.summary}</p></div>}
-              {activeTab === "insights" && <div className="result-body" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabIndex={0}><span className="result-label">WHAT MATTERS</span>{[["FACTS", result.facts], ["OPINIONS", result.opinions], ["CONCLUSIONS", result.conclusions]].map(([label, items]) => Array.isArray(items) && items.length ? <section className="analysis-group" key={label as string}><h4>{label as string}</h4><ul>{(items as string[]).map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul></section> : null)}{!result.facts?.length && !result.opinions?.length && !result.conclusions?.length && <ul>{result.points.map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul>}</div>}
+              {activeTab === "insights" && <div className="result-body" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabIndex={0}><span className="result-label">WHAT MATTERS</span>{[["FACTS", result.facts], ["OPINIONS", result.opinions], ["CONCLUSIONS", result.conclusions]].map(([label, items]) => Array.isArray(items) && items.length ? <section className="analysis-group" key={label as string}><h4>{label as string}</h4><ul>{(items as string[]).map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul></section> : null)}{!result.facts?.length && !result.opinions?.length && !result.conclusions?.length && <ul>{result.points.map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul>}{!!result.verificationNotes?.length && <section className="analysis-group verification-group"><h4>CHECK BEFORE SHARING</h4><ul>{result.verificationNotes.map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul><p className="verification-note">Assessment is limited to the supplied material. No external fact-checking was performed.</p></section>}</div>}
               {activeTab === "timeline" && <div className="result-body" id="panel-structure" role="tabpanel" aria-labelledby="tab-structure" tabIndex={0}><span className="result-label">CONTENT FLOW</span><div className="timeline">{(result.structure ?? result.points).map((point, i) => <div className="timeline-item" key={i}><span className="timeline-marker" aria-hidden="true" /><p style={{ fontSize: `${readingSize}px` }}>{point}</p></div>)}</div></div>}
               <div className="result-actions"><button className="save-button" onClick={save}>{saved.some(item => item.id === result.id) ? "Saved to library" : "Save to library"}</button><button className="copy-button" onClick={copyRecap}>{copied ? "Copied" : "Copy recap"}</button><button className="copy-button" onClick={exportRecap}>Export .md</button></div>
               {generationError && <p className="preview-disclaimer">{generationError}</p>}
