@@ -21,6 +21,20 @@ function sentences(text: string) {
   return text.replace(/\s+/g, " ").match(/[^.!?]+[.!?]?/g)?.map(s => s.trim()).filter(Boolean) ?? [];
 }
 
+function isRecap(value: unknown): value is Recap {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  return typeof item.id === "string" && item.id.length > 0 && item.id.length <= 200
+    && typeof item.title === "string" && item.title.length <= 160
+    && typeof item.source === "string" && item.source.length <= 100
+    && typeof item.summary === "string" && item.summary.length <= 10_000
+    && typeof item.date === "string" && item.date.length <= 100
+    && Array.isArray(item.points) && item.points.length <= 30
+    && item.points.every(point => typeof point === "string" && point.length <= 2_000)
+    && (item.structure === undefined || (Array.isArray(item.structure) && item.structure.length <= 30 && item.structure.every(point => typeof point === "string" && point.length <= 2_000)))
+    && (item.engine === undefined || item.engine === "ai" || item.engine === "local");
+}
+
 function makeRecap(raw: string, title: string, source: string): Recap {
   const parts = sentences(raw);
   const summary = parts.slice(0, Math.min(3, Math.max(1, Math.ceil(parts.length / 4)))).join(" ");
@@ -61,7 +75,7 @@ export default function Home() {
       const stored = localStorage.getItem("clankrecap-library");
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
-        setSaved(Array.isArray(parsed) ? parsed.filter((item): item is Recap => Boolean(item && typeof item === "object" && typeof item.id === "string" && typeof item.title === "string" && typeof item.summary === "string" && Array.isArray(item.points))) : []);
+        setSaved(Array.isArray(parsed) ? parsed.filter(isRecap).slice(0, 500) : []);
       }
     } catch {
       setSaved([]);
@@ -267,41 +281,20 @@ export default function Home() {
         throw new Error("This is not a supported ClankRecap library backup.");
       }
       if (data.recaps.length > 500) throw new Error("A backup can contain up to 500 recaps.");
-      const validRecaps: Recap[] = [];
-      for (const entry of data.recaps) {
-        if (!entry || typeof entry !== "object") throw new Error("The backup contains an invalid recap.");
-        const item = entry as Record<string, unknown>;
-        if (["id", "title", "source", "summary", "date"].some(key => typeof item[key] !== "string")) {
-          throw new Error("The backup contains an incomplete recap.");
-        }
-        if ((item.id as string).length > 200 || (item.title as string).length > 160 || (item.source as string).length > 100 || (item.summary as string).length > 10_000 || (item.date as string).length > 100) {
-          throw new Error("The backup contains a recap with oversized fields.");
-        }
-        if (!Array.isArray(item.points) || item.points.length > 30 || !item.points.every(point => typeof point === "string" && point.length <= 2_000)) {
-          throw new Error("The backup contains invalid key insights.");
-        }
-        if (item.structure !== undefined && (!Array.isArray(item.structure) || item.structure.length > 30 || !item.structure.every(point => typeof point === "string" && point.length <= 2_000))) {
-          throw new Error("The backup contains an invalid structure.");
-        }
-        if (item.engine !== undefined && item.engine !== "ai" && item.engine !== "local") {
-          throw new Error("The backup contains an unsupported recap engine.");
-        }
-        validRecaps.push({
-          id: item.id as string,
-          title: item.title as string,
-          source: item.source as string,
-          summary: item.summary as string,
-          points: item.points as string[],
-          structure: item.structure as string[] | undefined,
-          date: item.date as string,
-          engine: item.engine as "ai" | "local" | undefined
-        });
-      }
-      const existingIds = new Set(saved.map(item => item.id));
-      const unique = validRecaps.filter(item => item.id && !existingIds.has(item.id));
-      setSaved(current => [...unique, ...current].slice(0, 500));
+      if (!data.recaps.every(isRecap)) throw new Error("The backup contains invalid or incomplete recap data.");
+      const seenIds = new Set(saved.map(item => item.id));
+      const unique = (data.recaps as Recap[]).filter(item => {
+        if (seenIds.has(item.id)) return false;
+        seenIds.add(item.id);
+        return true;
+      });
+      const capacity = Math.max(0, 500 - saved.length);
+      const importable = unique.slice(0, capacity);
+      setSaved(current => [...importable, ...current].slice(0, 500));
       setLibraryError("");
-      setLibraryNotice(unique.length ? unique.length + (unique.length === 1 ? " recap imported." : " recaps imported.") : "All recaps in this backup are already in your library.");
+      setLibraryNotice(importable.length
+        ? importable.length + (importable.length === 1 ? " recap imported." : " recaps imported.") + (importable.length < unique.length ? " Library limit reached; some entries were skipped." : "")
+        : "No new recaps to import. Existing entries were kept.");
     } catch (error) {
       setLibraryError(error instanceof Error ? error.message : "Could not read this backup file.");
       setLibraryNotice("");
