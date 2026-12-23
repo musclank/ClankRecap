@@ -37,8 +37,7 @@ export async function GET(request: Request) {
     const response = await fetch(upstream, {
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(9_000),
-      cf: { cacheTtl: 15, cacheEverything: true } as RequestInitCfProperties
-    } as RequestInit);
+    });
     if (!response.ok) {
       return fail(response.status === 503 ? "Clanker data is temporarily unavailable. Please try again." : "Could not retrieve Clanker token data.", 502);
     }
