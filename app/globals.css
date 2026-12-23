@@ -172,3 +172,19 @@
   .info-nav{gap:7px 10px}
   .info-nav a{font-size:9px}
 }
+
+
+/* Address Inspector: Clanker deployment history */
+.onchain-deployed{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.onchain-deployed>.onchain-intro{margin:0 0 15px}
+.onchain-deployed-list{display:grid;gap:10px}
+.onchain-deployed-token{min-width:0;padding:15px;background:#0a1724;border:1px solid #294055;border-radius:3px}
+.onchain-deployed-token .onchain-token-top{align-items:center}
+.onchain-deployed-token .onchain-token-address{margin-top:12px;padding-top:10px}
+.onchain-deployed-token>.onchain-intro{margin:10px 0 0;font:9px 'DM Mono',monospace;color:#8293a3}
+.onchain-deployed-token .onchain-token-title-link{overflow-wrap:anywhere}
+@media(max-width:560px){
+  .onchain-deployed-token{padding:12px}
+  .onchain-deployed-token .onchain-token-top{gap:9px}
+  .onchain-deployed-token .onchain-external{font-size:8px}
+}
