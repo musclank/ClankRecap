@@ -195,3 +195,13 @@
 .onchain-retry:hover:not(:disabled){border-color:var(--blue)}
 .onchain-retry:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:520px){.onchain-deployed-status{gap:7px}.onchain-retry{padding:5px 7px}}
+
+
+.onchain-deployed-meta{display:flex;align-items:center;gap:9px 14px;flex-wrap:wrap;margin:13px 0 0;color:#8293a3;font:8px 'DM Mono',monospace;letter-spacing:.04em}
+.onchain-deployed-meta a{color:#c3d8e8;text-decoration:none}
+.onchain-deployed-meta a:hover{color:var(--blue)}
+.onchain-role{padding:5px 8px;border:1px solid #315b7c;border-radius:2px;color:var(--blue);background:#10263a}
+.onchain-deployed-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px solid #203448}
+.onchain-deployed-actions a{color:var(--blue);font-size:9px;text-decoration:none}
+.onchain-deployed-actions a:hover{text-decoration:underline}
+@media(max-width:560px){.onchain-deployed-meta{gap:8px 10px}.onchain-deployed-actions{gap:12px}}
