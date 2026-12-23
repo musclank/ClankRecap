@@ -71,8 +71,8 @@ export async function GET(request: Request) {
     }
 
     const balanceWei = BigInt(balanceHex);
-    const wholeEth = balanceWei / 1_000_000_000_000_000_000n;
-    const fractionalWei = balanceWei % 1_000_000_000_000_000_000n;
+    const wholeEth = balanceWei / BigInt("1000000000000000000");
+    const fractionalWei = balanceWei % BigInt("1000000000000000000");
     const balanceEth = Number(wholeEth) + Number(fractionalWei) / 1e18;
     const transactionCount = Number(BigInt(transactionCountHex));
     return NextResponse.json({
