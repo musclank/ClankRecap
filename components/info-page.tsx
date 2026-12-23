@@ -16,7 +16,8 @@ export default function InfoPage({ eyebrow, title, intro, sections }: {
           <span>clank<span className="brand-light">recap</span></span>
         </Link>
         <nav className="topnav info-nav">
-          <Link href="/onchain">Onchain</Link>\n          <Link href="/how-it-works">How it works</Link>
+          <Link href="/onchain">Onchain</Link>
+          <Link href="/how-it-works">How it works</Link>
           <Link href="/faq">FAQ</Link>
           <Link href="/">Workspace</Link>
         </nav>
