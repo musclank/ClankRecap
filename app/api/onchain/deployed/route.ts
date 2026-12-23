@@ -67,13 +67,21 @@ export async function GET(request: Request) {
       const item = record(value);
       const address = text(item, "contract_address", "contractAddress", "address", "token_address");
       if (!/^0x[a-fA-F0-9]{40}$/.test(address)) return [];
+      const admin = text(item, "token_admin", "tokenAdmin", "admin");
+      const deployer = text(item, "deployer", "deployer_address", "deployerAddress", "sender", "deployed_by");
+      const isAdmin = admin.toLowerCase() === address.toLowerCase();
+      const isDeployer = deployer.toLowerCase() === address.toLowerCase();
+      const relationship = isAdmin && isDeployer ? "Deployer & Admin" : isAdmin ? "Admin" : isDeployer ? "Deployer" : "Indexed association";
       return [{
         address,
         name: text(item, "name", "token_name") || "Unnamed token",
         symbol: text(item, "symbol", "ticker") || "—",
         image: text(item, "img_url", "image_url", "image"),
         deployedAt: text(item, "deployed_at", "deployedAt", "created_at", "createdAt"),
-        creator: text(item, "token_admin", "tokenAdmin", "admin", "deployer"),
+        creator: admin || deployer,
+        admin,
+        deployer,
+        relationship,
         source: text(item, "source", "version")
       }];
     });
