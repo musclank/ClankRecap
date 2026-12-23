@@ -96,7 +96,8 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
 
   const market = detail?.market?.market ?? null;
   const tradeRows = detail?.trades?.trades ?? [];
-  const holderRows = detail?.holders?.holders ?? [];
+  const holderData = detail?.holders ?? null;
+  const holderRows = holderData?.holders ?? [];
   const change = market?.priceChangePercent24h;
   const positive = typeof change === "number" && change >= 0;
 
@@ -133,8 +134,8 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
           {!detail?.availability.trades ? <p className="token-chart-empty">Trade history is currently unavailable for this token.</p> : tradeRows.length === 0 ? <p className="token-chart-empty">No recent trades returned by the data provider.</p> : <div className="token-table-wrap"><table className="token-table"><thead><tr><th>TYPE</th><th>AMOUNT</th><th>VALUE</th><th>TRADER</th><th>TIME</th></tr></thead><tbody>{tradeRows.slice(0, 12).map(trade => <tr key={trade.id}><td className={trade.side === "buy" ? "token-positive" : "token-negative"}>{trade.side.toUpperCase()}</td><td>{trade.amount.toLocaleString("en-US", { maximumFractionDigits: 3 })}</td><td>{usd(trade.valueUsd)}</td><td><a href={`https://basescan.org/address/${trade.maker}`} target="_blank" rel="noreferrer">{addressShort(trade.maker)}</a></td><td>{timeAgo(trade.timestamp)}</td></tr>)}</tbody></table></div>}
         </section>
         <section className="token-detail-section">
-          <div className="token-detail-section-heading"><div><span className="kicker">HOLDER DISTRIBUTION</span><h2>Largest holders</h2></div><span>{detail?.holders?.count?.toLocaleString() ?? "—"} HOLDERS</span></div>
-          {detail?.holders?.status !== "enabled" ? <p className="token-chart-empty">Holder data is not currently indexed for this token.</p> : <><div className="holder-concentration"><span>TOP 10 SHARE</span><strong>{typeof detail.holders.top10Percent === "number" ? detail.holders.top10Percent.toFixed(2) + "%" : "—"}</strong><span>Share of reported token supply held by the ten largest addresses.</span></div><div className="token-holder-list">{holderRows.slice(0, 10).map((holder, index) => <div className="token-holder-row" key={holder.address}><span>{index + 1}</span><a href={`https://basescan.org/address/${holder.address}`} target="_blank" rel="noreferrer">{holder.label || addressShort(holder.address)}</a><strong>{holder.percent.toFixed(3)}%</strong></div>)}</div></>}
+          <div className="token-detail-section-heading"><div><span className="kicker">HOLDER DISTRIBUTION</span><h2>Largest holders</h2></div><span>{holderData?.count?.toLocaleString() ?? "—"} HOLDERS</span></div>
+          {!holderData || holderData.status !== "enabled" ? <p className="token-chart-empty">Holder data is not currently indexed for this token.</p> : <><div className="holder-concentration"><span>TOP 10 SHARE</span><strong>{typeof holderData.top10Percent === "number" ? holderData.top10Percent.toFixed(2) + "%" : "—"}</strong><span>Share of reported token supply held by the ten largest addresses.</span></div><div className="token-holder-list">{holderRows.slice(0, 10).map((holder, index) => <div className="token-holder-row" key={holder.address}><span>{index + 1}</span><a href={`https://basescan.org/address/${holder.address}`} target="_blank" rel="noreferrer">{holder.label || addressShort(holder.address)}</a><strong>{holder.percent.toFixed(3)}%</strong></div>)}</div></>}
         </section>
         <section className="token-detail-disclaimer"><strong>How to read this page</strong><p>Market figures, trades, and holder distribution come from Clanker’s public API and its market-data providers. They can be delayed, incomplete, or unavailable. Holder concentration alone does not establish manipulation or risk. This page is informational and does not provide investment advice.</p><p>Market data timestamp: {market?.marketDataUpdatedAt ? new Date(market.marketDataUpdatedAt).toLocaleString() : "Not supplied"}.</p></section>
       </>}
