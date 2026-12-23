@@ -36,6 +36,9 @@ type DeployedToken = {
   image: string;
   deployedAt: string;
   creator: string;
+  admin: string;
+  deployer: string;
+  relationship: string;
   source: string;
 };
 
@@ -220,9 +223,12 @@ export default function OnchainPage() {
                     <div className="onchain-token-top">
                       {token.image ? <img src={token.image} alt="" loading="lazy" /> : <span className="onchain-token-placeholder">{token.symbol.slice(0, 1)}</span>}
                       <div><h3><Link className="onchain-token-title-link" href={`/onchain/${token.address}`}>{token.name}</Link></h3><span>${token.symbol}</span></div>
+                      <a className="onchain-external" href={`https://dexscreener.com/base/${token.address}`} target="_blank" rel="noreferrer">DexScreener</a>
                       <a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
                     </div>
+                    <div className="onchain-deployed-meta"><span className="onchain-role">{token.relationship || "Indexed association"}</span>{token.deployer && <span>DEPLOYER <a href={`https://basescan.org/address/${token.deployer}`} target="_blank" rel="noreferrer">{shortAddress(token.deployer)}</a></span>}{token.admin && <span>ADMIN <a href={`https://basescan.org/address/${token.admin}`} target="_blank" rel="noreferrer">{shortAddress(token.admin)}</a></span>}</div>
                     <div className="onchain-token-address"><span>{shortAddress(token.address)}</span><button type="button" onClick={() => void navigator.clipboard?.writeText(token.address)}>Copy address</button></div>
+                    <div className="onchain-deployed-actions"><Link href={`/onchain/${token.address}`}>Open token intelligence</Link><a href={`https://dexscreener.com/base/${token.address}`} target="_blank" rel="noreferrer">Market on DexScreener</a></div>
                     {token.deployedAt && <p className="onchain-intro">Deployed: {Number.isNaN(Date.parse(token.deployedAt)) ? token.deployedAt : new Date(token.deployedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p>}
                   </article>
                 ))}
