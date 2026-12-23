@@ -21,7 +21,8 @@ type Token = {
 
 type BaseLookup = {
   address: string;
-  balanceEth: number | null;
+  network: string;
+  balanceEth: string;
   transactionCount: number;
   isContract: boolean;
   bytecodeBytes: number;
@@ -167,7 +168,8 @@ export default function OnchainPage() {
         {lookup && <div className="onchain-lookup-result">
           <div className="onchain-lookup-address"><strong>{shortAddress(lookup.address)}</strong><a href={lookup.explorerUrl} target="_blank" rel="noreferrer">Open in BaseScan</a></div>
           <div className="onchain-metrics">
-            <div><span>ETH BALANCE</span><strong>{lookup.balanceEth === null ? "—" : lookup.balanceEth.toFixed(6) + " ETH"}</strong></div>
+            <div><span>NETWORK</span><strong>{lookup.network}</strong></div>
+            <div><span>ETH BALANCE</span><strong>{lookup.balanceEth} ETH</strong></div>
             <div><span>ACCOUNT NONCE</span><strong>{lookup.transactionCount.toLocaleString("en-US")}</strong></div>
             <div><span>ADDRESS TYPE</span><strong>{lookup.isContract ? "Smart contract" : "Wallet / EOA"}</strong></div>
           </div>
