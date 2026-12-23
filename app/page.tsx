@@ -530,7 +530,7 @@ export default function Home() {
       <section className="product-demo-section" id="product-demo">
         <div className="section-heading"><div><span className="kicker">PRODUCT TOUR</span><h2>See ClankRecap <em>in motion.</em></h2></div><span className="step-label">ANIMATED OVERVIEW</span></div>
         <div className="product-demo-player">
-          <video controls playsInline preload="metadata" poster="/demo/clankrecap-motion-demo.svg" aria-label="ClankRecap official product demo video">
+          <video controls playsInline preload="metadata" aria-label="ClankRecap official product demo video">
             <source src="/demo/ClankRecap-Official-Logo-Demo.mp4" type="video/mp4" />
             Your browser does not support HTML video.
           </video>
