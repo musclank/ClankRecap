@@ -545,7 +545,6 @@ export default function Home() {
             <div className="sample-row"><span>ADD CONTENT</span><label className="file-button" htmlFor="source-file">Import file</label><input id="source-file" className="file-input" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" onChange={handleFileImport} /><button type="button" onClick={() => loadSample(0)}>AI article</button><button type="button" onClick={() => loadSample(1)}>Meeting notes</button></div>
             {fileError && <p className="file-error" role="alert">{fileError}</p>}
             <button className="primary-button" onClick={generate} disabled={!content.trim() || isGenerating}><span>{isGenerating ? "Generating with AI..." : "Generate AI recap"}</span><span className="button-symbol">✳</span></button>
-            <p className="privacy-note"><span>◈</span> AI processing sends your source text to Cloudflare Workers AI.</p>
           </div>
 
           <div className="output-panel panel">
