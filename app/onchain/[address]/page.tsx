@@ -18,6 +18,15 @@ function usd(value: number | null | undefined) {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 3 }).format(value);
 }
+function precisePrice(value: number | null | undefined) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumSignificantDigits: 12,
+    useGrouping: true,
+  }).format(value);
+}
 function addressShort(value: string) { return value.slice(0, 6) + "…" + value.slice(-4); }
 function timeAgo(timestamp: number) {
   const seconds = Math.max(0, Math.floor(Date.now() / 1000 - timestamp));
@@ -117,7 +126,7 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
         </section>
         <section className="token-detail-metrics">
           <div><span>MARKET CAP</span><strong>{usd(market?.marketCap)}</strong></div>
-          <div><span>PRICE USD</span><strong>{usd(market?.priceUsd)}</strong></div>
+          <div><span>PRICE USD</span><strong>{precisePrice(market?.priceUsd)}</strong></div>
           <div><span>24H VOLUME</span><strong>{usd(market?.volume24h)}</strong></div>
           <div><span>LIQUIDITY</span><strong>{usd(market?.liquidityUsd)}</strong></div>
           <div><span>HOLDERS</span><strong>{detail?.market?.holders?.toLocaleString() ?? "—"}</strong></div>
