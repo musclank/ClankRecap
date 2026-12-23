@@ -29,6 +29,16 @@ type BaseLookup = {
   explorerUrl: string;
 };
 
+type DeployedToken = {
+  address: string;
+  name: string;
+  symbol: string;
+  image: string;
+  deployedAt: string;
+  creator: string;
+  source: string;
+};
+
 function money(value: number | null) {
   if (value === null || !Number.isFinite(value)) return "—";
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(value);
@@ -59,6 +69,9 @@ export default function OnchainPage() {
   const [lookup, setLookup] = useState<BaseLookup | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState("");
+  const [deployedTokens, setDeployedTokens] = useState<DeployedToken[]>([]);
+  const [deployedLoading, setDeployedLoading] = useState(false);
+  const [deployedError, setDeployedError] = useState("");
 
   const loadTokens = useCallback(async (search = "") => {
     setLoading(true);
@@ -94,15 +107,29 @@ export default function OnchainPage() {
     setLookupLoading(true);
     setLookupError("");
     setLookup(null);
+    setDeployedTokens([]);
+    setDeployedError("");
+    setDeployedLoading(true);
     try {
       const response = await fetch("/api/onchain/base?address=" + encodeURIComponent(address.trim()));
       const payload = await response.json() as BaseLookup & { error?: string };
       if (!response.ok) throw new Error(payload.error || "Could not read this Base address.");
       setLookup(payload);
+      try {
+        const deployedResponse = await fetch("/api/onchain/deployed?address=" + encodeURIComponent(address.trim()));
+        const deployedPayload = await deployedResponse.json() as { tokens?: DeployedToken[]; error?: string };
+        if (!deployedResponse.ok || !Array.isArray(deployedPayload.tokens)) {
+          throw new Error(deployedPayload.error || "Could not load Clanker deployment history.");
+        }
+        setDeployedTokens(deployedPayload.tokens);
+      } catch (reason) {
+        setDeployedError(reason instanceof Error ? reason.message : "Could not load Clanker deployment history.");
+      }
     } catch (reason) {
       setLookupError(reason instanceof Error ? reason.message : "Could not read this Base address.");
     } finally {
       setLookupLoading(false);
+      setDeployedLoading(false);
     }
   }
 
@@ -174,6 +201,26 @@ export default function OnchainPage() {
             <div><span>ADDRESS TYPE</span><strong>{lookup.isContract ? "Smart contract" : "Wallet / EOA"}</strong></div>
           </div>
           {lookup.isContract && <p className="onchain-intro">Contract bytecode: {lookup.bytecodeBytes.toLocaleString("en-US")} bytes.</p>}
+          <div className="onchain-deployed">
+            <div className="onchain-list-heading"><span>CLANKER TOKENS DEPLOYED / ADMINISTERED</span><span>{deployedLoading ? "LOADING" : deployedTokens.length.toLocaleString("en-US") + " TOKENS"}</span></div>
+            <p className="onchain-intro">Tokens linked to this wallet by Clanker’s public deployment index on Base. This includes supported legacy factory deployments and tokens where the wallet is recorded as admin.</p>
+            {deployedError && <p className="onchain-error" role="alert">{deployedError}</p>}
+            {deployedLoading ? <div className="onchain-empty">Checking Clanker deployment history…</div> : deployedTokens.length ? (
+              <div className="onchain-deployed-list">
+                {deployedTokens.map(token => (
+                  <article className="onchain-deployed-token" key={token.address}>
+                    <div className="onchain-token-top">
+                      {token.image ? <img src={token.image} alt="" loading="lazy" /> : <span className="onchain-token-placeholder">{token.symbol.slice(0, 1)}</span>}
+                      <div><h3><Link className="onchain-token-title-link" href={`/onchain/${token.address}`}>{token.name}</Link></h3><span>${token.symbol}</span></div>
+                      <a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
+                    </div>
+                    <div className="onchain-token-address"><span>{shortAddress(token.address)}</span><button type="button" onClick={() => void navigator.clipboard?.writeText(token.address)}>Copy address</button></div>
+                    {token.deployedAt && <p className="onchain-intro">Deployed: {Number.isNaN(Date.parse(token.deployedAt)) ? token.deployedAt : new Date(token.deployedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p>}
+                  </article>
+                ))}
+              </div>
+            ) : !deployedError ? <div className="onchain-empty">No Clanker tokens were found for this address in the public index.</div> : null}
+          </div>
         </div>}
       </section>
 
