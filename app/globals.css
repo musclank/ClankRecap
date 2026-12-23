@@ -188,3 +188,10 @@
   .onchain-deployed-token .onchain-token-top{gap:9px}
   .onchain-deployed-token .onchain-external{font-size:8px}
 }
+
+
+.onchain-deployed-status{display:inline-flex;align-items:center;gap:10px}
+.onchain-retry{border:1px solid #315b7c;border-radius:2px;background:#12263a;color:var(--blue);padding:5px 9px;font:9px 'DM Mono',monospace}
+.onchain-retry:hover:not(:disabled){border-color:var(--blue)}
+.onchain-retry:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:520px){.onchain-deployed-status{gap:7px}.onchain-retry{padding:5px 7px}}
