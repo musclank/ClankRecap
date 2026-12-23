@@ -160,3 +160,15 @@
 .onchain-token-metrics span{display:block;color:#8293a3;font:8px 'DM Mono',monospace;letter-spacing:.06em;margin-bottom:6px}
 .onchain-token-metrics strong{display:block;color:#e8edf3;font:600 12px Manrope;overflow-wrap:anywhere}
 @media(max-width:520px){.onchain-token-metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:13px}}
+
+/* Keep information-page navigation usable on narrow screens. */
+.info-nav{gap:20px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:760px){
+  .info-shell .topbar{height:auto;min-height:68px;padding:12px 0;gap:12px;align-items:center}
+  .info-nav{display:flex;flex:1;min-width:0;gap:9px 14px;justify-content:flex-end;flex-wrap:wrap}
+  .info-nav a{display:inline-flex;font-size:10px;white-space:nowrap}
+}
+@media(max-width:390px){
+  .info-nav{gap:7px 10px}
+  .info-nav a{font-size:9px}
+}
