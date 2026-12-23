@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 type Token = {
   address: string;
@@ -49,7 +49,7 @@ export default function OnchainPage() {
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState("");
 
-  async function loadTokens(search = "") {
+  const loadTokens = useCallback(async (search = "") => {
     setLoading(true);
     setError("");
     try {
@@ -64,7 +64,9 @@ export default function OnchainPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
+
+  useEffect(() => { void loadTokens(); }, [loadTokens]);
 
   async function searchTokens(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,7 +78,7 @@ export default function OnchainPage() {
     await loadTokens(value);
   }
 
-  async function lookupAddress(event: React.FormEvent<HTMLFormElement>) {
+  async function lookupAddress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLookupLoading(true);
     setLookupError("");
@@ -155,7 +157,7 @@ export default function OnchainPage() {
           <div className="onchain-lookup-address"><strong>{shortAddress(lookup.address)}</strong><a href={lookup.explorerUrl} target="_blank" rel="noreferrer">Open in BaseScan</a></div>
           <div className="onchain-metrics">
             <div><span>ETH BALANCE</span><strong>{lookup.balanceEth === null ? "—" : lookup.balanceEth.toFixed(6) + " ETH"}</strong></div>
-            <div><span>TRANSACTIONS SENT</span><strong>{lookup.transactionCount.toLocaleString("en-US")}</strong></div>
+            <div><span>ACCOUNT NONCE</span><strong>{lookup.transactionCount.toLocaleString("en-US")}</strong></div>
             <div><span>ADDRESS TYPE</span><strong>{lookup.isContract ? "Smart contract" : "Wallet / EOA"}</strong></div>
           </div>
           {lookup.isContract && <p className="onchain-intro">Contract bytecode: {lookup.bytecodeBytes.toLocaleString("en-US")} bytes.</p>}
