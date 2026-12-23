@@ -64,7 +64,7 @@ Cloudflare Workers Builds can also deploy this repository using `npm run deploy`
 
 ## Onchain integration
 
-The read-only `/onchain` workspace connects to Clanker's public token API for Base token search and trending discovery, and to Base mainnet JSON-RPC for address balance, account nonce, and contract bytecode checks. The API routes run server-side and are protected by a dedicated Cloudflare rate-limit binding. No wallet connection, transaction signing, trading, or token deployment is performed.
+The read-only `/onchain` workspace connects to Clanker's public API for Base token search and trending discovery, token market details, hourly OHLCV candles, recent trades, and top-holder distribution. It also reads Base mainnet JSON-RPC for address balance, account nonce, and contract bytecode checks. The API routes run server-side and are protected by a dedicated Cloudflare rate-limit binding. No wallet connection, transaction signing, trading, or token deployment is performed.
 
 The Clanker token list is third-party indexed data and may be delayed or incomplete. Address inspection uses `BASE_RPC_URL` when configured as a Cloudflare secret/variable, otherwise it falls back to Base's public mainnet RPC, which is rate-limited and intended for light usage. For production-scale traffic, configure a dedicated Base RPC provider endpoint as `BASE_RPC_URL`.
 
