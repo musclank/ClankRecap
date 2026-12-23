@@ -38,7 +38,7 @@ function precisePrice(value: number | null) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    maximumSignificantDigits: 12,
+    maximumFractionDigits: 20,
     useGrouping: true,
   }).format(value);
 }
