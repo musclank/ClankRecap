@@ -29,8 +29,18 @@ type BaseLookup = {
 };
 
 function money(value: number | null) {
-  if (value === null) return "—";
+  if (value === null || !Number.isFinite(value)) return "—";
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(value);
+}
+
+function precisePrice(value: number | null) {
+  if (value === null || !Number.isFinite(value)) return "—";
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumSignificantDigits: 12,
+    useGrouping: true,
+  }).format(value);
 }
 
 function shortAddress(value: string) {
@@ -135,7 +145,7 @@ export default function OnchainPage() {
                 {token.description && <p className="onchain-description">{token.description}</p>}
                 <div className="onchain-token-metrics">
                   <div><span>MARKET CAP</span><strong>{money(token.marketCapUsd)}</strong></div>
-                  <div><span>PRICE USD</span><strong>{money(token.priceUsd)}</strong></div>
+                  <div><span>PRICE USD</span><strong>{precisePrice(token.priceUsd)}</strong></div>
                   <div><span>24H VOLUME</span><strong>{money(token.volume24hUsd)}</strong></div>
                   <div><span>LIQUIDITY</span><strong>{money(token.liquidityUsd)}</strong></div>
                 </div>
