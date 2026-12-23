@@ -1,1 +1,3 @@
-export default function VantaBackground() {\n  return <div className="vanta-background" aria-hidden="true" />;\n}\n
+export default function VantaBackground() {
+  return <div className="vanta-background" aria-hidden="true" />;
+}
