@@ -205,3 +205,14 @@
 .onchain-deployed-actions a{color:var(--blue);font-size:9px;text-decoration:none}
 .onchain-deployed-actions a:hover{text-decoration:underline}
 @media(max-width:560px){.onchain-deployed-meta{gap:8px 10px}.onchain-deployed-actions{gap:12px}}
+
+
+/* Animated product demo */
+.product-demo-section{padding:58px 0 28px;border-bottom:1px solid var(--line)}
+.product-demo-section .section-heading{margin-bottom:22px}
+.product-demo-section .section-heading h2 em{font-style:normal;color:var(--blue)}
+.product-demo-player{position:relative;overflow:hidden;border:1px solid #29485d;border-radius:7px;background:#07101b;box-shadow:0 24px 70px #0005;aspect-ratio:16/9}
+.product-demo-player img{display:block;width:100%;height:100%;object-fit:cover}
+.product-demo-note{margin:12px 0 0;color:#8293a3;font:9px 'DM Mono',monospace;line-height:1.7}
+@media(max-width:650px){.product-demo-section{padding:38px 0 22px}.product-demo-section .section-heading{align-items:flex-start;flex-direction:column;gap:8px}.product-demo-player{border-radius:4px}}
+@media(prefers-reduced-motion:reduce){.product-demo-player img{animation:none}}
