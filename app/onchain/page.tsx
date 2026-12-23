@@ -1,0 +1,177 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+type Token = {
+  address: string;
+  name: string;
+  symbol: string;
+  image: string;
+  description: string;
+  poolAddress: string;
+  marketCapUsd: number | null;
+  volume24hUsd: number | null;
+  liquidityUsd: number | null;
+  priceUsd: number | null;
+  change24h: number | null;
+  creator: string;
+  deployedAt: string;
+};
+
+type BaseLookup = {
+  address: string;
+  balanceEth: number | null;
+  transactionCount: number;
+  isContract: boolean;
+  bytecodeBytes: number;
+  explorerUrl: string;
+};
+
+function money(value: number | null) {
+  if (value === null) return "—";
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(value);
+}
+
+function shortAddress(value: string) {
+  return value ? value.slice(0, 6) + "…" + value.slice(-4) : "—";
+}
+
+export default function OnchainPage() {
+  const [query, setQuery] = useState("");
+  const [tokens, setTokens] = useState<Token[]>([]);
+  const [total, setTotal] = useState(0);
+  const [mode, setMode] = useState<"trending" | "search">("trending");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [address, setAddress] = useState("");
+  const [lookup, setLookup] = useState<BaseLookup | null>(null);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupError, setLookupError] = useState("");
+
+  async function loadTokens(search = "") {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/onchain/tokens" + (search ? "?q=" + encodeURIComponent(search) : ""));
+      const payload = await response.json() as { tokens?: Token[]; total?: number; error?: string; mode?: "search" | "trending" };
+      if (!response.ok || !Array.isArray(payload.tokens)) throw new Error(payload.error || "Could not load token data.");
+      setTokens(payload.tokens);
+      setTotal(payload.total ?? payload.tokens.length);
+      setMode(payload.mode ?? (search ? "search" : "trending"));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not load token data.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function searchTokens(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = query.trim();
+    if (value.length < 2) {
+      setError("Enter at least two characters, or use the trending list.");
+      return;
+    }
+    await loadTokens(value);
+  }
+
+  async function lookupAddress(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLookupLoading(true);
+    setLookupError("");
+    setLookup(null);
+    try {
+      const response = await fetch("/api/onchain/base?address=" + encodeURIComponent(address.trim()));
+      const payload = await response.json() as BaseLookup & { error?: string };
+      if (!response.ok) throw new Error(payload.error || "Could not read this Base address.");
+      setLookup(payload);
+    } catch (reason) {
+      setLookupError(reason instanceof Error ? reason.message : "Could not read this Base address.");
+    } finally {
+      setLookupLoading(false);
+    }
+  }
+
+  return (
+    <main className="shell onchain-shell">
+      <header className="topbar">
+        <Link className="brand" href="/" aria-label="ClankRecap home">
+          <img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32" />
+          <span>clank<span className="brand-light">recap</span></span>
+        </Link>
+        <nav className="topnav"><Link href="/">Workspace</Link><Link href="/how-it-works">How it works</Link><Link href="/faq">FAQ</Link></nav>
+      </header>
+
+      <section className="onchain-hero">
+        <span className="kicker">BASE NETWORK · CLANKER PROTOCOL</span>
+        <h1>Onchain, <em>made clear.</em></h1>
+        <p>Explore Clanker tokens on Base and read public onchain address data, with clear context and no wallet connection.</p>
+        <div className="onchain-tags"><span>BASE MAINNET</span><span>CHAIN ID 8453</span><span>READ ONLY</span></div>
+      </section>
+
+      <section className="onchain-section">
+        <div className="onchain-heading">
+          <div><span className="kicker">CLANKER TOKEN DISCOVERY</span><h2>Trending on Base</h2></div>
+          <button className="onchain-secondary" onClick={() => void loadTokens()} disabled={loading}>Refresh</button>
+        </div>
+        <form className="onchain-search" onSubmit={searchTokens}>
+          <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search token name, ticker, or contract address" maxLength={100} aria-label="Search Clanker tokens" />
+          <button className="onchain-primary" type="submit" disabled={loading || query.trim().length < 2}>Search</button>
+        </form>
+        {error && <p className="onchain-error" role="alert">{error}</p>}
+        <div className="onchain-list-heading"><span>{mode === "search" ? "SEARCH RESULTS" : "TRENDING TOKENS"}</span><span>{total.toLocaleString("en-US")} MATCHES</span></div>
+        {loading ? <div className="onchain-empty">Loading Base token data…</div> : tokens.length ? (
+          <div className="onchain-token-grid">
+            {tokens.map(token => (
+              <article className="onchain-token" key={token.address}>
+                <div className="onchain-token-top">
+                  {token.image ? <img src={token.image} alt="" loading="lazy" /> : <span className="onchain-token-placeholder">{token.symbol.slice(0, 1)}</span>}
+                  <div><h3>{token.name}</h3><span>${token.symbol}</span></div>
+                  <a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
+                </div>
+                {token.description && <p className="onchain-description">{token.description}</p>}
+                <div className="onchain-metrics">
+                  <div><span>MARKET CAP</span><strong>{money(token.marketCapUsd)}</strong></div>
+                  <div><span>24H VOLUME</span><strong>{money(token.volume24hUsd)}</strong></div>
+                  <div><span>LIQUIDITY</span><strong>{money(token.liquidityUsd)}</strong></div>
+                </div>
+                <div className="onchain-token-address"><span>{shortAddress(token.address)}</span><button type="button" onClick={() => void navigator.clipboard?.writeText(token.address)}>Copy address</button></div>
+              </article>
+            ))}
+          </div>
+        ) : !loading ? <div className="onchain-empty">No tokens to show yet. Try a different search.</div> : null}
+      </section>
+
+      <section className="onchain-section base-lookup-section">
+        <div className="onchain-heading"><div><span className="kicker">BASE NETWORK</span><h2>Address inspector</h2></div></div>
+        <p className="onchain-intro">Read the public ETH balance, transaction count, and contract bytecode directly from Base mainnet.</p>
+        <form className="onchain-search" onSubmit={lookupAddress}>
+          <input value={address} onChange={event => setAddress(event.target.value)} placeholder="0x… wallet or contract address" aria-label="Base wallet or contract address" maxLength={42} />
+          <button className="onchain-primary" type="submit" disabled={lookupLoading || address.trim().length !== 42}>{lookupLoading ? "Reading…" : "Inspect"}</button>
+        </form>
+        {lookupError && <p className="onchain-error" role="alert">{lookupError}</p>}
+        {lookup && <div className="onchain-lookup-result">
+          <div className="onchain-lookup-address"><strong>{shortAddress(lookup.address)}</strong><a href={lookup.explorerUrl} target="_blank" rel="noreferrer">Open in BaseScan</a></div>
+          <div className="onchain-metrics">
+            <div><span>ETH BALANCE</span><strong>{lookup.balanceEth === null ? "—" : lookup.balanceEth.toFixed(6) + " ETH"}</strong></div>
+            <div><span>TRANSACTIONS SENT</span><strong>{lookup.transactionCount.toLocaleString("en-US")}</strong></div>
+            <div><span>ADDRESS TYPE</span><strong>{lookup.isContract ? "Smart contract" : "Wallet / EOA"}</strong></div>
+          </div>
+          {lookup.isContract && <p className="onchain-intro">Contract bytecode: {lookup.bytecodeBytes.toLocaleString("en-US")} bytes.</p>}
+        </div>}
+      </section>
+
+      <section className="onchain-disclaimer">
+        <strong>Data and safety</strong>
+        <p>Token market fields depend on Clanker’s public index and may be delayed or unavailable. Address inspector reads Base mainnet RPC data. This page is informational only, does not connect wallets, and does not provide trading recommendations.</p>
+        <p><a href="https://www.clanker.world" target="_blank" rel="noreferrer">Clanker.world</a> · <a href="https://basescan.org" target="_blank" rel="noreferrer">BaseScan</a> · <Link href="/">Back to ClankRecap</Link></p>
+      </section>
+
+      <footer className="home-footer">
+        <Link className="brand footer-brand" href="/"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="27" height="27" /><span>clank<span className="brand-light">recap</span></span></Link>
+        <span>CLANKRECAP ONCHAIN</span><span>© 2026 CLANKRECAP</span>
+      </footer>
+    </main>
+  );
+}
