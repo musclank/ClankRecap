@@ -61,3 +61,49 @@
 .info-footer nav a:hover,.home-footer nav a:hover{color:var(--blue)}
 .home-footer{gap:18px;flex-wrap:wrap}
 @media(max-width:760px){.info-content{padding:54px 0 70px}.info-intro{font-size:14px}.info-footer,.home-footer{height:auto;min-height:90px;padding:20px 0;justify-content:flex-start}.info-footer nav,.home-footer nav{order:3;width:100%;gap:16px}}
+
+
+/* ClankRecap Onchain */
+.onchain-shell{min-height:100vh}
+.onchain-hero{padding:88px 0 72px;text-align:center;border-bottom:1px solid var(--line)}
+.onchain-hero h1{font:700 clamp(44px,7vw,78px)/1.02 Manrope,sans-serif;letter-spacing:-.07em;margin:20px 0}
+.onchain-hero h1 em{font-style:normal;color:var(--blue)}
+.onchain-hero>p{max-width:620px;margin:0 auto;color:#c3c9d1;font-size:14px;line-height:1.8}
+.onchain-tags{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:27px;color:#8dbde0;font:9px 'DM Mono',monospace;letter-spacing:.1em}
+.onchain-tags span{border:1px solid #294055;padding:8px 11px;border-radius:2px}
+.onchain-section{padding:58px 0 20px}
+.onchain-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
+.onchain-heading h2{font:600 31px Manrope,sans-serif;letter-spacing:-.05em;margin:8px 0 0}
+.onchain-primary,.onchain-secondary{border:1px solid #315b7c;border-radius:3px;padding:11px 16px;background:#12263a;color:var(--blue);font-size:11px;font-weight:700}
+.onchain-primary{background:var(--blue);border-color:var(--blue);color:#07131e}
+.onchain-primary:disabled,.onchain-secondary:disabled{opacity:.4;cursor:not-allowed}
+.onchain-search{display:flex;gap:9px;margin:20px 0}
+.onchain-search input{min-width:0;flex:1}
+.onchain-list-heading{display:flex;justify-content:space-between;gap:12px;margin:24px 0 13px;color:#8dbde0;font:9px 'DM Mono',monospace;letter-spacing:.1em}
+.onchain-token-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.onchain-token{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px}
+.onchain-token-top{display:flex;align-items:center;gap:11px;min-width:0}
+.onchain-token-top img,.onchain-token-placeholder{width:38px;height:38px;flex:none;border-radius:50%;object-fit:cover;background:#12263a}
+.onchain-token-placeholder{display:grid;place-items:center;color:var(--blue);font:700 16px Manrope}
+.onchain-token-top h3{font:600 14px Manrope;margin:0 0 3px;overflow-wrap:anywhere}
+.onchain-token-top>div>span{color:#8dbde0;font:9px 'DM Mono',monospace}
+.onchain-external{margin-left:auto;flex:none;color:var(--blue);font-size:9px;text-decoration:none}
+.onchain-description{color:#aeb8c4;font-size:11px;line-height:1.6;margin:14px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.onchain-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:16px}
+.onchain-metrics>div{min-width:0}
+.onchain-metrics span{display:block;color:#8293a3;font:8px 'DM Mono',monospace;letter-spacing:.06em;margin-bottom:6px}
+.onchain-metrics strong{display:block;color:#e8edf3;font:600 12px Manrope;overflow-wrap:anywhere}
+.onchain-token-address{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);margin-top:16px;padding-top:12px;color:#8293a3;font:9px 'DM Mono',monospace}
+.onchain-token-address button{background:none;border:0;color:var(--blue);font:9px 'DM Mono',monospace}
+.onchain-empty{padding:34px 18px;border:1px dashed #294055;text-align:center;color:#a2a6af;font-size:12px}
+.onchain-error{color:#e5a38f;font:10px 'DM Mono',monospace}
+.base-lookup-section{border-top:1px solid var(--line);margin-top:55px}
+.onchain-intro{max-width:650px;color:#aeb8c4;font-size:12px;line-height:1.7}
+.onchain-lookup-result{margin-top:17px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.onchain-lookup-address{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.onchain-lookup-address strong{font:12px 'DM Mono',monospace}
+.onchain-lookup-address a,.onchain-disclaimer a{color:var(--blue);font-size:10px;text-decoration:none}
+.onchain-disclaimer{border-top:1px solid var(--line);padding:36px 0 55px;margin-top:55px}
+.onchain-disclaimer strong{font:600 13px Manrope}
+.onchain-disclaimer p{max-width:760px;color:#929eaa;font-size:11px;line-height:1.8}
+@media(max-width:700px){.onchain-hero{padding:70px 0 55px}.onchain-section{padding-top:42px}.onchain-token-grid{grid-template-columns:1fr}.onchain-heading h2{font-size:25px}.onchain-search{flex-direction:column}.onchain-primary{min-height:40px}.onchain-metrics strong{font-size:11px}}
