@@ -216,3 +216,13 @@
 .product-demo-note{margin:12px 0 0;color:#8293a3;font:9px 'DM Mono',monospace;line-height:1.7}
 @media(max-width:650px){.product-demo-section{padding:38px 0 22px}.product-demo-section .section-heading{align-items:flex-start;flex-direction:column;gap:8px}.product-demo-player{border-radius:4px}}
 @media(prefers-reduced-motion:reduce){.product-demo-player img{animation:none}}
+
+
+/* Cinematic ClankRecap background — inspired by the official product demo */
+html{background:#050916}
+body{background:transparent}
+.vanta-background{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 17% 16%,rgba(39,91,173,.25),transparent 38%),radial-gradient(ellipse at 84% 12%,rgba(105,63,190,.22),transparent 37%),radial-gradient(ellipse at 52% 100%,rgba(20,92,158,.19),transparent 48%),linear-gradient(135deg,#050916 0%,#09152a 48%,#060a18 100%)}
+.vanta-background:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(102,151,220,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(102,151,220,.055) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at center,black 12%,transparent 82%);opacity:.65}
+.vanta-background:after{content:"";position:absolute;inset:-25%;background:radial-gradient(ellipse at 28% 36%,rgba(40,120,220,.15),transparent 26%),radial-gradient(ellipse at 72% 62%,rgba(121,76,220,.13),transparent 28%);filter:blur(38px);animation:clank-ambient-drift 22s ease-in-out infinite alternate}
+@keyframes clank-ambient-drift{0%{transform:translate3d(-2%,1%,0) scale(.96)}100%{transform:translate3d(2%,-1%,0) scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.vanta-background:after{animation:none}}
