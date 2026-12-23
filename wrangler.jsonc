@@ -25,6 +25,14 @@
         "limit": 10,
         "period": 60
       }
+    },
+    {
+      "name": "CLANKRECAP_ONCHAIN_LIMITER",
+      "namespace_id": "20261223",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
     }
   ]
 }
