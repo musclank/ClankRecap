@@ -133,8 +133,9 @@ export default function OnchainPage() {
                   <Link className="onchain-external" href={`/onchain/${token.address}`}>Details</Link><a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
                 </div>
                 {token.description && <p className="onchain-description">{token.description}</p>}
-                <div className="onchain-metrics">
+                <div className="onchain-token-metrics">
                   <div><span>MARKET CAP</span><strong>{money(token.marketCapUsd)}</strong></div>
+                  <div><span>PRICE USD</span><strong>{money(token.priceUsd)}</strong></div>
                   <div><span>24H VOLUME</span><strong>{money(token.volume24hUsd)}</strong></div>
                   <div><span>LIQUIDITY</span><strong>{money(token.liquidityUsd)}</strong></div>
                 </div>
