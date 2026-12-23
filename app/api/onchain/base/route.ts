@@ -24,27 +24,56 @@ export async function GET(request: Request) {
     const limited = await limiter.limit({ key: `onchain-base:${clientIp}` });
     if (!limited.success) return fail("Too many Base lookups. Please wait a minute.", 429);
 
-    const rpcUrl = env.BASE_RPC_URL || "https://mainnet.base.org";
-    const call = async (method: string) => {
-      const response = await fetch(rpcUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: [address, "latest"] }),
-        signal: AbortSignal.timeout(8_000)
-      });
-      if (!response.ok) throw new Error("Base RPC request failed");
-      const payload = await response.json() as RpcResult;
-      if (payload.error || typeof payload.result !== "string") throw new Error("Base RPC returned an invalid response");
-      return payload.result;
-    };
+    // Fall back across public Base RPC providers when the primary endpoint is throttled.
+    const rpcUrls = [
+      env.BASE_RPC_URL,
+      "https://mainnet.base.org",
+      "https://base-rpc.publicnode.com",
+      "https://base.drpc.org"
+    ].filter((value, index, all): value is string => Boolean(value) && all.indexOf(value) === index);
 
-    const [balanceHex, transactionCountHex, code] = await Promise.all([
-      call("eth_getBalance"),
-      call("eth_getTransactionCount"),
-      call("eth_getCode")
-    ]);
+    let balanceHex = "";
+    let transactionCountHex = "";
+    let code = "";
+    let lastRpcError: unknown = null;
+
+    for (const rpcUrl of rpcUrls) {
+      try {
+        const call = async (method: string) => {
+          const response = await fetch(rpcUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: [address, "latest"] }),
+            signal: AbortSignal.timeout(7_000)
+          });
+          if (!response.ok) throw new Error(`Base RPC HTTP ${response.status}`);
+          const payload = await response.json() as RpcResult;
+          if (payload.error || typeof payload.result !== "string") {
+            throw new Error(payload.error?.message || "Base RPC returned an invalid response");
+          }
+          return payload.result;
+        };
+
+        [balanceHex, transactionCountHex, code] = await Promise.all([
+          call("eth_getBalance"),
+          call("eth_getTransactionCount"),
+          call("eth_getCode")
+        ]);
+        lastRpcError = null;
+        break;
+      } catch (error) {
+        lastRpcError = error;
+      }
+    }
+
+    if (lastRpcError || !balanceHex || !transactionCountHex || !code) {
+      throw lastRpcError instanceof Error ? lastRpcError : new Error("All Base RPC endpoints failed");
+    }
+
     const balanceWei = BigInt(balanceHex);
-    const balanceEth = Number(balanceWei) / 1e18;
+    const wholeEth = balanceWei / 1_000_000_000_000_000_000n;
+    const fractionalWei = balanceWei % 1_000_000_000_000_000_000n;
+    const balanceEth = Number(wholeEth) + Number(fractionalWei) / 1e18;
     const transactionCount = Number(BigInt(transactionCountHex));
     return NextResponse.json({
       chain: "Base",
