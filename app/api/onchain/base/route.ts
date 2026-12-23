@@ -39,11 +39,11 @@ export async function GET(request: Request) {
 
     for (const rpcUrl of rpcUrls) {
       try {
-        const call = async (method: string) => {
+        const call = async (method: string, params: unknown[] = [address, "latest"]) => {
           const response = await fetch(rpcUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: [address, "latest"] }),
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
             signal: AbortSignal.timeout(7_000)
           });
           if (!response.ok) throw new Error(`Base RPC HTTP ${response.status}`);
@@ -54,11 +54,18 @@ export async function GET(request: Request) {
           return payload.result;
         };
 
-        [balanceHex, transactionCountHex, code] = await Promise.all([
+        const [chainIdHex, balance, nonce, bytecode] = await Promise.all([
+          call("eth_chainId", []),
           call("eth_getBalance"),
           call("eth_getTransactionCount"),
           call("eth_getCode")
         ]);
+        if (BigInt(chainIdHex) !== BigInt(8453)) {
+          throw new Error("RPC endpoint is not connected to Base mainnet");
+        }
+        balanceHex = balance;
+        transactionCountHex = nonce;
+        code = bytecode;
         lastRpcError = null;
         break;
       } catch (error) {
@@ -70,17 +77,21 @@ export async function GET(request: Request) {
       throw lastRpcError instanceof Error ? lastRpcError : new Error("All Base RPC endpoints failed");
     }
 
+    if (!/^0x[0-9a-fA-F]+$/.test(balanceHex) || !/^0x[0-9a-fA-F]+$/.test(transactionCountHex)) {
+      throw new Error("Base RPC returned malformed account data");
+    }
     const balanceWei = BigInt(balanceHex);
     const wholeEth = balanceWei / BigInt("1000000000000000000");
-    const fractionalWei = balanceWei % BigInt("1000000000000000000");
-    const balanceEth = Number(wholeEth) + Number(fractionalWei) / 1e18;
+    const fractionalWei = (balanceWei % BigInt("1000000000000000000")).toString().padStart(18, "0");
+    const balanceEth = (wholeEth.toString() + "." + fractionalWei).replace(/\.?0+$/, "");
     const transactionCount = Number(BigInt(transactionCountHex));
     return NextResponse.json({
       chain: "Base",
       chainId: 8453,
+      network: "Base Mainnet",
       address,
       balanceWei: balanceWei.toString(),
-      balanceEth: Number.isFinite(balanceEth) ? balanceEth : null,
+      balanceEth,
       transactionCount,
       isContract: code !== "0x" && code !== "0x0",
       bytecodeBytes: code.length >= 2 ? Math.max(0, (code.length - 2) / 2) : 0,
