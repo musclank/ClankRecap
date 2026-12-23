@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 
 type Token = {
   address: string;
@@ -66,7 +66,7 @@ export default function OnchainPage() {
     }
   }
 
-  async function searchTokens(event: React.FormEvent<HTMLFormElement>) {
+  async function searchTokens(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = query.trim();
     if (value.length < 2) {
