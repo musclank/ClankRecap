@@ -129,8 +129,8 @@ export default function OnchainPage() {
               <article className="onchain-token" key={token.address}>
                 <div className="onchain-token-top">
                   {token.image ? <img src={token.image} alt="" loading="lazy" /> : <span className="onchain-token-placeholder">{token.symbol.slice(0, 1)}</span>}
-                  <div><h3>{token.name}</h3><span>${token.symbol}</span></div>
-                  <a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
+                  <div><h3><Link className="onchain-token-title-link" href={`/onchain/${token.address}`}>{token.name}</Link></h3><span>${token.symbol}</span></div>
+                  <Link className="onchain-external" href={`/onchain/${token.address}`}>Details</Link><a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
                 </div>
                 {token.description && <p className="onchain-description">{token.description}</p>}
                 <div className="onchain-metrics">
