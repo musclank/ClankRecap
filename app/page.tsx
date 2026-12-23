@@ -530,9 +530,12 @@ export default function Home() {
       <section className="product-demo-section" id="product-demo">
         <div className="section-heading"><div><span className="kicker">PRODUCT TOUR</span><h2>See ClankRecap <em>in motion.</em></h2></div><span className="step-label">ANIMATED OVERVIEW</span></div>
         <div className="product-demo-player">
-          <img src="/demo/clankrecap-motion-demo.svg" alt="Animated overview of the ClankRecap AI workspace, Onchain Explorer, Address Inspector, and Token Intelligence." />
+          <video controls playsInline preload="metadata" poster="/demo/clankrecap-motion-demo.svg" aria-label="ClankRecap official product demo video">
+            <source src="/demo/ClankRecap-Official-Logo-Demo.mp4" type="video/mp4" />
+            Your browser does not support HTML video.
+          </video>
         </div>
-        <p className="product-demo-note">A visual product overview. Onchain figures and token examples in this animation are illustrative, not live market data.</p>
+        <p className="product-demo-note">Official ClankRecap product overview. Play the video to explore the workspace and onchain intelligence features.</p>
       </section>
 
       <section className="workspace" id="workspace">
