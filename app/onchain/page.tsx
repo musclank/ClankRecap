@@ -102,34 +102,42 @@ export default function OnchainPage() {
     await loadTokens(value);
   }
 
+  async function loadDeployedTokens(walletAddress: string) {
+    setDeployedLoading(true);
+    setDeployedError("");
+    try {
+      const response = await fetch("/api/onchain/deployed?address=" + encodeURIComponent(walletAddress));
+      const payload = await response.json() as { tokens?: DeployedToken[]; error?: string };
+      if (!response.ok || !Array.isArray(payload.tokens)) {
+        throw new Error(payload.error || "Could not load Clanker deployment history.");
+      }
+      setDeployedTokens(payload.tokens);
+    } catch (reason) {
+      setDeployedError(reason instanceof Error ? reason.message : "Could not load Clanker deployment history.");
+    } finally {
+      setDeployedLoading(false);
+    }
+  }
+
   async function lookupAddress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const walletAddress = address.trim();
     setLookupLoading(true);
     setLookupError("");
     setLookup(null);
     setDeployedTokens([]);
     setDeployedError("");
-    setDeployedLoading(true);
     try {
-      const response = await fetch("/api/onchain/base?address=" + encodeURIComponent(address.trim()));
+      const response = await fetch("/api/onchain/base?address=" + encodeURIComponent(walletAddress));
       const payload = await response.json() as BaseLookup & { error?: string };
       if (!response.ok) throw new Error(payload.error || "Could not read this Base address.");
       setLookup(payload);
-      try {
-        const deployedResponse = await fetch("/api/onchain/deployed?address=" + encodeURIComponent(address.trim()));
-        const deployedPayload = await deployedResponse.json() as { tokens?: DeployedToken[]; error?: string };
-        if (!deployedResponse.ok || !Array.isArray(deployedPayload.tokens)) {
-          throw new Error(deployedPayload.error || "Could not load Clanker deployment history.");
-        }
-        setDeployedTokens(deployedPayload.tokens);
-      } catch (reason) {
-        setDeployedError(reason instanceof Error ? reason.message : "Could not load Clanker deployment history.");
-      }
+      await loadDeployedTokens(walletAddress);
     } catch (reason) {
       setLookupError(reason instanceof Error ? reason.message : "Could not read this Base address.");
+      setDeployedLoading(false);
     } finally {
       setLookupLoading(false);
-      setDeployedLoading(false);
     }
   }
 
@@ -202,7 +210,7 @@ export default function OnchainPage() {
           </div>
           {lookup.isContract && <p className="onchain-intro">Contract bytecode: {lookup.bytecodeBytes.toLocaleString("en-US")} bytes.</p>}
           <div className="onchain-deployed">
-            <div className="onchain-list-heading"><span>CLANKER TOKENS DEPLOYED / ADMINISTERED</span><span>{deployedLoading ? "LOADING" : deployedTokens.length.toLocaleString("en-US") + " TOKENS"}</span></div>
+            <div className="onchain-list-heading"><span>CLANKER TOKENS DEPLOYED / ADMINISTERED</span><span className="onchain-deployed-status">{deployedLoading ? "LOADING" : deployedTokens.length.toLocaleString("en-US") + " TOKENS"}{deployedError && <button className="onchain-retry" type="button" onClick={() => void loadDeployedTokens(lookup.address)} disabled={deployedLoading}>Retry</button>}</span></div>
             <p className="onchain-intro">Tokens linked to this wallet by Clanker’s public deployment index on Base. This includes supported legacy factory deployments and tokens where the wallet is recorded as admin.</p>
             {deployedError && <p className="onchain-error" role="alert">{deployedError}</p>}
             {deployedLoading ? <div className="onchain-empty">Checking Clanker deployment history…</div> : deployedTokens.length ? (
