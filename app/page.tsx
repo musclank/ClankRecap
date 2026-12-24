@@ -527,17 +527,6 @@ export default function Home() {
         <div className="hero-tags"><span>ARTICLES</span><i /> <span>VIDEOS</span><i /> <span>CONVERSATIONS</span><i /> <span>RESEARCH</span></div>
       </section>
 
-      <section className="product-demo-section" id="product-demo">
-        <div className="section-heading"><div><span className="kicker">PRODUCT TOUR</span><h2>See ClankRecap <em>in motion.</em></h2></div><span className="step-label">ANIMATED OVERVIEW</span></div>
-        <div className="product-demo-player">
-          <video controls playsInline preload="metadata" aria-label="ClankRecap official product demo video">
-            <source src="/demo/ClankRecap-Official-Logo-Demo.mp4" type="video/mp4" />
-            Your browser does not support HTML video.
-          </video>
-        </div>
-        <p className="product-demo-note">Official ClankRecap product overview. Play the video to explore the workspace and onchain intelligence features.</p>
-      </section>
-
       <section className="workspace" id="workspace">
         <div className="section-heading"><div><span className="kicker">THE WORKSPACE</span><h2>Bring the context.</h2></div><span className="step-label">INPUT TO CLARITY</span></div>
         <div className="workspace-grid">
