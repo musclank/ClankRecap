@@ -209,7 +209,7 @@ export default function OnchainPage() {
           <img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32" />
           <span>clank<span className="brand-light">recap</span></span>
         </Link>
-        <nav className="topnav"><Link href="/">Workspace</Link><Link href="/how-it-works">How it works</Link><Link href="/faq">FAQ</Link></nav>
+        <nav className="topnav"><Link href="/">Workspace</Link><Link href="/creators">Top Creators</Link><Link href="/how-it-works">How it works</Link><Link href="/faq">FAQ</Link></nav>
       </header>
 
       <section className="onchain-hero">
