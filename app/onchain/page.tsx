@@ -61,6 +61,33 @@ function shortAddress(value: string) {
   return value ? value.slice(0, 6) + "…" + value.slice(-4) : "—";
 }
 
+function resolveTokenImage(source: string) {
+  const value = source.trim();
+  if (!value) return "";
+  if (value.startsWith("ipfs://")) {
+    const path = value.slice(7).replace(/^ipfs\//, "");
+    return "https://ipfs.io/ipfs/" + path;
+  }
+  if (value.startsWith("ar://")) return "https://arweave.net/" + value.slice(5);
+  if (value.startsWith("//")) return "https:" + value;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function TokenLogo({ source, symbol }: { source: string; symbol: string }) {
+  const [failed, setFailed] = useState(false);
+  const imageUrl = resolveTokenImage(source);
+  useEffect(() => { setFailed(false); }, [imageUrl]);
+  if (!imageUrl || failed) {
+    return <span className="onchain-token-placeholder" aria-hidden="true">{symbol.slice(0, 1).toUpperCase() || "?"}</span>;
+  }
+  return <img src={imageUrl} alt={symbol ? symbol + " token logo" : "Token logo"} loading="lazy" onError={() => setFailed(true)} />;
+}
+
 export default function OnchainPage() {
   const [query, setQuery] = useState("");
   const [tokens, setTokens] = useState<Token[]>([]);
@@ -178,7 +205,7 @@ export default function OnchainPage() {
             {tokens.map(token => (
               <article className="onchain-token" key={token.address}>
                 <div className="onchain-token-top">
-                  {token.image ? <img src={token.image} alt="" loading="lazy" /> : <span className="onchain-token-placeholder">{token.symbol.slice(0, 1)}</span>}
+                  <TokenLogo source={token.image} symbol={token.symbol} />
                   <div><h3><Link className="onchain-token-title-link" href={`/onchain/${token.address}`}>{token.name}</Link></h3><span>${token.symbol}</span></div>
                   <Link className="onchain-external" href={`/onchain/${token.address}`}>Details</Link><a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
                 </div>
@@ -223,7 +250,7 @@ export default function OnchainPage() {
                 {deployedTokens.map(token => (
                   <article className="onchain-deployed-token" key={token.address}>
                     <div className="onchain-token-top">
-                      {token.image ? <img src={token.image} alt="" loading="lazy" /> : <span className="onchain-token-placeholder">{token.symbol.slice(0, 1)}</span>}
+                      <TokenLogo source={token.image} symbol={token.symbol} />
                       <div><h3><Link className="onchain-token-title-link" href={`/onchain/${token.address}`}>{token.name}</Link></h3><span>${token.symbol}</span></div>
                       <a className="onchain-external" href={`https://dexscreener.com/base/${token.address}`} target="_blank" rel="noreferrer">DexScreener</a>
                       <a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
