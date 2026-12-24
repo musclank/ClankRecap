@@ -219,6 +219,7 @@ export default function OnchainPage() {
         <div className="onchain-tags"><span>BASE MAINNET</span><span>CHAIN ID 8453</span><span>READ ONLY</span></div>
       </section>
 
+      <div className="onchain-bento-grid">
       <section className="onchain-section base-lookup-section">
         <div className="onchain-heading"><div><span className="kicker">BASE NETWORK</span><h2>Address inspector</h2></div></div>
         <p className="onchain-intro">Read the public ETH balance, transaction count, and contract bytecode directly from Base mainnet.</p>
@@ -297,6 +298,8 @@ export default function OnchainPage() {
           </div>
         ) : !loading ? <div className="onchain-empty">No tokens to show yet. Try a different search.</div> : null}
       </section>
+
+      </div>
 
       <section className="onchain-disclaimer">
         <strong>Data and safety</strong>
