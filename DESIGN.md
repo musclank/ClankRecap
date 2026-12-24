@@ -1,6 +1,6 @@
 # ClankRecap Design Direction
 
-This document records the visual direction already present in the application. It is a reference for future work, not a request to redesign the product.
+This document records the approved visual direction implemented in the application. It is a reference for future work, not a request to redesign the product.
 
 ## Product identity
 
@@ -15,17 +15,18 @@ ClankRecap turns long-form information into a clear, useful overview. The interf
 
 ## Color
 
-Preserve the existing palette unless a change has a clear product reason.
+Use the supplied ClankRecap logo as the identity anchor. The shipped navy, blue, and restrained violet palette is intentional: it carries the logo's cool-toned identity into the interface while keeping body copy high-contrast and panels quiet.
 
-- Background: `#090b0b`
-- Panel: `#101313`
-- Borders: `#242a27`
-- Primary text: `#f0f3ed`
-- Muted text: `#89918b`
-- Accent lime: `#c8f169`
-- Dim lime: `#93b84a`
+- Page background: `#080f18`, with the deeper ambient background tones `#050916` and `#09152a`.
+- Panel: `#0d1926`.
+- Borders: `#24384a`.
+- Primary text: `#f4f6f9`.
+- Muted text: `#a2a6af` and `#8293a3`.
+- Primary blue accent: `#318dc3`.
+- Dim blue: `#0e4372`.
+- Ambient violet: used sparingly in the background atmosphere, not for small text.
 
-Use lime for meaningful emphasis, active states, and status. Do not turn every element into an accent.
+Use blue for meaningful emphasis, active states, and status. Do not turn every element into an accent. Keep normal-size text at or above a 4.5:1 contrast ratio and large text at or above 3:1.
 
 ## Typography
 
@@ -43,13 +44,16 @@ Keep hierarchy clear. Avoid using monospaced text for long-form reading.
 - Maintain clear separation between source input and generated output.
 - Give long-form recap content enough width and line height to read comfortably.
 - Use whitespace and alignment to establish hierarchy before adding decoration.
-- Avoid default SaaS card grids, decorative gradients, glass effects, and ornamental icons unless each has a specific job.
+- The subtle grid and blue-violet ambient background are retained because they extend the supplied logo and approved product-demo atmosphere; keep them behind content and non-interactive.
+- Avoid adding more glass effects, decorative gradients, or glow treatments. Floating navigation is a single compact accent and should not compete with page content.
 
 ## Interaction
 
 - Every visible control must perform its stated action.
 - Show clear disabled, loading, success, and error states.
 - Keep focus indicators visible and keyboard interaction usable.
+- Give form fields persistent visible labels; placeholders are supplementary hints only.
+- Interactive controls should have at least 44px touch height where practical.
 - On small screens, stack the source and output areas without horizontal overflow; preserve comfortable tap targets.
 
 ## Responsive behavior
