@@ -219,41 +219,6 @@ export default function OnchainPage() {
         <div className="onchain-tags"><span>BASE MAINNET</span><span>CHAIN ID 8453</span><span>READ ONLY</span></div>
       </section>
 
-      <section className="onchain-section">
-        <div className="onchain-heading">
-          <div><span className="kicker">CLANKER TOKEN DISCOVERY</span><h2>Trending on Base</h2></div>
-          <button className="onchain-secondary" onClick={() => void loadTokens()} disabled={loading}>Refresh</button>
-        </div>
-        <label htmlFor="onchain-token-search">Search Clanker tokens</label>
-        <form className="onchain-search" onSubmit={searchTokens}>
-          <input id="onchain-token-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search token name, ticker, or contract address" maxLength={100} aria-label="Search Clanker tokens" />
-          <button className="onchain-primary" type="submit" disabled={loading || query.trim().length < 2}>Search</button>
-        </form>
-        {error && <p className="onchain-error" role="alert">{error}</p>}
-        <div className="onchain-list-heading"><span>{mode === "search" ? "SEARCH RESULTS" : "TRENDING TOKENS"}</span><span>{total.toLocaleString("en-US")} MATCHES</span></div>
-        {loading ? <div className="onchain-empty">Loading Base token data…</div> : tokens.length ? (
-          <div className="onchain-token-grid">
-            {tokens.map(token => (
-              <article className="onchain-token" key={token.address}>
-                <div className="onchain-token-top">
-                  <TokenLogo source={token.image} symbol={token.symbol} />
-                  <div><h3><Link className="onchain-token-title-link" href={`/onchain/${token.address}`}>{token.name}</Link></h3><span>${token.symbol}</span></div>
-                  <Link className="onchain-external" href={`/onchain/${token.address}`}>Details</Link><a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
-                </div>
-                {token.description && <p className="onchain-description">{token.description}</p>}
-                <div className="onchain-token-metrics">
-                  <div><span>MARKET CAP</span><strong>{money(token.marketCapUsd)}</strong></div>
-                  <div><span>PRICE USD</span><strong>{precisePrice(token.priceUsd)}</strong></div>
-                  <div><span>24H VOLUME</span><strong>{money(token.volume24hUsd)}</strong></div>
-                  <div><span>LIQUIDITY</span><strong>{money(token.liquidityUsd)}</strong></div>
-                </div>
-                <div className="onchain-token-address"><span>{shortAddress(token.address)}</span><button type="button" onClick={() => void navigator.clipboard?.writeText(token.address)}>Copy address</button></div>
-              </article>
-            ))}
-          </div>
-        ) : !loading ? <div className="onchain-empty">No tokens to show yet. Try a different search.</div> : null}
-      </section>
-
       <section className="onchain-section base-lookup-section">
         <div className="onchain-heading"><div><span className="kicker">BASE NETWORK</span><h2>Address inspector</h2></div></div>
         <p className="onchain-intro">Read the public ETH balance, transaction count, and contract bytecode directly from Base mainnet.</p>
@@ -296,6 +261,41 @@ export default function OnchainPage() {
             ) : !deployedError ? <div className="onchain-empty">No Clanker tokens were found for this address in the public index.</div> : null}
           </div>
         </div>}
+      </section>
+
+      <section className="onchain-section">
+        <div className="onchain-heading">
+          <div><span className="kicker">CLANKER TOKEN DISCOVERY</span><h2>Trending on Base</h2></div>
+          <button className="onchain-secondary" onClick={() => void loadTokens()} disabled={loading}>Refresh</button>
+        </div>
+        <label htmlFor="onchain-token-search">Search Clanker tokens</label>
+        <form className="onchain-search" onSubmit={searchTokens}>
+          <input id="onchain-token-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search token name, ticker, or contract address" maxLength={100} aria-label="Search Clanker tokens" />
+          <button className="onchain-primary" type="submit" disabled={loading || query.trim().length < 2}>Search</button>
+        </form>
+        {error && <p className="onchain-error" role="alert">{error}</p>}
+        <div className="onchain-list-heading"><span>{mode === "search" ? "SEARCH RESULTS" : "TRENDING TOKENS"}</span><span>{total.toLocaleString("en-US")} MATCHES</span></div>
+        {loading ? <div className="onchain-empty">Loading Base token data…</div> : tokens.length ? (
+          <div className="onchain-token-grid">
+            {tokens.map(token => (
+              <article className="onchain-token" key={token.address}>
+                <div className="onchain-token-top">
+                  <TokenLogo source={token.image} symbol={token.symbol} />
+                  <div><h3><Link className="onchain-token-title-link" href={`/onchain/${token.address}`}>{token.name}</Link></h3><span>${token.symbol}</span></div>
+                  <Link className="onchain-external" href={`/onchain/${token.address}`}>Details</Link><a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
+                </div>
+                {token.description && <p className="onchain-description">{token.description}</p>}
+                <div className="onchain-token-metrics">
+                  <div><span>MARKET CAP</span><strong>{money(token.marketCapUsd)}</strong></div>
+                  <div><span>PRICE USD</span><strong>{precisePrice(token.priceUsd)}</strong></div>
+                  <div><span>24H VOLUME</span><strong>{money(token.volume24hUsd)}</strong></div>
+                  <div><span>LIQUIDITY</span><strong>{money(token.liquidityUsd)}</strong></div>
+                </div>
+                <div className="onchain-token-address"><span>{shortAddress(token.address)}</span><button type="button" onClick={() => void navigator.clipboard?.writeText(token.address)}>Copy address</button></div>
+              </article>
+            ))}
+          </div>
+        ) : !loading ? <div className="onchain-empty">No tokens to show yet. Try a different search.</div> : null}
       </section>
 
       <section className="onchain-disclaimer">
