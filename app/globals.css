@@ -291,3 +291,27 @@ body{background:transparent}
 .agent-disclaimer{margin:18px 0 34px;padding:20px 0;border-top:1px solid rgba(103,151,207,.16);border-bottom:1px solid rgba(103,151,207,.16)}.agent-disclaimer strong{font:600 12px Manrope}.agent-disclaimer p{max-width:900px;color:#91a1b2;font-size:9px;line-height:1.8}.agent-sandbox-frame{position:absolute;width:1px;height:1px;left:-10000px;top:0;border:0;opacity:0;pointer-events:none}
 @media(max-width:850px){.agent-workspace{grid-template-columns:1fr}.agent-library{position:static}.agent-template-list{grid-template-columns:repeat(2,minmax(0,1fr))}.agent-library-note{margin-top:12px}}
 @media(max-width:560px){.agent-hero{margin-top:18px}.agent-template-list{grid-template-columns:1fr}.agent-code-editor{min-height:340px;padding:12px;font-size:10px}.agent-json-editor{padding:12px}.agent-run-row{align-items:stretch;flex-direction:column}.agent-run-button{width:100%}.agent-panel{padding:14px}}
+
+/* Mobile Agent Launchpad command console */
+.agent-connection-panel{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:15px;align-items:center;margin:0 0 16px;padding:20px;border:1px solid rgba(229,174,111,.25);border-radius:var(--bento-radius);background:linear-gradient(130deg,rgba(45,34,30,.62),rgba(17,26,46,.88))}
+.agent-connection-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(229,174,111,.3);border-radius:12px;background:rgba(229,174,111,.08)}
+.pulse-dot{width:9px;height:9px;border-radius:50%;background:#e8b06e;box-shadow:0 0 0 5px rgba(232,176,110,.1)}
+.agent-connection-copy h2{margin:5px 0;font:600 16px Manrope;color:#f0f3f7}.agent-connection-copy p{margin:0;color:#a9b4c0;font-size:10px;line-height:1.7}
+.agent-connect-link{padding:10px 13px;border:1px solid rgba(120,176,222,.42);border-radius:9px;background:rgba(27,66,99,.55);color:#c5e4fa;text-decoration:none;text-align:center;font:600 9px Manrope}
+.agent-command-layout{display:grid;grid-template-columns:minmax(220px,.34fr) minmax(0,1fr);gap:15px;align-items:start}
+.agent-command-syntax{display:grid;gap:8px;padding:13px;border:1px solid rgba(103,151,207,.16);border-radius:10px;background:#050d19}
+.agent-command-syntax span,.agent-prompt-label span{color:#8293a3;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.agent-command-syntax code{color:#a8d6f5;font:11px 'DM Mono',monospace;overflow-wrap:anywhere}
+.agent-status.action{color:#e9bd86;border-color:rgba(233,189,134,.4)}
+.agent-field{display:grid;gap:8px;margin-top:14px;color:#9cabb9;font:9px 'DM Mono',monospace}
+.agent-field input{width:100%;padding:12px;border:1px solid rgba(103,151,207,.22);border-radius:9px;background:#050d19;color:#d9e8f5;font:11px 'DM Mono',monospace;outline:none}
+.agent-field input:focus{border-color:#579bd1}
+.agent-prompt-label{display:flex;justify-content:space-between;gap:10px;margin:16px 0 8px}
+.agent-prompt-preview{min-height:135px;max-height:280px;overflow:auto;margin:0;padding:14px;border:1px solid rgba(103,151,207,.18);border-radius:9px;background:#050d19;color:#c4d6e7;font:10px/1.75 'DM Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.agent-copy-button{width:100%;margin-top:12px}
+.agent-steps{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.agent-steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
+.agent-steps li>span{display:grid;place-items:center;width:28px;height:28px;border:1px solid rgba(103,151,207,.22);border-radius:8px;color:#8ec9f1;font:9px 'DM Mono',monospace}
+.agent-steps p{margin:3px 0;color:#aab8c6;font-size:10px;line-height:1.75}
+@media(max-width:850px){.agent-command-layout{grid-template-columns:1fr}.agent-connection-panel{grid-template-columns:38px minmax(0,1fr)}.agent-connect-link{grid-column:1/-1;width:100%}}
+@media(max-width:520px){.agent-connection-panel{padding:15px;gap:10px}.agent-connection-copy h2{font-size:14px}.agent-connection-copy p{font-size:9px}.agent-command-syntax{padding:11px}}
