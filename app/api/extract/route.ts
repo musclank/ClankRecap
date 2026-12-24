@@ -198,6 +198,29 @@ function extractArticle(html: string, fallbackTitle: string) {
   return { title: decodeEntities(title).replace(/\s+/g, " ").trim().slice(0, 160), content: combined.slice(0, 20_000) };
 }
 
+async function readBoundedRequestBody(request: Request, maxBytes: number) {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let body = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+    return body + decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
@@ -207,8 +230,8 @@ export async function POST(request: Request) {
     if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) return fail("Send the article URL as JSON.", 415);
     const length = Number(request.headers.get("content-length") || 0);
     if (length > 4_000) return fail("The URL request is too large.", 413);
-    const rawBody = await request.text();
-    if (new TextEncoder().encode(rawBody).byteLength > 4_000) return fail("The URL request is too large.", 413);
+    const rawBody = await readBoundedRequestBody(request, 4_000);
+    if (rawBody === null) return fail("The URL request is too large.", 413);
     let body: { url?: unknown };
     try {
       body = JSON.parse(rawBody) as { url?: unknown };
