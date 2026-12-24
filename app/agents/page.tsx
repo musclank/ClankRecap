@@ -132,7 +132,7 @@ export default function AgentStudioPage() {
     if (!frame) { setRunning(false); setError("Sandbox belum siap."); return; }
     const safeCode = JSON.stringify(code).replace(/</g, "\\u003c");
     const safeInput = JSON.stringify(parsed).replace(/</g, "\\u003c");
-    frame.srcdoc = `<!doctype html><html><body><script>
+    frame.srcdoc = `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none'; img-src 'none'; media-src 'none'; object-src 'none'; style-src 'none'; form-action 'none'; base-uri 'none'"></head><body><script>
       "use strict";
       const send = (type, value) => parent.postMessage({ source: "clankrecap-agent", type, value }, "*");
       const blocked = () => { throw new Error("Network access is disabled in this sandbox."); };
