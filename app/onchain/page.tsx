@@ -65,11 +65,11 @@ function tokenImageCandidates(source: string) {
   const value = source.trim();
   if (!value) return [];
   let ipfsPath = "";
-  if (value.startsWith("ipfs://")) ipfsPath = value.slice(7).replace(/^ipfs\\//, "");
+  if (value.startsWith("ipfs://")) ipfsPath = value.slice(7).replace(/^ipfs\//, "");
   else {
     try {
       const url = new URL(value.startsWith("//") ? "https:" + value : value);
-      const match = url.pathname.match(/\\/ipfs\\/(.+)$/);
+      const match = url.pathname.match(/\/ipfs\/(.+)$/);
       if (match) ipfsPath = match[1];
     } catch {
       return [];
