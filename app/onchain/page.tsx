@@ -166,8 +166,9 @@ export default function OnchainPage() {
           <div><span className="kicker">CLANKER TOKEN DISCOVERY</span><h2>Trending on Base</h2></div>
           <button className="onchain-secondary" onClick={() => void loadTokens()} disabled={loading}>Refresh</button>
         </div>
+        <label htmlFor="onchain-token-search">Search Clanker tokens</label>
         <form className="onchain-search" onSubmit={searchTokens}>
-          <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search token name, ticker, or contract address" maxLength={100} aria-label="Search Clanker tokens" />
+          <input id="onchain-token-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search token name, ticker, or contract address" maxLength={100} aria-label="Search Clanker tokens" />
           <button className="onchain-primary" type="submit" disabled={loading || query.trim().length < 2}>Search</button>
         </form>
         {error && <p className="onchain-error" role="alert">{error}</p>}
@@ -198,8 +199,9 @@ export default function OnchainPage() {
       <section className="onchain-section base-lookup-section">
         <div className="onchain-heading"><div><span className="kicker">BASE NETWORK</span><h2>Address inspector</h2></div></div>
         <p className="onchain-intro">Read the public ETH balance, transaction count, and contract bytecode directly from Base mainnet.</p>
+        <label htmlFor="base-address-lookup">Base wallet or contract address</label>
         <form className="onchain-search" onSubmit={lookupAddress}>
-          <input value={address} onChange={event => setAddress(event.target.value)} placeholder="0x… wallet or contract address" aria-label="Base wallet or contract address" maxLength={42} />
+          <input id="base-address-lookup" value={address} onChange={event => setAddress(event.target.value)} placeholder="0x… wallet or contract address" aria-label="Base wallet or contract address" maxLength={42} />
           <button className="onchain-primary" type="submit" disabled={lookupLoading || address.trim().length !== 42}>{lookupLoading ? "Reading…" : "Inspect"}</button>
         </form>
         {lookupError && <p className="onchain-error" role="alert">{lookupError}</p>}
