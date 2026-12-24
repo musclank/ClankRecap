@@ -37,42 +37,49 @@ export default function AgentStudioPage() {
     </header>
 
     <section className="agent-hero">
-      <span className="kicker">CLANKRECAP · MOBILE AGENT CONSOLE</span>
-      <h1>Agent <em>Command Studio.</em></h1>
-      <p>Siapkan perintah Agent Launchpad langsung dari HP. Pilih perintah, lengkapi parameter, lalu salin instruksi siap pakai untuk agent yang terhubung.</p>
-      <div className="agent-meta"><span>MOBILE FIRST</span><span>BASE NETWORK</span><span>READ-ONLY COMMANDS</span><span>HUMAN APPROVAL</span></div>
+      <span className="kicker">CLANKRECAP · AGENT STUDIO</span>
+      <h1>Build. <em>Run. Create.</em></h1>
+      <p>Ruang kerja untuk menyiapkan script agent, menjalankan Node.js, dan membuat instruksi Agent Launchpad. Runtime berjalan di workspace eksternal sehingga tidak membebani Cloudflare Worker Free.</p>
+      <div className="agent-meta"><span>NODE.JS WORKSPACE</span><span>BASE NETWORK TOOLS</span><span>HUMAN APPROVAL</span><span>MOBILE FRIENDLY</span></div>
     </section>
 
-    <section className="agent-connection-panel">
-      <div className="agent-connection-icon"><span className="pulse-dot"></span></div>
-      <div className="agent-connection-copy"><span className="kicker">AGENT LAUNCHPAD CONNECTION</span><h2>External agent runtime required</h2><p>Agent Launchpad menyediakan alur script untuk agent eksternal. ClankRecap belum memiliki API publik atau kredensial resmi yang dapat digunakan untuk menjalankan perintah langsung dari Cloudflare.</p></div>
-      <a className="agent-connect-link" href="https://agentlpad.xyz/agents?app=script" target="_blank" rel="noreferrer">Open Agent Launchpad</a>
+    <section className="agent-runtime-grid">
+      <article className="agent-runtime-card agent-runtime-primary">
+        <div className="agent-runtime-icon">JS</div>
+        <div className="agent-runtime-copy"><span className="kicker">BROWSER NODE.JS TERMINAL</span><h2>Open Node.js Workspace</h2><p>Jalankan perintah Node.js dan npm di terminal StackBlitz. Workspace dibuka di tab baru dan dikelola oleh StackBlitz, bukan dijalankan di server ClankRecap.</p><div className="agent-runtime-tags"><span>node</span><span>npm install</span><span>git</span><span>package.json</span></div></div>
+        <a className="agent-connect-link" href="https://stackblitz.com/edit/node" target="_blank" rel="noopener noreferrer">Launch terminal</a>
+      </article>
+      <article className="agent-runtime-card">
+        <div className="agent-runtime-icon launchpad-icon">A</div>
+        <div className="agent-runtime-copy"><span className="kicker">AGENT LAUNCHPAD</span><h2>Connect your agent</h2><p>Buka Agent Launchpad untuk menghubungkan agent eksternal. Gunakan instruksi yang dibuat di bawah setelah agent siap.</p></div>
+        <a className="agent-connect-link" href="https://agentlpad.xyz/agents?app=script" target="_blank" rel="noopener noreferrer">Open Launchpad</a>
+      </article>
     </section>
 
     <section className="agent-command-layout">
       <aside className="agent-library">
         <div className="agent-section-head"><div><span className="kicker">COMMAND LIBRARY</span><h2>Commands</h2></div><span className="agent-count">07</span></div>
         <div className="agent-template-list">{commands.map(command => <button key={command.id} className={active.id === command.id ? "agent-template active" : "agent-template"} onClick={() => {setActive(command);setCopied(false);}}><span className="agent-template-category">{command.access}</span><strong>{command.label}</strong><small>{command.description}</small></button>)}</div>
-        <div className="agent-library-note"><strong>Execution status</strong><p>Perintah belum dieksekusi di server. Panel ini menyiapkan instruksi; eksekusi aktual membutuhkan runtime resmi Agent Launchpad yang terhubung.</p></div>
+        <div className="agent-library-note"><strong>Execution status</strong><p>Command Builder membuat instruksi saja. Jalankan script di Node.js Workspace atau kirim instruksi ke agent yang sudah terhubung di Agent Launchpad.</p></div>
       </aside>
 
       <div className="agent-editor-column">
         <div className="agent-panel">
           <div className="agent-panel-head"><div><span className="kicker">COMMAND BUILDER</span><h2>{active.label}</h2></div><span className={active.access === "ACTION" ? "agent-status action" : "agent-status"}>{active.access}</span></div>
-          <div className="agent-command-syntax"><span>COMMAND</span><code>{active.syntax}</code></div>
+          <div className="agent-command-syntax"><span>COMMAND REFERENCE</span><code>{active.syntax}</code></div>
           {active.id === "status" && <label className="agent-field">Token contract address<input value={details} onChange={event => setDetails(event.target.value)} placeholder="0x..." autoComplete="off" spellCheck={false}/></label>}
           <div className="agent-prompt-label"><span>AGENT INSTRUCTION</span><span>Review before sending</span></div>
           <pre className="agent-prompt-preview">{prompt}</pre>
           <button className="agent-run-button agent-copy-button" onClick={copyPrompt}>{copied ? "Copied" : "Copy agent instruction"}</button>
         </div>
         <div className="agent-panel agent-next-panel">
-          <div className="agent-panel-head"><div><span className="kicker">HOW TO RUN FROM YOUR PHONE</span><h2>Connect an agent runtime</h2></div></div>
-          <ol className="agent-steps"><li><span>01</span><p>Buka Agent Launchpad melalui tombol di atas dan ikuti opsi koneksi agent yang tersedia.</p></li><li><span>02</span><p>Pilih aplikasi agent yang didukung oleh Agent Launchpad. Website saja tidak menyediakan terminal Node.js atau proses agent yang selalu aktif.</p></li><li><span>03</span><p>Salin instruksi dari Command Builder dan kirim ke agent yang sudah terhubung.</p></li></ol>
+          <div className="agent-panel-head"><div><span className="kicker">QUICK START</span><h2>Start building an agent</h2></div></div>
+          <ol className="agent-steps"><li><span>1</span><p>Buka Node.js Workspace untuk membuat file script dan menginstal package yang diperlukan dengan npm.</p></li><li><span>2</span><p>Gunakan Command Builder untuk menyiapkan instruksi agent, lalu salin ke Agent Launchpad jika diperlukan.</p></li><li><span>3</span><p>Uji script dengan data non-produksi terlebih dahulu. Tinjau kode dan semua izin sebelum menghubungkan wallet atau layanan eksternal.</p></li></ol>
         </div>
       </div>
     </section>
 
-    <section className="agent-disclaimer"><strong>Keamanan wallet</strong><p>Jangan pernah memasukkan private key, seed phrase, CDP API secret, atau wallet secret ke kolom website, chat, maupun script publik. Perintah yang memindahkan dana atau meluncurkan token harus menampilkan detail transaksi dan menunggu persetujuan wallet Anda. ClankRecap saat ini tidak menandatangani atau mengirim transaksi.</p></section>
+    <section className="agent-disclaimer"><strong>Keamanan dan batas runtime</strong><p>Terminal Node.js berjalan di layanan StackBlitz pada tab terpisah, bukan di Cloudflare Worker ClankRecap. Dukungan browser Android masih beta dan proyek besar dapat terbatas oleh memori perangkat. Jangan pernah memasukkan private key, seed phrase, atau API secret ke script publik. Perintah yang memindahkan dana atau meluncurkan token harus menampilkan detail transaksi dan menunggu persetujuan wallet Anda.</p></section>
     <footer className="home-footer"><Link className="brand footer-brand" href="/"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="27" height="27"/><span>clank<span className="brand-light">recap</span></span></Link><span>CLANKRECAP AGENT STUDIO</span><span>© 2026 CLANKRECAP</span></footer>
   </main>;
 }
