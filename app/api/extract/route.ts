@@ -53,7 +53,7 @@ function isPublicIPv6(value: string) {
   }
   // Publicly routable IPv6 unicast currently uses the 2000::/3 global range.
   if (!/^[23]/.test(address)) return false;
-  if (/^2001:(?:0?db8|0{1,4}):/.test(address)) return false;
+  if (/^2001:(?:0?db8|0{1,4}:(?:0{0,3}(?:0|2|10)|[0-9a-f]{1,4}):)|^2002:|^3fff:/i.test(address)) return false;
   return true;
 }
 
@@ -207,8 +207,15 @@ export async function POST(request: Request) {
     if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) return fail("Send the article URL as JSON.", 415);
     const length = Number(request.headers.get("content-length") || 0);
     if (length > 4_000) return fail("The URL request is too large.", 413);
-    const body = await request.json() as { url?: unknown };
-    if (!body || typeof body.url !== "string" || body.url.length > 2_000) return fail("Enter a valid article URL.", 400);
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 4_000) return fail("The URL request is too large.", 413);
+    let body: { url?: unknown };
+    try {
+      body = JSON.parse(rawBody) as { url?: unknown };
+    } catch {
+      return fail("The request body must contain valid JSON.", 400);
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.url !== "string" || body.url.length > 2_000) return fail("Enter a valid article URL.", 400);
     let target = allowedUrl(body.url.trim());
     if (!target) return fail("Use a public HTTP or HTTPS article URL without a custom port.", 400);
 
