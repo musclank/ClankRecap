@@ -9,12 +9,19 @@ const fail = (error: string, status: number) => NextResponse.json({ error }, { s
 export const dynamic = "force-dynamic";
 
 async function readJson(url: URL) {
-  const response = await fetch(url, {
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(9_000)
-  });
-  if (!response.ok) return { ok: false, status: response.status, data: null };
-  return { ok: true, status: response.status, data: await response.json() as unknown };
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(7_000)
+    });
+    if (!response.ok) return { ok: false, status: response.status, data: null };
+    const data = await response.json() as unknown;
+    return { ok: true, status: response.status, data };
+  } catch {
+    // Each provider is independent: a timeout or malformed response must not
+    // take down the other token intelligence sections.
+    return { ok: false, status: 0, data: null };
+  }
 }
 
 export async function GET(request: Request, context: RouteContext) {
