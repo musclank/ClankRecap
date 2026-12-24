@@ -65,8 +65,12 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
       const payload = await response.json() as Detail & { error?: string };
       if (!response.ok) throw new Error(payload.error || "Could not load token details.");
       setDetail(payload);
+      setBars([]);
+      setChartMessage("");
       const market = payload.market?.market;
-      if (market) setChartMessage("");
+      if (!payload.availability.market || !market) {
+        setChartMessage("Market data is temporarily unavailable. Other token sections may still load.");
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not load token details.");
     } finally {
@@ -124,6 +128,7 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
           <p>Public token intelligence indexed by Clanker and market data providers. Figures may be delayed or unavailable.</p>
           <div className="token-detail-actions"><button className="onchain-secondary" onClick={() => void navigator.clipboard?.writeText(address).then(() => setCopied(true))}>{copied ? "Copied" : "Copy contract"}</button><a className="onchain-primary token-link-button" href={`https://basescan.org/token/${address}`} target="_blank" rel="noreferrer">Open BaseScan</a><a className="onchain-secondary token-link-button" href={`https://www.clanker.world/clanker/${address}`} target="_blank" rel="noreferrer">Clanker profile</a></div>
         </section>
+        {!detail?.availability.market && <p className="token-chart-empty" role="status">Market data provider is unavailable. Price, market cap, volume, and liquidity are hidden until fresh data is available.</p>}
         <section className="token-detail-metrics">
           <div><span>MARKET CAP</span><strong>{usd(market?.marketCap)}</strong></div>
           <div><span>PRICE USD</span><strong>{precisePrice(market?.priceUsd)}</strong></div>
