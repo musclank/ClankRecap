@@ -315,3 +315,18 @@ body{background:transparent}
 .agent-steps p{margin:3px 0;color:#aab8c6;font-size:10px;line-height:1.75}
 @media(max-width:850px){.agent-command-layout{grid-template-columns:1fr}.agent-connection-panel{grid-template-columns:38px minmax(0,1fr)}.agent-connect-link{grid-column:1/-1;width:100%}}
 @media(max-width:520px){.agent-connection-panel{padding:15px;gap:10px}.agent-connection-copy h2{font-size:14px}.agent-connection-copy p{font-size:9px}.agent-command-syntax{padding:11px}}
+
+
+/* Agent Studio external runtime launch cards */
+.agent-runtime-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 16px}
+.agent-runtime-card{display:grid;grid-template-columns:42px minmax(0,1fr);gap:13px;align-items:start;padding:19px;border:1px solid var(--bento-border);border-radius:var(--bento-radius);background:linear-gradient(145deg,rgba(11,25,46,.94),rgba(17,22,48,.9))}
+.agent-runtime-primary{border-color:rgba(94,164,235,.35);background:linear-gradient(135deg,rgba(17,48,78,.82),rgba(25,25,58,.9))}
+.agent-runtime-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(111,185,239,.35);border-radius:11px;background:rgba(49,141,195,.13);color:#9bd6fa;font:700 13px 'DM Mono',monospace}
+.launchpad-icon{color:#d8b5fa;border-color:rgba(185,137,231,.35);background:rgba(130,77,180,.13)}
+.agent-runtime-copy{min-width:0}
+.agent-runtime-copy h2{margin:6px 0;font:600 16px Manrope;color:#f0f3f7}
+.agent-runtime-copy p{margin:0;color:#a9b8c8;font-size:10px;line-height:1.75}
+.agent-runtime-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.agent-runtime-tags span{padding:5px 7px;border:1px solid rgba(103,151,207,.2);border-radius:6px;color:#a8c7e0;background:rgba(5,15,29,.42);font:8px 'DM Mono',monospace}
+.agent-runtime-card .agent-connect-link{grid-column:1/-1;width:100%;margin-top:2px}
+@media(max-width:760px){.agent-runtime-grid{grid-template-columns:1fr}.agent-runtime-card{padding:15px}.agent-runtime-copy h2{font-size:15px}}
