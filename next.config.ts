@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          { key: "Content-Security-Policy", value: "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://iili.io https://*.clanker.world; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://cloudflare-dns.com https://*.clanker.world https://mainnet.base.org https://base-rpc.publicnode.com https://base.drpc.org; upgrade-insecure-requests" }
+          { key: "Content-Security-Policy", value: "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://cloudflare-dns.com https://*.clanker.world https://mainnet.base.org https://base-rpc.publicnode.com https://base.drpc.org; upgrade-insecure-requests" }
         ]
       }
     ];
