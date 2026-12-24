@@ -61,31 +61,62 @@ function shortAddress(value: string) {
   return value ? value.slice(0, 6) + "…" + value.slice(-4) : "—";
 }
 
-function resolveTokenImage(source: string) {
+function tokenImageCandidates(source: string) {
   const value = source.trim();
-  if (!value) return "";
-  if (value.startsWith("ipfs://")) {
-    const path = value.slice(7).replace(/^ipfs\//, "");
-    return "https://ipfs.io/ipfs/" + path;
+  if (!value) return [];
+  let ipfsPath = "";
+  if (value.startsWith("ipfs://")) ipfsPath = value.slice(7).replace(/^ipfs\\//, "");
+  else {
+    try {
+      const url = new URL(value.startsWith("//") ? "https:" + value : value);
+      const match = url.pathname.match(/\\/ipfs\\/(.+)$/);
+      if (match) ipfsPath = match[1];
+    } catch {
+      return [];
+    }
   }
-  if (value.startsWith("ar://")) return "https://arweave.net/" + value.slice(5);
-  if (value.startsWith("//")) return "https:" + value;
+  if (ipfsPath) {
+    const path = ipfsPath.split("/").map(part => encodeURIComponent(decodeURIComponent(part))).join("/");
+    return [
+      "https://gateway.pinata.cloud/ipfs/" + path,
+      "https://cloudflare-ipfs.com/ipfs/" + path,
+      "https://ipfs.io/ipfs/" + path,
+      "https://dweb.link/ipfs/" + path
+    ];
+  }
+  if (value.startsWith("ar://")) return ["https://arweave.net/" + value.slice(5)];
+  if (value.startsWith("//")) return ["https:" + value];
   try {
     const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : "";
+    return url.protocol === "https:" || url.protocol === "http:" ? [url.toString()] : [];
   } catch {
-    return "";
+    return [];
   }
 }
 
 function TokenLogo({ source, symbol }: { source: string; symbol: string }) {
-  const [failed, setFailed] = useState(false);
-  const imageUrl = resolveTokenImage(source);
-  useEffect(() => { setFailed(false); }, [imageUrl]);
-  if (!imageUrl || failed) {
-    return <span className="onchain-token-placeholder" aria-hidden="true">{symbol.slice(0, 1).toUpperCase() || "?"}</span>;
-  }
-  return <img src={imageUrl} alt={symbol ? symbol + " token logo" : "Token logo"} loading="lazy" onError={() => setFailed(true)} />;
+  const candidates = tokenImageCandidates(source);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => { setAttempt(0); }, [source]);
+  const current = candidates[attempt];
+  return (
+    <span className="onchain-token-avatar">
+      {current ? (
+        <img
+          key={current}
+          src={current}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setAttempt(value => value + 1)}
+        />
+      ) : (
+        <span className="onchain-token-placeholder" aria-label={symbol + " logo unavailable"}>
+          {symbol.slice(0, 1).toUpperCase() || "?"}
+        </span>
+      )}
+    </span>
+  );
 }
 
 export default function OnchainPage() {
