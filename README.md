@@ -84,3 +84,7 @@ The Clanker token list is third-party indexed data and may be delayed or incompl
 - Cloudflare Workers AI
 - Cloudflare Workers
 - Plain CSS
+
+## Search and social previews
+
+The public-facing site uses canonical metadata for `https://clank-recap.vercel.app`, Open Graph and X/Twitter preview metadata, a static 1200×630 social preview asset at `/clankrecap-social.svg`, an SVG favicon, a web app manifest, `/robots.txt`, and `/sitemap.xml`. The Vercel hostname is the public entry point; production application hosting remains on Cloudflare Workers.
