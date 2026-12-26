@@ -20,6 +20,24 @@ function numeric(value: unknown): number | null {
   return null;
 }
 
+function officialWebsite(item: Record<string, unknown>): string {
+  const links = record(item.links);
+  const socials = record(item.socials);
+  const metadata = record(item.metadata);
+  const metadataLinks = record(metadata.links);
+  const candidates = [item.website_url, item.websiteUrl, item.website, links.website, socials.website, metadata.website_url, metadata.websiteUrl, metadata.website, metadataLinks.website];
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string" || !candidate.trim()) continue;
+    try {
+      const parsed = new URL(candidate.trim());
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.toString().slice(0, 500);
+    } catch {
+      // Ignore malformed or non-URL metadata.
+    }
+  }
+  return "";
+}
+
 function marketNumber(item: Record<string, unknown>, keys: string[]): number | null {
   const sources = [
     record(item.market), record(item.market_data), record(item.marketData),
@@ -97,7 +115,7 @@ export async function GET(request: Request) {
         name: text("name") || "Unnamed token",
         symbol: text("symbol") || "—",
         image: text("img_url", "image_url", "image"),
-        description: text("description"),
+        description: text("description"),\n        websiteUrl: officialWebsite(item),
         poolAddress: text("pool_address", "poolAddress", "pair_address"),
         marketCapUsd: marketNumber(item, ["marketCap", "market_cap", "marketCapUsd", "market_cap_usd", "fdv"]),
         volume24hUsd: marketNumber(item, ["volume24h", "volume_24h", "volume24hUsd", "volume_24h_usd", "volume24hUSD"]),
