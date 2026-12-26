@@ -9,6 +9,24 @@ function record(value: unknown): AnyRecord {
   return value && typeof value === "object" && !Array.isArray(value) ? value as AnyRecord : {};
 }
 
+function officialWebsite(item: AnyRecord): string {
+  const links = record(item.links);
+  const socials = record(item.socials);
+  const metadata = record(item.metadata);
+  const metadataLinks = record(metadata.links);
+  const candidates = [item.website_url, item.websiteUrl, item.website, links.website, socials.website, metadata.website_url, metadata.websiteUrl, metadata.website, metadataLinks.website];
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string" || !candidate.trim()) continue;
+    try {
+      const parsed = new URL(candidate.trim());
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.toString().slice(0, 500);
+    } catch {
+      // Ignore malformed or non-URL metadata.
+    }
+  }
+  return "";
+}
+
 function fail(error: string, status: number) {
   return NextResponse.json({ error }, { status, headers });
 }
@@ -76,7 +94,7 @@ export async function GET(request: Request) {
         address,
         name: text(item, "name", "token_name") || "Unnamed token",
         symbol: text(item, "symbol", "ticker") || "—",
-        image: text(item, "img_url", "image_url", "image"),
+        image: text(item, "img_url", "image_url", "image"),\n        websiteUrl: officialWebsite(item),
         deployedAt: text(item, "deployed_at", "deployedAt", "created_at", "createdAt"),
         creator: admin || deployer,
         admin,
