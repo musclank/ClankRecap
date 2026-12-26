@@ -18,7 +18,8 @@ export default function AgentStudioPage() {
   const [active, setActive] = useState(commands[0]);
   const [details, setDetails] = useState("");
   const [copied, setCopied] = useState(false);
-  const prompt = useMemo(() => active.prompt.replace("[PASTE TOKEN ADDRESS]", details || "[PASTE TOKEN ADDRESS]"), [active, details]);
+  const validTokenAddress = /^0x[a-fA-F0-9]{40}$/.test(details.trim());
+  const prompt = useMemo(() => active.prompt.replace("[PASTE TOKEN ADDRESS]", active.id === "status" && validTokenAddress ? details.trim() : "[PASTE TOKEN ADDRESS]"), [active, details, validTokenAddress]);
 
   async function copyPrompt() {
     try {
@@ -69,8 +70,10 @@ export default function AgentStudioPage() {
           <div className="agent-command-syntax"><span>COMMAND REFERENCE</span><code>{active.syntax}</code></div>
           {active.id === "status" && <label className="agent-field">Token contract address<input value={details} onChange={event => setDetails(event.target.value)} placeholder="0x..." autoComplete="off" spellCheck={false}/></label>}
           <div className="agent-prompt-label"><span>AGENT INSTRUCTION</span><span>Review before sending</span></div>
+          {active.id === "status" && details.trim() && !validTokenAddress && <p className="agent-security-inline" role="alert">Masukkan contract address EVM yang valid (0x diikuti 40 karakter heksadesimal). Input lain tidak akan dimasukkan ke instruksi.</p>}
           <pre className="agent-prompt-preview">{prompt}</pre>
           <button className="agent-run-button agent-copy-button" onClick={copyPrompt}>{copied ? "Copied" : "Copy agent instruction"}</button>
+          <p className="agent-security-inline">Mode aman: ClankRecap hanya menyusun dan menyalin teks instruksi. Website ini tidak menjalankan script, tidak membaca wallet, dan tidak meminta kredensial.</p>
         </div>
         <div className="agent-panel agent-next-panel">
           <div className="agent-panel-head"><div><span className="kicker">QUICK START</span><h2>Start building an agent</h2></div></div>
@@ -79,7 +82,7 @@ export default function AgentStudioPage() {
       </div>
     </section>
 
-    <section className="agent-disclaimer"><strong>Keamanan dan batas runtime</strong><p>Terminal Node.js berjalan di layanan StackBlitz pada tab terpisah, bukan di Cloudflare Worker ClankRecap. Dukungan browser Android masih beta dan proyek besar dapat terbatas oleh memori perangkat. Jangan pernah memasukkan private key, seed phrase, atau API secret ke script publik. Perintah yang memindahkan dana atau meluncurkan token harus menampilkan detail transaksi dan menunggu persetujuan wallet Anda.</p></section>
+    <section className="agent-disclaimer"><strong>Keamanan dan batas runtime</strong><p>Terminal Node.js berjalan di layanan StackBlitz pada tab terpisah, bukan di Cloudflare Worker ClankRecap. Dukungan browser Android masih beta dan proyek besar dapat terbatas oleh memori perangkat. Jangan pernah memasukkan private key, seed phrase, password, atau API secret ke Command Builder, prompt agent, workspace publik, URL, maupun log. Jangan menjalankan kode yang belum Anda tinjau. ClankRecap tidak mengeksekusi script dan tidak menyimpan kredensial wallet. Perintah yang memindahkan dana atau meluncurkan token harus menampilkan detail transaksi dan menunggu persetujuan wallet Anda.</p></section>
     <footer className="home-footer"><Link className="brand footer-brand" href="/"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="27" height="27"/><span>clank<span className="brand-light">recap</span></span></Link><span>CLANKRECAP AGENT STUDIO</span><span>© 2026 CLANKRECAP</span></footer>
   </main>;
 }
