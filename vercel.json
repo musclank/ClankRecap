@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "https://clankrecap.papahjahat9999.workers.dev/$1"
+    }
+  ]
+}
