@@ -250,7 +250,7 @@ export default function OnchainPage() {
                     <div className="onchain-token-top">
                       <TokenLogo source={token.image} symbol={token.symbol} />
                       <div><h3><Link className="onchain-token-title-link" href={`/onchain/${token.address}`}>{token.name}</Link></h3><span>${token.symbol}</span></div>
-                      <a className="onchain-external" href={`https://dexscreener.com/base/${token.address}`} target="_blank" rel="noreferrer">DexScreener</a>
+                      {token.websiteUrl && <a className="onchain-external" href={token.websiteUrl} target="_blank" rel="noopener noreferrer">Official Website</a>}<a className="onchain-external" href={`https://dexscreener.com/base/${token.address}`} target="_blank" rel="noreferrer">DexScreener</a>
                       <a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
                     </div>
                     <div className="onchain-deployed-meta"><span className="onchain-role">{token.relationship || "Indexed association"}</span>{token.deployer && <span>DEPLOYER <a href={`https://basescan.org/address/${token.deployer}`} target="_blank" rel="noreferrer">{shortAddress(token.deployer)}</a></span>}{token.admin && <span>ADMIN <a href={`https://basescan.org/address/${token.admin}`} target="_blank" rel="noreferrer">{shortAddress(token.admin)}</a></span>}</div>
@@ -284,7 +284,7 @@ export default function OnchainPage() {
                 <div className="onchain-token-top">
                   <TokenLogo source={token.image} symbol={token.symbol} />
                   <div><h3><Link className="onchain-token-title-link" href={`/onchain/${token.address}`}>{token.name}</Link></h3><span>${token.symbol}</span></div>
-                  <Link className="onchain-external" href={`/onchain/${token.address}`}>Details</Link><a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
+                  <Link className="onchain-external" href={`/onchain/${token.address}`}>Details</Link>{token.websiteUrl && <a className="onchain-external" href={token.websiteUrl} target="_blank" rel="noopener noreferrer">Official Website</a>}<a className="onchain-external" href={`https://basescan.org/token/${token.address}`} target="_blank" rel="noreferrer">BaseScan</a>
                 </div>
                 {token.description && <p className="onchain-description">{token.description}</p>}
                 <div className="onchain-token-metrics">
