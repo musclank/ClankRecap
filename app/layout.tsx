@@ -4,6 +4,7 @@ import VantaBackground from "@/components/vanta-background";
 
 const publicUrl = "https://clank-recap.vercel.app";
 const brandLogo = "https://iili.io/rZF8K29B.png";
+const socialImage = "/clankrecap-social.svg";
 
 export const metadata: Metadata = {
   metadataBase: new URL(publicUrl),
@@ -28,12 +29,14 @@ export const metadata: Metadata = {
     siteName: "ClankRecap",
     type: "website",
     locale: "en_US",
-    url: publicUrl
+    url: publicUrl,
+    images: [{ url: socialImage, width: 1200, height: 630, alt: "ClankRecap — Less scrolling. More understanding." }]
   },
   twitter: {
     card: "summary_large_image",
     title: "ClankRecap — Less scrolling. More understanding.",
-    description: "Clear recaps, key insights, timelines, and Base onchain intelligence."
+    description: "Clear recaps, key insights, timelines, and Base onchain intelligence.",
+    images: [{ url: socialImage, alt: "ClankRecap — Less scrolling. More understanding." }]
   },
   robots: { index: true, follow: true }
 };
