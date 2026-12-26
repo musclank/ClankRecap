@@ -330,3 +330,10 @@ body{background:transparent}
 .agent-runtime-tags span{padding:5px 7px;border:1px solid rgba(103,151,207,.2);border-radius:6px;color:#a8c7e0;background:rgba(5,15,29,.42);font:8px 'DM Mono',monospace}
 .agent-runtime-card .agent-connect-link{grid-column:1/-1;width:100%;margin-top:2px}
 @media(max-width:760px){.agent-runtime-grid{grid-template-columns:1fr}.agent-runtime-card{padding:15px}.agent-runtime-copy h2{font-size:15px}}
+
+
+/* Reserved official token address slot above Address Inspector */
+.official-token-slot{display:block;width:100%;min-height:48px;margin:0 0 18px;padding:0;border:1px solid rgba(111,185,239,.32);border-radius:12px;background:linear-gradient(110deg,rgba(14,34,59,.78),rgba(24,25,55,.72));box-shadow:inset 0 1px rgba(255,255,255,.025),0 8px 24px rgba(0,0,0,.12);cursor:default}
+.official-token-slot:disabled{opacity:1;cursor:default}
+.official-token-slot:focus-visible{outline:none}
+@media(max-width:560px){.official-token-slot{min-height:44px;margin-bottom:15px}}
