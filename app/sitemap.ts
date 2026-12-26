@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,
+    lastModified: new Date(),
     changeFrequency: route === "" || route === "/onchain" ? "daily" : "monthly",
     priority: route === "" ? 1 : route === "/onchain" ? 0.9 : 0.6
   }));
