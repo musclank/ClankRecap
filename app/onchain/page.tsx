@@ -221,6 +221,7 @@ export default function OnchainPage() {
 
       <div className="onchain-bento-grid">
       <section className="onchain-section base-lookup-section">
+        <button className="official-token-slot" type="button" disabled aria-label="Reserved space for the official ClankRecap token address" title="Official token address will be added here"></button>
         <div className="onchain-heading"><div><span className="kicker">BASE NETWORK</span><h2>Address inspector</h2></div></div>
         <p className="onchain-intro">Read the public ETH balance, transaction count, and contract bytecode directly from Base mainnet.</p>
         <label htmlFor="base-address-lookup">Base wallet or contract address</label>
