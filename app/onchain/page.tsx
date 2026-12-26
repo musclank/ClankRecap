@@ -9,6 +9,7 @@ type Token = {
   symbol: string;
   image: string;
   description: string;
+  websiteUrl: string;
   poolAddress: string;
   marketCapUsd: number | null;
   volume24hUsd: number | null;
@@ -34,6 +35,7 @@ type DeployedToken = {
   name: string;
   symbol: string;
   image: string;
+  websiteUrl: string;
   deployedAt: string;
   creator: string;
   admin: string;
