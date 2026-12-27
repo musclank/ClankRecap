@@ -108,7 +108,7 @@ function plainText(html: string) {
     .replace(/\n\s*/g, "\n")
     .replace(/\n{3,}/g, "\n\n"))
     .split("\n").map(line => line.trim()).filter(Boolean).join("\n")
-    .slice(0, 20_000);
+    .slice(0, 50_000);
 }
 
 function metadata(html: string, key: string) {
@@ -192,10 +192,10 @@ function extractArticle(html: string, fallbackTitle: string) {
     html
   ].filter((value): value is string => Boolean(value));
   const htmlText = containers.map(plainText).sort((a, b) => b.length - a.length)[0] ?? "";
-  const structuredText = (structured.body ?? "").trim().slice(0, 20_000);
+  const structuredText = (structured.body ?? "").trim().slice(0, 50_000);
   const content = structuredText.length > htmlText.length ? structuredText : htmlText;
   const combined = description && content.length < 500 ? `${description}\n\n${content}` : content;
-  return { title: decodeEntities(title).replace(/\s+/g, " ").trim().slice(0, 160), content: combined.slice(0, 20_000) };
+  return { title: decodeEntities(title).replace(/\s+/g, " ").trim().slice(0, 160), content: combined.slice(0, 50_000) };
 }
 
 async function readBoundedRequestBody(request: Request, maxBytes: number) {
