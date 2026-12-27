@@ -5,7 +5,7 @@ const port = Number(process.env.API_SMOKE_PORT || 3187);
 const base = `http://127.0.0.1:${port}`;
 const server = spawn("npm", ["run", "dev", "--", "--hostname", "127.0.0.1", "--port", String(port)], {
   stdio: "inherit",
-  env: { ...process.env, NODE_ENV: "development", PORT: String(port) }
+  env: { ...process.env, NODE_ENV: "development", SKIP_CLOUDFLARE_DEV_INIT: "1", PORT: String(port) }
 });
 
 async function waitForServer() {
