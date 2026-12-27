@@ -6,6 +6,9 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "vars": {
+    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_cmlnaHQtY2hhbW9pcy02OTQwLmNsZXJrLmFjY291bnRzLmRldiQ"
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
