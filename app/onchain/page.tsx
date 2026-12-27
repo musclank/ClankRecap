@@ -207,11 +207,11 @@ export default function OnchainPage() {
   return (
     <main className="shell onchain-shell">
       <header className="topbar">
-        <Link className="brand" href="/" aria-label="ClankRecap home">
+        <Link className="brand" href="/" aria-label="ClankOHM home">
           <img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32" />
           <span>clank<span className="brand-light">recap</span></span>
         </Link>
-        <nav className="topnav"><Link href="/">Workspace</Link><Link href="/agents">Agent Studio</Link><Link href="/how-it-works">How it works</Link><Link href="/faq">FAQ</Link></nav>
+        <nav className="topnav"><Link href="/">Home</Link><Link href="/agents">Agent Studio</Link><Link href="/how-it-works">How it works</Link><Link href="/faq">FAQ</Link></nav>
       </header>
 
       <section className="onchain-hero">
@@ -223,7 +223,7 @@ export default function OnchainPage() {
 
       <div className="onchain-bento-grid">
       <section className="onchain-section base-lookup-section">
-        <button className="official-token-slot" type="button" disabled aria-label="Reserved space for the official ClankRecap token address" title="Official token address will be added here"></button>
+        <button className="official-token-slot" type="button" disabled aria-label="Reserved space for the official ClankOHM token address" title="Official token address will be added here"></button>
         <div className="onchain-heading"><div><span className="kicker">BASE NETWORK</span><h2>Address inspector</h2></div></div>
         <p className="onchain-intro">Read the public ETH balance, transaction count, and contract bytecode directly from Base mainnet.</p>
         <label htmlFor="base-address-lookup">Base wallet or contract address</label>
@@ -307,7 +307,7 @@ export default function OnchainPage() {
       <section className="onchain-disclaimer">
         <strong>Data and safety</strong>
         <p>Token market fields depend on Clanker’s public index and may be delayed or unavailable. Address inspector reads Base mainnet RPC data. This page is informational only, does not connect wallets, and does not provide trading recommendations.</p>
-        <p><a href="https://www.clanker.world" target="_blank" rel="noreferrer">Clanker.world</a> · <a href="https://basescan.org" target="_blank" rel="noreferrer">BaseScan</a> · <Link href="/">Back to ClankRecap</Link></p>
+        <p><a href="https://www.clanker.world" target="_blank" rel="noreferrer">Clanker.world</a> · <a href="https://basescan.org" target="_blank" rel="noreferrer">BaseScan</a> · <Link href="/">Back to ClankOHM</Link></p>
       </section>
 
       <footer className="home-footer">
