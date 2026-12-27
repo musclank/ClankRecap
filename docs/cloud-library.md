@@ -1,40 +1,46 @@
-# Cloud Library and Google Sign-In
+# Clerk Email OTP and Cloud Library
 
-ClankRecap uses Better Auth with its built-in Cloudflare D1 adapter and Google OAuth. Production hosting remains Cloudflare Workers; the public origin is `https://clank-recap.vercel.app`.
+ClankRecap uses Clerk for passwordless email verification-code sign-in. Production hosting remains Cloudflare Workers; the public origin is `https://clank-recap.vercel.app`.
 
-## Database
+## Clerk application setup
 
-The D1 database is `clankrecap-library` (binding `DB`). Apply `migrations/0001_cloud_library.sql` once to the currently empty D1 database. It creates Better Auth's `user`, `session`, `account`, and `verification` tables plus `library_items`, which references the authenticated `user(id)`.
+Create a Clerk application in the Clerk Dashboard. Under **User & authentication**, configure:
 
-Do not apply this migration to a database that already contains tables with these names without reviewing the schema first.
+- Require email address: enabled.
+- Verify at sign-up: enabled, using **Email verification code**.
+- Sign-in with email: enabled, using **Email verification code**.
+- Password authentication: disabled if you want OTP-only access.
+- Google and other social providers: optional; they are not needed for this flow.
 
-## Google OAuth setup
+The Clerk prebuilt sign-in component follows these dashboard settings. Clerk's prebuilt flow has a 30-second resend cooldown; the current code remains valid for 10 minutes.
 
-Create an OAuth 2.0 Client ID in Google Cloud Console:
-- Application type: Web application
-- Authorized JavaScript origin: `https://clank-recap.vercel.app`
-- Authorized redirect URI: `https://clank-recap.vercel.app/api/auth/callback/google`
+## Cloudflare Worker configuration
 
-Keep the client secret private. Configure these as **Worker secrets**, not public variables:
-- `GOOGLE_CLIENT_ID`
-- `GOOGLE_CLIENT_SECRET`
-- `BETTER_AUTH_SECRET` (a unique random secret, at least 32 bytes)
+In the Cloudflare dashboard, open Worker `clankrecap` → Settings → Variables and Secrets. Add:
 
-The auth server uses `https://clank-recap.vercel.app` as its canonical URL and trusts that origin plus the Cloudflare Worker origin. Do not put any secret in GitHub source, browser code, screenshots, or chat.
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` — Clerk Publishable Key (public identifier; supplied to the browser through the server-rendered provider).
+- `CLERK_SECRET_KEY` — Clerk Secret Key (mark as a **Secret**; server-only).
 
-## Activation order
+Use the Production environment. Do not paste the Secret Key into GitHub source, browser code, screenshots, or chat. Keep the Vercel hostname `https://clank-recap.vercel.app` as the public app origin and add it to the Clerk application's allowed domains/origins where the dashboard requests them.
 
-1. Apply the D1 migration.
-2. Add the three secrets to the Cloudflare Worker `clankrecap` (Production environment).
-3. Deploy the latest `main` branch.
-4. Verify `/api/auth/status` reports configured, then test Google sign-in and sign-out.
-5. Only after login works, enable owner-scoped Library read/write endpoints. Every query must use the user ID from a server-verified session, never an ID supplied by the browser.
+## D1 and Cloud Library
 
-## Security and current limits
+The D1 database is `clankrecap-library` (binding `DB`). The schema in `migrations/0001_cloud_library.sql` stores the Clerk user ID in `library_items.owner_id`; it deliberately does not create local password, OAuth, or session tables. Apply this migration only after reviewing the current D1 schema.
 
-- Better Auth handles OAuth state, PKCE where applicable, secure session cookies, and session verification.
-- Google client credentials and session signing secret are server-only Worker secrets.
-- D1 session and account records are private server-side data.
-- Local browser Library/history remains the active storage until authenticated cloud endpoints are separately implemented and tested.
-- Do not expose a generic D1 endpoint or claim cloud sync is active before the activation order is complete.
-- Google OAuth callback URL must match exactly. If using Google OAuth consent screen in Testing mode, add the intended test Google accounts there.
+Cloud Library sync is **not enabled yet**. The current browser Library/history remains local storage until authenticated server endpoints are implemented and verified. When those endpoints are added, they must validate the Clerk session server-side and derive `owner_id` only from the verified Clerk user ID. Never trust an owner ID sent by the browser.
+
+## Activation and verification
+
+1. Create the Clerk app and set the email OTP options above.
+2. Add both keys to the Cloudflare Worker.
+3. Deploy the app to Cloudflare.
+4. Open `/login`, enter an email address, receive the code, and complete sign-in.
+5. Confirm the account control shows the signed-in user and that sign-out works.
+6. Only after server-side session verification is implemented should Cloud Library API routes be enabled.
+
+## Security notes
+
+- The publishable key is designed to be public; the secret key must remain server-side.
+- Email verification codes are delivered and verified by Clerk.
+- Do not expose a generic D1 endpoint.
+- Do not claim cross-device Cloud Library sync is active until authenticated read/write endpoints have been tested.
