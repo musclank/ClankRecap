@@ -85,9 +85,9 @@ export default function SwapPage() {
       </aside>
     </section>
     <section className="swap-info-grid">
-      <article><span>01</span><h3>Connect</h3><p>Connect a Base-compatible wallet. Your keys stay in your wallet.</p></article>
-      <article><span>02</span><h3>Review</h3><p>See the live quote, route, minimum received and network fee.</p></article>
-      <article><span>03</span><h3>Confirm</h3><p>Sign the swap in your wallet after reviewing the transaction.</p></article>
+      <article><h3>Connect</h3><p>Connect a Base-compatible wallet. Your keys stay in your wallet.</p></article>
+      <article><h3>Review</h3><p>See the live quote, route, minimum received and network fee.</p></article>
+      <article><h3>Confirm</h3><p>Sign the swap in your wallet after reviewing the transaction.</p></article>
     </section>
     <footer className="swap-footer"><span>CLANKOHM · BASE</span><Link href="/clankohm.html">Back to ClankOHM</Link></footer>
   </div></main>;
