@@ -209,7 +209,7 @@ export default function OnchainPage() {
       <header className="topbar">
         <Link className="brand" href="/" aria-label="ClankOHM home">
           <img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32" />
-          <span>clank<span className="brand-light">recap</span></span>
+          <span>ClankOHM</span>
         </Link>
         <nav className="topnav"><Link href="/">Home</Link><Link href="/agents">Agent Studio</Link><Link href="/how-it-works">How it works</Link><Link href="/faq">FAQ</Link></nav>
       </header>
@@ -311,8 +311,8 @@ export default function OnchainPage() {
       </section>
 
       <footer className="home-footer">
-        <Link className="brand footer-brand" href="/"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="27" height="27" /><span>clank<span className="brand-light">recap</span></span></Link>
-        <span>CLANKRECAP ONCHAIN</span><span>© 2026 CLANKRECAP</span>
+        <Link className="brand footer-brand" href="/"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="27" height="27" /><span>ClankOHM</span></Link>
+        <span>CLANKOHM ONCHAIN</span><span>© 2026 CLANKOHM</span>
       </footer>
     </main>
   );
