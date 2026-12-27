@@ -18,9 +18,9 @@ The current application has browser-local history and no authenticated user iden
 ## Provisioning sequence
 
 1. Create a Cloudflare D1 database named `clankrecap-library`.
-2. Record its database ID.
+2. Record its database ID. The current database ID is `ba95d185-6d53-46da-ac5c-457350f23587`.
 3. Choose and configure authentication (including session signing secrets and session-cookie protections).
-4. Add the D1 binding as `DB` in Wrangler and in the Cloudflare Worker runtime settings.
+4. The `DB` binding is now configured in `wrangler.jsonc` for `clankrecap-library`. Deploy the Worker so the binding is available at runtime; verify the binding is also present in the Cloudflare Worker settings.
 5. Add the authentication tables/migrations, then apply the Cloud Library migration.
 6. Implement and test owner-scoped API routes before enabling the Library UI's cloud mode.
 7. Create an R2 bucket only when attachment upload is implemented; it is not required for text recaps.
