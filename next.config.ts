@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   }
 };
 
-if (process.env.NODE_ENV === "development") {
+if (process.env.NODE_ENV === "development" && process.env.SKIP_CLOUDFLARE_DEV_INIT !== "1") {
   initOpenNextCloudflareForDev();
 }
 
