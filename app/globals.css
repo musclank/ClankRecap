@@ -474,3 +474,69 @@ body{background:transparent}
  .onchain-shell .token-discovery-section .onchain-primary{flex:0 0 auto;width:100%;min-height:46px}
  .onchain-shell .token-discovery-section .onchain-list-heading{font-size:8px;letter-spacing:.07em}
 }
+
+/* ClankOHM swap page */
+.swap-page{position:relative;z-index:1;min-height:100vh;background:#f5f6fa;color:#0a0b0d;font-family:"Schibsted Grotesk","DM Sans",sans-serif}
+.swap-wrap{width:min(1120px,calc(100% - 44px));margin:0 auto}
+.swap-header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dfe2eb}
+.swap-brand{display:flex;align-items:center;gap:10px;color:#0a0b0d;text-decoration:none;font-weight:900;letter-spacing:-.04em}
+.swap-brand img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.swap-header nav{display:flex;gap:24px}
+.swap-header nav a,.swap-footer a{color:#555b69;text-decoration:none;font-size:12px;font-weight:700}
+.swap-header nav a:hover,.swap-footer a:hover{color:#0000ff}
+.swap-intro{padding:65px 0 36px}
+.swap-eyebrow,.swap-overline{font:800 9px "DM Mono",monospace;letter-spacing:.16em;color:#0000ff}
+.swap-intro h1{font:400 clamp(48px,8vw,82px)/.98 "Alfa Slab One",Georgia,serif;letter-spacing:-.035em;margin:17px 0 13px}
+.swap-intro h1 em{font-style:normal;color:#0000ff}
+.swap-intro p{max-width:560px;color:#656b78;font-size:14px;line-height:1.7;margin:0}
+.swap-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.swap-card,.swap-side-card{background:#fff;border:1px solid #e2e5ed;border-radius:18px;box-shadow:0 16px 45px rgba(15,22,50,.045)}
+.swap-card{padding:25px}
+.swap-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.swap-card-head h2{font:800 21px "Schibsted Grotesk",sans-serif;letter-spacing:-.04em;margin:6px 0 0}
+.swap-network{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:99px;background:#f0f2ff;color:#25256b;font:800 9px "DM Mono",monospace;letter-spacing:.08em}
+.swap-network i,.swap-status-line i{width:7px;height:7px;border-radius:50%;background:#20a36b;box-shadow:0 0 0 3px #20a36b1c}
+.swap-field{padding:17px 18px 14px;border:1px solid #e3e6ee;border-radius:13px;background:#fafbfe}
+.swap-field-label,.swap-field-foot{display:flex;justify-content:space-between;gap:10px;color:#737988;font-size:10px}
+.swap-field-label span:first-child{font-weight:800;color:#333847}
+.swap-amount-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 0 10px}
+.swap-amount-row input{min-width:0;width:100%;padding:0;border:0;outline:0;background:transparent;color:#0a0b0d;font:700 clamp(25px,4vw,34px) "Schibsted Grotesk",sans-serif;letter-spacing:-.05em}
+.swap-amount-row input:focus{outline:0}
+.swap-amount-row select,.swap-token{flex:none;min-width:122px;padding:10px 12px;border:1px solid #e0e3ed;border-radius:999px;background:#fff;color:#111426;font-size:12px;font-weight:800}
+.swap-token{display:flex;align-items:center;gap:8px}
+.swap-field-foot{font-size:9px}
+.swap-direction{display:flex;align-items:center;gap:10px;padding:9px 0}
+.swap-direction>span{height:1px;flex:1;background:#e5e7ee}
+.swap-direction div{display:grid;place-items:center;width:31px;height:31px;border:1px solid #e1e4ed;border-radius:50%;background:#fff;color:#0000ff;font-size:17px}
+.swap-output{font:700 clamp(25px,4vw,34px) "Schibsted Grotesk",sans-serif;letter-spacing:-.05em;color:#9da2af}
+.swap-token-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#0000ff;color:#fff;font:400 14px "Alfa Slab One",Georgia,serif}
+.swap-details{display:grid;gap:12px;padding:18px 2px 20px}
+.swap-details div{display:flex;justify-content:space-between;gap:12px;font-size:10px}
+.swap-details span{color:#7a8090}
+.swap-details strong{color:#323747;text-align:right;font-weight:700}
+.swap-main-button{width:100%;min-height:52px;border:0;border-radius:11px;background:#0000ff;color:#fff;font-size:13px;font-weight:900}
+.swap-main-button:disabled{opacity:.65}
+.swap-wallet-caption{text-align:center;color:#858b98;font:9px "DM Mono",monospace;margin:11px 0 0;overflow-wrap:anywhere}
+.swap-notice{padding:11px 12px;border-radius:9px;background:#f0f2ff;color:#333b78;font-size:10px;line-height:1.6}
+.swap-side{display:grid;gap:14px}
+.swap-side-card{padding:21px}
+.swap-status-line{display:flex;align-items:center;gap:10px;margin:18px 0 9px;font-size:14px;font-weight:900}
+.swap-side-card p{color:#737988;font-size:11px;line-height:1.7;margin:0}
+.swap-asset-row{display:flex;align-items:center;gap:11px;padding:15px 0;border-bottom:1px solid #edf0f5}
+.swap-asset-row:last-child{border:0;padding-bottom:0}
+.swap-asset-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;font-weight:900}
+.clanker-icon{background:#151515;color:#fff}.eth-icon{background:#edf0ff;color:#5365a6;font-size:20px}
+.swap-asset-row div{display:grid;gap:4px;min-width:0}
+.swap-asset-row strong{font-size:11px}.swap-asset-row small{font-size:9px;color:#8b91a0}
+.swap-asset-network{margin-left:auto;color:#0000ff;font:800 8px "DM Mono",monospace}
+.swap-safety ul{padding-left:17px;margin:15px 0 0}
+.swap-safety li{padding:0 0 9px 3px;color:#656b78;font-size:10px;line-height:1.5}
+.swap-safety li::marker{color:#0000ff}
+.swap-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0 70px}
+.swap-info-grid article{padding:20px;border:1px solid #e1e4ed;border-radius:14px;background:#fff}
+.swap-info-grid article>span{color:#0000ff;font:800 9px "DM Mono",monospace}
+.swap-info-grid h3{font-size:14px;margin:16px 0 6px}
+.swap-info-grid p{font-size:10px;line-height:1.7;color:#737988;margin:0}
+.swap-footer{height:74px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #dfe2eb;color:#777d8b;font:800 9px "DM Mono",monospace;letter-spacing:.1em}
+@media(max-width:760px){.swap-wrap{width:min(100% - 28px,540px)}.swap-header{height:68px}.swap-header nav{gap:15px}.swap-header nav a{font-size:10px}.swap-intro{padding:48px 0 27px}.swap-intro p{font-size:12px}.swap-layout{grid-template-columns:1fr}.swap-card{padding:18px}.swap-side{grid-template-columns:1fr}.swap-info-grid{grid-template-columns:1fr;margin-bottom:45px}.swap-info-grid article{padding:16px}.swap-info-grid h3{margin-top:10px}}
+@media(max-width:370px){.swap-amount-row select,.swap-token{min-width:104px;padding:9px}.swap-field{padding:14px 12px}.swap-field-label,.swap-field-foot{font-size:8px}}
