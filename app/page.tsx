@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
+import AuthControl from "@/components/auth-control";
 
 type Recap = { id: string; title: string; source: string; summary: string; points: string[]; facts?: string[]; opinions?: string[]; conclusions?: string[]; verificationNotes?: string[]; evidence?: { claim: string; quote: string }[]; structure?: string[]; date: string; generatedAt?: string; sourceFingerprint?: string; engine?: "ai" | "local" };
 
@@ -520,7 +521,7 @@ export default function Home() {
       <header className="topbar">
         <a className="brand" href="#" aria-label="ClankRecap home"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32" /><span>clank<span className="brand-light">recap</span></span></a>
         <nav className="topnav"><a href="#workspace">Workspace</a><Link href="/onchain">Onchain</Link><Link href="/agents">Agent Studio</Link><a href="/how-it-works">How it works</a><a href="/faq">FAQ</a><button className="library-button" onClick={() => { setShowHistory(v => !v); setShowLibrary(false); }}>History <span className="count">{history.length}</span></button><button className="library-button" onClick={() => { setShowLibrary(v => !v); setShowHistory(false); }}>Library <span className="count">{saved.length}</span></button></nav>
-        <div className="top-status"><span className="status-dot" /> AI WORKSPACE</div>
+        <AuthControl compact /><div className="top-status"><span className="status-dot" /> AI WORKSPACE</div>
       </header>
 
       <section className="hero">
