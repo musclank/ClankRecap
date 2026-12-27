@@ -179,7 +179,7 @@ export async function POST(request: Request) {
     const opinions = readList(parsed.opinions, 5);
     const conclusions = readList(parsed.conclusions, 5);
     const verificationNotes = readList(parsed.verificationNotes, 5);
-    const normalizedSource = content.replace(/\\s+/g, " ").trim();
+    const normalizedSource = content.replace(/\s+/g, " ").trim();
     const evidence = Array.isArray(parsed.evidence) ? parsed.evidence.slice(0, 6).flatMap((entry) => {
       if (!entry || typeof entry !== "object") return [];
       const item = entry as Record<string, unknown>;
