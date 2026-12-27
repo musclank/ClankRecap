@@ -267,12 +267,12 @@ export default function OnchainPage() {
         </div>}
       </section>
 
-      <section className="onchain-section">
+      <section className="onchain-section token-discovery-section">
         <div className="onchain-heading">
-          <div><span className="kicker">CLANKER TOKEN DISCOVERY</span><h2>Trending on Base</h2></div>
+          <div className="token-discovery-title"><span className="kicker">CLANKER TOKEN DISCOVERY</span><h2>Trending on Base</h2><p>Discover Clanker tokens and explore their live market data on Base.</p></div>
           <button className="onchain-secondary" onClick={() => void loadTokens()} disabled={loading}>Refresh</button>
         </div>
-        <label htmlFor="onchain-token-search">Search Clanker tokens</label>
+        <label className="token-search-label" htmlFor="onchain-token-search">SEARCH THE CLANKER ECOSYSTEM</label>
         <form className="onchain-search" onSubmit={searchTokens}>
           <input id="onchain-token-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search token name, ticker, or contract address" maxLength={100} aria-label="Search Clanker tokens" />
           <button className="onchain-primary" type="submit" disabled={loading || query.trim().length < 2}>Search</button>
