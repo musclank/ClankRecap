@@ -1,6 +1,15 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
-export default clerkMiddleware();
+const clerkHandler = clerkMiddleware();
+
+export default function middleware(request: NextRequest, event: NextFetchEvent) {
+  // Keep the site usable before the owner adds the Clerk keys to Cloudflare.
+  if (!process.env.CLERK_SECRET_KEY || !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    return NextResponse.next();
+  }
+  return clerkHandler(request, event);
+}
 
 export const config = {
   matcher: [
