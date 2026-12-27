@@ -540,3 +540,7 @@ body{background:transparent}
 .swap-footer{height:74px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #dfe2eb;color:#777d8b;font:800 9px "DM Mono",monospace;letter-spacing:.1em}
 @media(max-width:760px){.swap-wrap{width:min(100% - 28px,540px)}.swap-header{height:68px}.swap-header nav{gap:15px}.swap-header nav a{font-size:10px}.swap-intro{padding:48px 0 27px}.swap-intro p{font-size:12px}.swap-layout{grid-template-columns:1fr}.swap-card{padding:18px}.swap-side{grid-template-columns:1fr}.swap-info-grid{grid-template-columns:1fr;margin-bottom:45px}.swap-info-grid article{padding:16px}.swap-info-grid h3{margin-top:10px}}
 @media(max-width:370px){.swap-amount-row select,.swap-token{min-width:104px;padding:9px}.swap-field{padding:14px 12px}.swap-field-label,.swap-field-foot{font-size:8px}}
+
+/* Swap is in preparation: do not use a live/green status indicator. */
+.swap-status-line i{background:#d28b16;box-shadow:0 0 0 3px rgba(210,139,22,.14)}
+.swap-info-grid article>span{display:none}
