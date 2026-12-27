@@ -1,9 +1,9 @@
 import Link from "next/link";
-import AuthControl from "@/components/auth-control";
+import ClerkLogin from "@/components/clerk-login";
 
 export const metadata = {
   title: "Sign in",
-  description: "Sign in to your ClankRecap workspace with Google."
+  description: "Sign in to your ClankRecap workspace with an email verification code."
 };
 
 export default function LoginPage() {
@@ -19,9 +19,9 @@ export default function LoginPage() {
       <section className="auth-card">
         <span className="kicker">YOUR PERSONAL WORKSPACE</span>
         <h1>Welcome back.</h1>
-        <p>Sign in to prepare your personal research library and keep your recaps connected across devices.</p>
-        <AuthControl />
-        <p className="auth-privacy">Your Google password is never shared with ClankRecap. Authentication is handled through Google OAuth and Better Auth.</p>
+        <p>Enter your email and we’ll send you a one-time verification code. No Google account or password required.</p>
+        <ClerkLogin />
+        <p className="auth-privacy">Your verification code is handled by Clerk. ClankRecap does not receive or store your email password.</p>
       </section>
     </main>
   );
