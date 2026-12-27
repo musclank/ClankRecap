@@ -375,7 +375,7 @@ export default function Home() {
         ...(result.opinions?.length ? ["", "OPINIONS", ...result.opinions.map(point => "• " + point)] : []),
         ...(result.conclusions?.length ? ["", "CONCLUSIONS", ...result.conclusions.map(point => "• " + point)] : []),
         ...(result.verificationNotes?.length ? ["", "CHECK BEFORE SHARING", ...result.verificationNotes.map(point => "• " + point), "Assessment is limited to the supplied material; no external fact-checking was performed."] : []),
-        ...(result.evidence?.length ? ["", "SOURCE EVIDENCE", ...result.evidence.map(item => `Claim: ${item.claim}\\nSource quote: “${item.quote}”`)] : []),
+        ...(result.evidence?.length ? ["", "SOURCE EVIDENCE", ...result.evidence.map(item => `Claim: ${item.claim}\nSource quote: “${item.quote}”`)] : []),
         "",
         "SOURCE: " + result.source
       ];
