@@ -38,12 +38,12 @@ export async function POST(request: Request) {
     }
 
     const declaredLength = Number(request.headers.get("content-length") || 0);
-    if (declaredLength > 100_000) {
-      return fail("Request is too large. Keep source material under 20,000 characters.", 413);
+    if (declaredLength > 200_000) {
+      return fail("Request is too large. Keep source material under 50,000 characters (200 KB).", 413);
     }
 
     const rawBody = await request.text();
-    if (new TextEncoder().encode(rawBody).byteLength > 100_000) {
+    if (new TextEncoder().encode(rawBody).byteLength > 200_000) {
       return fail("Request is too large. Keep source material under 20,000 characters.", 413);
     }
 
