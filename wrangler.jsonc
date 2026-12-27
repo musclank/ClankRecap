@@ -34,5 +34,12 @@
         "period": 60
       }
     }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "clankrecap-library",
+      "database_id": "ba95d185-6d53-46da-ac5c-457350f23587"
+    }
   ]
 }
