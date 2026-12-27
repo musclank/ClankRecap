@@ -337,3 +337,25 @@ body{background:transparent}
 .official-token-slot:disabled{opacity:1;cursor:default}
 .official-token-slot:focus-visible{outline:none}
 @media(max-width:560px){.official-token-slot{min-height:44px;margin-bottom:15px}}
+
+
+/* Google authentication */
+.auth-control{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.auth-compact{justify-content:flex-end}
+.auth-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;border:1px solid #477eaa;border-radius:4px;background:#153452;color:#eaf4ff;text-decoration:none;font:600 11px 'DM Sans',sans-serif}
+.auth-button:hover:not(:disabled){border-color:#69b8ef;background:#1a4265}
+.auth-button:disabled{opacity:.5;cursor:not-allowed}
+.auth-secondary{background:transparent;border-color:#35516a;color:#c3c9d1}
+.auth-muted{color:#8293a3;font:9px 'DM Mono',monospace}
+.auth-pending{background:transparent}
+.auth-pending-note{padding:12px;border:1px solid #5a4a2e;border-radius:4px;background:#1b1a16;color:#d6c18f;font-size:11px;line-height:1.7}
+.auth-error{flex-basis:100%;color:#e5a38f;font:10px 'DM Mono',monospace}
+.auth-page{min-height:100vh}
+.auth-card{width:min(480px,100%);margin:12vh auto 0;padding:36px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.auth-card h1{margin:14px 0;font:700 clamp(36px,7vw,54px)/1.05 Manrope,sans-serif;letter-spacing:-.06em}
+.auth-card>p{color:#aeb8c4;font-size:13px;line-height:1.8;margin:0 0 24px}
+.auth-card .auth-control{margin-top:24px}
+.auth-card .auth-button{width:100%;min-height:46px}
+.auth-card .auth-privacy{margin:25px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:10px}
+.auth-user{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aeb8c4;font:9px 'DM Mono',monospace}
+@media(max-width:760px){.auth-compact .auth-button{min-height:34px;padding:7px 10px;font-size:10px}.auth-card{margin-top:9vh;padding:25px}}
