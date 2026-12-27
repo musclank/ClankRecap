@@ -5,7 +5,7 @@ import VantaBackground from "@/components/vanta-background";
 import ClerkAppProvider from "@/components/clerk-app-provider";
 
 const publicUrl = "https://clank-recap.vercel.app";
-const brandLogo = "/clankohm-mark.svg";
+const brandLogo = "https://avatarsapi.com/x/ClankOHM?size=400";
 
 export const dynamic = "force-dynamic";
 
