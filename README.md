@@ -27,7 +27,9 @@ File import currently supports TXT, Markdown, CSV, and JSON files up to 200 KB, 
 
 ## Privacy and storage
 
-Drafts, recent history, and saved recaps are currently stored in the browser's local storage. They are not synced between devices or browsers. Clearing site data can remove this local library. Google Sign-In is being added with Better Auth and Cloudflare D1. The D1 schema and owner-scoped Library foundation are in `migrations/0001_cloud_library.sql`; cloud sync remains disabled until the D1 migration and Worker secrets are configured and login is verified. See `docs/cloud-library.md` for activation steps.
+Drafts, recent history, and saved recaps are currently stored in the browser's local storage. They are not synced between devices or browsers. Clearing site data can remove this local library.
+
+Passwordless email sign-in is being integrated with Clerk. The D1 schema and owner-scoped Cloud Library foundation are in `migrations/0001_cloud_library.sql`; cloud sync remains disabled until Clerk is configured, server-side session verification is implemented, and authenticated read/write endpoints are tested. See `docs/cloud-library.md` for activation steps.
 
 When AI generation is requested, the supplied source text is sent to Cloudflare Workers AI for processing. Review your source material before submitting it.
 
@@ -83,6 +85,7 @@ The Clanker token list is third-party indexed data and may be delayed or incompl
 - OpenNext Cloudflare adapter
 - Cloudflare Workers AI
 - Cloudflare Workers
+- Clerk authentication
 - Plain CSS
 
 ## Search and social previews
