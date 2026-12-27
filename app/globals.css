@@ -359,3 +359,24 @@ body{background:transparent}
 .auth-card .auth-privacy{margin:25px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:10px}
 .auth-user{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aeb8c4;font:9px 'DM Mono',monospace}
 @media(max-width:760px){.auth-compact .auth-button{min-height:34px;padding:7px 10px;font-size:10px}.auth-card{margin-top:9vh;padding:25px}}
+
+
+/* Clerk passwordless email-code sign-in */
+.auth-control{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.auth-compact{justify-content:flex-end}
+.auth-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 14px;border:1px solid #477eaa;border-radius:4px;background:#153452;color:#eaf4ff;text-decoration:none;font:600 11px 'DM Sans',sans-serif}
+.auth-button:hover:not(:disabled){border-color:#69b8ef;background:#1a4265}
+.auth-secondary{background:transparent;border-color:#35516a;color:#c3c9d1}
+.auth-muted{color:#8293a3;font:9px 'DM Mono',monospace}
+.auth-pending{background:transparent}
+.auth-pending-note{padding:14px;border:1px solid #5a4a2e;border-radius:8px;background:#1b1a16;color:#d6c18f;font-size:11px;line-height:1.7}
+.auth-page{min-height:100vh}
+.auth-card{width:min(520px,100%);margin:9vh auto 0;padding:36px;background:rgba(13,25,38,.96);border:1px solid var(--line);border-radius:10px}
+.auth-card h1{margin:14px 0;font:700 clamp(36px,7vw,54px)/1.05 Manrope,sans-serif;letter-spacing:-.06em}
+.auth-card>p{color:#aeb8c4;font-size:13px;line-height:1.8;margin:0 0 22px}
+.auth-card .auth-privacy{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:10px}
+.auth-user{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aeb8c4;font:9px 'DM Mono',monospace}
+.clerk-signin-wrap{display:flex;justify-content:center;width:100%;margin:20px auto 0}
+.clerk-signin-wrap .cl-rootBox{width:100%;max-width:390px}
+.clerk-signin-wrap .cl-card{width:100%;box-shadow:none}
+@media(max-width:760px){.auth-compact .auth-button{min-height:34px;padding:7px 10px;font-size:10px}.auth-card{margin-top:7vh;padding:22px}}
