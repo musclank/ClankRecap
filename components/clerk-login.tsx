@@ -16,7 +16,7 @@ export default function ClerkLogin() {
 
   return (
     <div className="clerk-signin-wrap">
-      <SignIn routing="hash" forceRedirectUrl="/" />
+      <SignIn routing="hash" forceRedirectUrl="/" appearance={{ variables: { colorPrimary: "#318dc3", colorBackground: "#0d1926", colorText: "#f4f6f9", colorInputBackground: "#091522", colorInputText: "#f4f6f9" } }} />
     </div>
   );
 }
