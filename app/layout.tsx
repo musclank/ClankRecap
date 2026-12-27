@@ -33,7 +33,13 @@ export const viewport: Viewport = { themeColor: "#0000ff", colorScheme: "dark" }
 type ClerkRuntimeEnv = { NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?: string };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { env } = getCloudflareContext();
-  const publishableKey = (env as unknown as ClerkRuntimeEnv).NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+  let publishableKey: string | undefined;
+  try {
+    const { env } = getCloudflareContext();
+    publishableKey = (env as unknown as ClerkRuntimeEnv).NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+  } catch {
+    // Local API smoke tests run outside the Cloudflare Workers runtime.
+    // Clerk stays disabled until a runtime publishable key is available.
+  }
   return <html lang="en"><body><VantaBackground /><ClerkAppProvider publishableKey={publishableKey}>{children}</ClerkAppProvider></body></html>;
 }
