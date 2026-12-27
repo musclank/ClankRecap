@@ -27,7 +27,7 @@ File import currently supports TXT, Markdown, CSV, and JSON files up to 200 KB, 
 
 ## Privacy and storage
 
-Drafts, recent history, and saved recaps are currently stored in the browser's local storage. They are not synced between devices or browsers. Clearing site data can remove this local library. A Cloudflare D1 schema foundation is staged in `migrations/0001_cloud_library.sql`, but cloud sync is not enabled: authenticated ownership and server-side authorization must be implemented before exposing cloud reads or writes. See `docs/cloud-library.md` for the safe provisioning sequence.
+Drafts, recent history, and saved recaps are currently stored in the browser's local storage. They are not synced between devices or browsers. Clearing site data can remove this local library. Google Sign-In is being added with Better Auth and Cloudflare D1. The D1 schema and owner-scoped Library foundation are in `migrations/0001_cloud_library.sql`; cloud sync remains disabled until the D1 migration and Worker secrets are configured and login is verified. See `docs/cloud-library.md` for activation steps.
 
 When AI generation is requested, the supplied source text is sent to Cloudflare Workers AI for processing. Review your source material before submitting it.
 
