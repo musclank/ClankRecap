@@ -380,3 +380,70 @@ body{background:transparent}
 .clerk-signin-wrap .cl-rootBox{width:100%;max-width:390px}
 .clerk-signin-wrap .cl-card{width:100%;box-shadow:none}
 @media(max-width:760px){.auth-compact .auth-button{min-height:34px;padding:7px 10px;font-size:10px}.auth-card{margin-top:7vh;padding:22px}}
+
+
+/* ClankOHM Onchain — match the blue editorial homepage */
+.onchain-shell,.token-detail-shell{--bg:#f5f5f2;--panel:#fff;--line:rgba(10,11,13,.18);--muted:#555;--text:#0a0b0d;--lime:#0000ff;--lime-dim:#0000ff;--blue:#0000ff;--silver:#555;color:#0a0b0d;background:#f5f5f2;font-family:"Schibsted Grotesk",system-ui,sans-serif}
+.onchain-shell .topbar,.token-detail-shell .topbar{height:auto;min-height:78px;border-bottom:1px solid rgba(10,11,13,.2)}
+.onchain-shell .brand,.token-detail-shell .brand{color:#0a0b0d;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:22px;font-weight:900;letter-spacing:-1.3px}
+.onchain-shell .brand-logo,.token-detail-shell .brand-logo{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.onchain-shell .topnav a,.token-detail-shell .topnav a{color:#0a0b0d;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:12px;font-weight:700}
+.onchain-shell .topnav a:hover,.token-detail-shell .topnav a:hover{color:#0000ff}
+.onchain-hero{margin:0 -6.2%;padding:92px 6.2% 74px;background:#0000ff;color:#fff;border:0;text-align:left}
+.onchain-hero .kicker,.onchain-shell .kicker,.token-detail-shell .kicker{color:inherit;font:800 10px "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.16em}
+.onchain-hero h1{font:400 clamp(60px,10vw,120px)/.9 "Alfa Slab One",Georgia,serif;letter-spacing:-.055em;margin:28px 0}
+.onchain-hero h1 em{color:#fff}
+.onchain-hero>p{margin:0;max-width:560px;color:rgba(255,255,255,.88);font-size:16px;font-weight:600;line-height:1.65}
+.onchain-tags{justify-content:flex-start;color:#fff;font:700 10px "Schibsted Grotesk",sans-serif}
+.onchain-tags span{border:1px solid rgba(255,255,255,.4);border-radius:0;padding:9px 12px}
+.onchain-bento-grid{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:36px}
+.onchain-bento-grid>.onchain-section{min-width:0;padding:34px 0 20px}
+.onchain-bento-grid>.base-lookup-section{grid-column:1/-1;margin-top:0;padding:30px;border:1px solid rgba(10,11,13,.2);background:#fff}
+.onchain-heading h2,.token-detail-section-heading h2{font:400 clamp(32px,4vw,48px)/1 "Alfa Slab One",Georgia,serif;letter-spacing:-.035em;color:#0a0b0d}
+.onchain-shell label{color:#0a0b0d;font:700 11px "Schibsted Grotesk",sans-serif;letter-spacing:.04em}
+.onchain-shell input,.token-detail-shell input{background:#fff;border:1px solid rgba(10,11,13,.3);border-radius:0;color:#0a0b0d;font:500 13px "Schibsted Grotesk",sans-serif;min-height:48px}
+.onchain-shell input::placeholder,.token-detail-shell input::placeholder{color:#777}
+.onchain-primary,.onchain-secondary,.onchain-retry,.onchain-token-address button{border-radius:0;font:800 11px "Schibsted Grotesk",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.onchain-primary{background:#0000ff;border-color:#0000ff;color:#fff}
+.onchain-secondary{background:#fff;border-color:#0a0b0d;color:#0a0b0d}
+.onchain-intro,.onchain-description{color:#444;font:500 12px/1.7 "Schibsted Grotesk",sans-serif}
+.onchain-list-heading{color:#0000ff;font:800 9px "Schibsted Grotesk",sans-serif}
+.onchain-token-grid,.onchain-deployed-list{gap:12px}
+.onchain-token,.onchain-deployed-token,.onchain-lookup-result{background:#fff;border:1px solid rgba(10,11,13,.2);border-radius:0;padding:20px;color:#0a0b0d}
+.onchain-token-top h3{font:800 15px "Schibsted Grotesk",sans-serif;color:#0a0b0d}
+.onchain-token-top>div>span,.onchain-token-address,.onchain-token-metrics span,.onchain-metrics span{color:#666}
+.onchain-token-top img,.onchain-token-placeholder{border-radius:0}
+.onchain-external,.onchain-lookup-address a,.onchain-disclaimer a,.onchain-token-address button,.onchain-deployed-actions a{color:#0000ff}
+.onchain-token-metrics,.onchain-metrics{gap:15px}
+.onchain-token-metrics strong,.onchain-metrics strong{color:#0a0b0d;font:800 13px "Schibsted Grotesk",sans-serif}
+.onchain-token-address,.onchain-lookup-address{border-color:rgba(10,11,13,.18)}
+.onchain-empty{border:1px dashed rgba(10,11,13,.3);border-radius:0;color:#555}
+.onchain-error{color:#b42318}
+.onchain-disclaimer,.token-detail-disclaimer{border-color:rgba(10,11,13,.2)}
+.onchain-disclaimer strong,.token-detail-disclaimer strong{color:#0a0b0d;font:800 13px "Schibsted Grotesk",sans-serif}
+.onchain-disclaimer p,.token-detail-disclaimer p{color:#555;font:500 11px/1.8 "Schibsted Grotesk",sans-serif}
+.onchain-shell .home-footer,.token-detail-shell .home-footer{border-top:1px solid rgba(10,11,13,.2);color:#0a0b0d}
+.onchain-shell .home-footer>span,.token-detail-shell .home-footer>span{color:#666;font:800 9px "Schibsted Grotesk",sans-serif}
+.onchain-social-link{color:#0000ff;text-decoration:none;font:800 10px "Schibsted Grotesk",sans-serif}
+.token-detail-back{color:#666;font:800 9px "Schibsted Grotesk",sans-serif}
+.token-detail-hero{padding:56px 0 40px;border-bottom:1px solid rgba(10,11,13,.2)}
+.token-detail-hero h1{font:400 clamp(40px,7vw,78px)/.95 "Alfa Slab One",Georgia,serif;color:#0a0b0d}
+.token-detail-hero p{color:#555;font:500 13px/1.7 "Schibsted Grotesk",sans-serif}
+.token-detail-metrics{background:rgba(10,11,13,.2);border:1px solid rgba(10,11,13,.2);gap:1px}
+.token-detail-metrics>div{background:#fff;padding:22px}
+.token-detail-metrics span{color:#666;font:800 9px "Schibsted Grotesk",sans-serif}
+.token-detail-metrics strong{color:#0a0b0d;font:800 18px "Schibsted Grotesk",sans-serif}
+.token-detail-section{border-color:rgba(10,11,13,.2)}
+.token-detail-section-heading>span,.token-chart-labels,.token-chart-summary{color:#666}
+.token-chart{border-color:rgba(10,11,13,.2)}
+.token-chart-empty{border-color:rgba(10,11,13,.25);color:#555}
+.token-table th{color:#666;border-color:rgba(10,11,13,.2);font:800 9px "Schibsted Grotesk",sans-serif}
+.token-table td{color:#222;border-color:rgba(10,11,13,.12);font:500 11px "Schibsted Grotesk",sans-serif}
+.token-table td a,.token-detail-back a{color:#0000ff}
+.holder-concentration{background:#fff;border:1px solid rgba(10,11,13,.2)}
+.holder-concentration>span:first-child,.holder-concentration>span:last-child,.token-holder-row>span{color:#666}
+.token-holder-row{border-color:rgba(10,11,13,.15);font:500 11px "Schibsted Grotesk",sans-serif}
+.token-holder-row a{color:#0a0b0d}
+.token-holder-row strong{color:#0000ff}
+.token-positive{color:#147d4b!important}.token-negative{color:#b42318!important}
+@media(max-width:760px){.onchain-bento-grid{grid-template-columns:1fr;gap:12px}.onchain-bento-grid>.base-lookup-section{grid-column:auto;padding:20px}.onchain-hero{margin:0 -5.5%;padding:68px 5.5% 56px}.onchain-shell .topnav,.token-detail-shell .topnav{gap:12px}.onchain-shell .topnav a,.token-detail-shell .topnav a{display:inline-block;font-size:10px}.onchain-shell .home-footer,.token-detail-shell .home-footer{height:auto;min-height:80px;padding:18px 0;gap:12px}.onchain-social-link{order:3;width:100%}}
