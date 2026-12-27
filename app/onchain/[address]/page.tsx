@@ -117,7 +117,7 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
   return (
     <main className="shell token-detail-shell">
       <header className="topbar">
-        <Link className="brand" href="/"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32"/><span>clank<span className="brand-light">recap</span></span></Link>
+        <Link className="brand" href="/"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32"/><span>ClankOHM</span></Link>
         <nav className="topnav"><Link href="/onchain">Onchain</Link><Link href="/">Workspace</Link></nav>
       </header>
       <div className="token-detail-back"><Link href="/onchain">← Back to Onchain</Link><span>BASE MAINNET · CHAIN ID 8453</span></div>
@@ -153,7 +153,7 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
         </section>
         <section className="token-detail-disclaimer"><strong>How to read this page</strong><p>Market figures, trades, and holder distribution come from Clanker’s public API and its market-data providers. They can be delayed, incomplete, or unavailable. Holder concentration alone does not establish manipulation or risk. This page is informational and does not provide investment advice.</p><p>Market data timestamp: {market?.marketDataUpdatedAt ? new Date(market.marketDataUpdatedAt).toLocaleString() : "Not supplied"}.</p></section>
       </>}
-      <footer className="home-footer"><Link className="brand footer-brand" href="/"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="27" height="27"/><span>clank<span className="brand-light">recap</span></span></Link><span>CLANKRECAP ONCHAIN</span><span>© 2026 CLANKRECAP</span></footer>
+      <footer className="home-footer"><Link className="brand footer-brand" href="/"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="27" height="27"/><span>ClankOHM</span></Link><span>CLANKOHM ONCHAIN</span><span>© 2026 CLANKOHM</span></footer>
     </main>
   );
 }
