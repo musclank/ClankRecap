@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 
-type Recap = { id: string; title: string; source: string; summary: string; points: string[]; facts?: string[]; opinions?: string[]; conclusions?: string[]; verificationNotes?: string[]; structure?: string[]; date: string; generatedAt?: string; sourceFingerprint?: string; engine?: "ai" | "local" };
+type Recap = { id: string; title: string; source: string; summary: string; points: string[]; facts?: string[]; opinions?: string[]; conclusions?: string[]; verificationNotes?: string[]; evidence?: { claim: string; quote: string }[]; structure?: string[]; date: string; generatedAt?: string; sourceFingerprint?: string; engine?: "ai" | "local" };
 
 const samples = [
   {
@@ -45,6 +45,7 @@ function isRecap(value: unknown): value is Recap {
     && Array.isArray(item.points) && item.points.length <= 30
     && item.points.every(point => typeof point === "string" && point.length <= 2_000)
     && (["facts", "opinions", "conclusions", "verificationNotes"] as const).every(key => item[key] === undefined || (Array.isArray(item[key]) && item[key].length <= 8 && item[key].every(point => typeof point === "string" && point.length <= 500)))
+    && (item.evidence === undefined || (Array.isArray(item.evidence) && item.evidence.length <= 6 && item.evidence.every(entry => !!entry && typeof entry === "object" && typeof (entry as Record<string, unknown>).claim === "string" && ((entry as Record<string, unknown>).claim as string).length <= 300 && typeof (entry as Record<string, unknown>).quote === "string" && ((entry as Record<string, unknown>).quote as string).length <= 500)))
     && (item.structure === undefined || (Array.isArray(item.structure) && item.structure.length <= 30 && item.structure.every(point => typeof point === "string" && point.length <= 2_000)))
     && (item.sourceFingerprint === undefined || (typeof item.sourceFingerprint === "string" && /^[a-f0-9]{16}$/.test(item.sourceFingerprint)))
     && (item.engine === undefined || item.engine === "ai" || item.engine === "local");
@@ -102,7 +103,7 @@ export default function Home() {
         const parsed: unknown = JSON.parse(rawDraft);
         if (parsed && typeof parsed === "object") {
           const draft = parsed as Record<string, unknown>;
-          if (typeof draft.content === "string" && draft.content.length <= 20_000
+          if (typeof draft.content === "string" && draft.content.length <= 50_000
             && typeof draft.title === "string" && draft.title.length <= 160
             && typeof draft.source === "string" && draft.source.length <= 100) {
             setContent(draft.content);
@@ -116,7 +117,7 @@ export default function Home() {
         const previous: unknown = JSON.parse(previousRaw);
         if (previous && typeof previous === "object") {
           const item = previous as Record<string, unknown>;
-          setHasPreviousDraft(typeof item.content === "string" && item.content.length <= 20_000
+          setHasPreviousDraft(typeof item.content === "string" && item.content.length <= 50_000
             && typeof item.title === "string" && item.title.length <= 160
             && typeof item.source === "string" && item.source.length <= 100);
         }
@@ -214,7 +215,7 @@ export default function Home() {
       const parsed: unknown = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return;
       const draft = parsed as Record<string, unknown>;
-      if (typeof draft.content !== "string" || draft.content.length > 20_000
+      if (typeof draft.content !== "string" || draft.content.length > 50_000
         || typeof draft.title !== "string" || draft.title.length > 160
         || typeof draft.source !== "string" || draft.source.length > 100) return;
       setContent(draft.content);
@@ -251,8 +252,8 @@ export default function Home() {
       setFileError("Choose a TXT, Markdown, CSV, or JSON file.");
       return;
     }
-    if (file.size > 80_000) {
-      setFileError("This file is too large. Keep it under 80 KB.");
+    if (file.size > 200_000) {
+      setFileError("This file is too large. Keep it under 200 KB.");
       return;
     }
 
@@ -262,8 +263,8 @@ export default function Home() {
         setFileError("This file is empty.");
         return;
       }
-      if (text.length > 20_000 || new TextEncoder().encode(text).byteLength > 80_000) {
-        setFileError("This file is too large. Keep it under 20,000 characters.");
+      if (text.length > 50_000 || new TextEncoder().encode(text).byteLength > 200_000) {
+        setFileError("This file is too large. Keep it under 50,000 characters.");
         return;
       }
       setContent(text);
@@ -318,7 +319,7 @@ export default function Home() {
       if (!response.ok || !payload.content) throw new Error(payload.error || "Could not extract this article.");
       setTitle((payload.title || new URL(value).hostname).slice(0, 160));
       setSource(payload.source || "Web article");
-      setContent(payload.content.slice(0, 20_000));
+      setContent(payload.content.slice(0, 50_000));
       setResult(null);
       setCopied(false);
       setArticleUrl(value);
@@ -374,6 +375,7 @@ export default function Home() {
         ...(result.opinions?.length ? ["", "OPINIONS", ...result.opinions.map(point => "• " + point)] : []),
         ...(result.conclusions?.length ? ["", "CONCLUSIONS", ...result.conclusions.map(point => "• " + point)] : []),
         ...(result.verificationNotes?.length ? ["", "CHECK BEFORE SHARING", ...result.verificationNotes.map(point => "• " + point), "Assessment is limited to the supplied material; no external fact-checking was performed."] : []),
+        ...(result.evidence?.length ? ["", "SOURCE EVIDENCE", ...result.evidence.map(item => `Claim: ${item.claim}\\nSource quote: “${item.quote}”`)] : []),
         "",
         "SOURCE: " + result.source
       ];
@@ -409,6 +411,7 @@ export default function Home() {
       ...(result.opinions?.length ? ["## Opinions", "", ...result.opinions.map(point => `- ${point}`), ""] : []),
       ...(result.conclusions?.length ? ["## Conclusions", "", ...result.conclusions.map(point => `- ${point}`), ""] : []),
       ...(result.verificationNotes?.length ? ["## Check before sharing", "", ...result.verificationNotes.map(point => `- ${point}`), "", "Assessment is limited to the supplied material; no external fact-checking was performed.", ""] : []),
+      ...(result.evidence?.length ? ["## Source evidence", "", ...result.evidence.flatMap(item => [`- **Claim:** ${item.claim}`, `  **Source quote:** “${item.quote}”`]), ""] : []),
       "## Structure",
       "",
       ...structure.map((point, index) => `${index + 1}. ${point}`),
@@ -540,8 +543,8 @@ export default function Home() {
             <label htmlFor="source-type">SOURCE <span>OPTIONAL</span></label>
             <input id="source-type" maxLength={100} value={source} onChange={e => setSource(e.target.value)} placeholder="Article, video, meeting, thread..." />
             <label htmlFor="source-content">PASTE YOUR CONTENT</label>
-            <textarea id="source-content" maxLength={20000} value={content} onChange={e => setContent(e.target.value)} onKeyDown={handleEditorKey} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
-            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/20,000 characters</span><span className="keyboard-hint">Ctrl / ⌘ + Enter to generate</span><span className="draft-status" role="status">{draftStatus}</span>{hasPreviousDraft && <button type="button" className="restore-draft" onClick={restorePreviousDraft}>Restore previous</button>}<button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setArticleUrl(""); setResult(null); setGenerationError(""); setCopied(false); setFileError(""); }}>Clear input</button></div>
+            <textarea id="source-content" maxLength={50000} value={content} onChange={e => setContent(e.target.value)} onKeyDown={handleEditorKey} placeholder="Paste an article, transcript, conversation, research notes, or any text you want to understand faster..." />
+            <div className="input-footer"><span>{wordCount.toLocaleString()} words · {content.length.toLocaleString()}/50,000 characters</span><span className="keyboard-hint">Ctrl / ⌘ + Enter to generate</span><span className="draft-status" role="status">{draftStatus}</span>{hasPreviousDraft && <button type="button" className="restore-draft" onClick={restorePreviousDraft}>Restore previous</button>}<button className="clear-button" onClick={() => { setContent(""); setTitle(""); setSource(""); setArticleUrl(""); setResult(null); setGenerationError(""); setCopied(false); setFileError(""); }}>Clear input</button></div>
             <div className="sample-row"><span>ADD CONTENT</span><label className="file-button" htmlFor="source-file">Import file</label><input id="source-file" className="file-input" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" onChange={handleFileImport} /><button type="button" onClick={() => loadSample(0)}>AI article</button><button type="button" onClick={() => loadSample(1)}>Meeting notes</button></div>
             {fileError && <p className="file-error" role="alert">{fileError}</p>}
             <button className="primary-button" onClick={generate} disabled={!content.trim() || isGenerating}><span>{isGenerating ? "Generating with AI..." : "Generate AI recap"}</span><span className="button-symbol">✳</span></button>
@@ -554,7 +557,7 @@ export default function Home() {
               <div className="tabs" role="tablist" aria-label="Recap views" onKeyDown={handleTabKey}><button id="tab-recap" type="button" role="tab" tabIndex={activeTab === "recap" ? 0 : -1} aria-selected={activeTab === "recap"} aria-controls="panel-recap" className={activeTab === "recap" ? "active" : ""} onClick={() => setActiveTab("recap")}>Recap</button><button id="tab-insights" type="button" role="tab" tabIndex={activeTab === "insights" ? 0 : -1} aria-selected={activeTab === "insights"} aria-controls="panel-insights" className={activeTab === "insights" ? "active" : ""} onClick={() => setActiveTab("insights")}>Key insights</button><button id="tab-structure" type="button" role="tab" tabIndex={activeTab === "timeline" ? 0 : -1} aria-selected={activeTab === "timeline"} aria-controls="panel-structure" className={activeTab === "timeline" ? "active" : ""} onClick={() => setActiveTab("timeline")}>Structure</button></div>
               <div className="reading-tools" aria-label="Reading preferences"><span>TEXT SIZE</span><button type="button" aria-label="Decrease text size" disabled={readingSize <= 13} onClick={() => setReadingSize(size => Math.max(13, size - 2))}>A−</button><span aria-live="polite">{readingSize}px</span><button type="button" aria-label="Increase text size" disabled={readingSize >= 19} onClick={() => setReadingSize(size => Math.min(19, size + 2))}>A+</button></div>
               {activeTab === "recap" && <div className="result-body recap-body" id="panel-recap" role="tabpanel" aria-labelledby="tab-recap" tabIndex={0}><span className="result-label">THE SHORT VERSION</span><p className="recap-summary" style={{ fontSize: `${readingSize}px` }}>{result.summary}</p>{!!result.points.length && <section className="recap-takeaways"><h4>KEY TAKEAWAYS</h4><ul>{result.points.map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul></section>}</div>}
-              {activeTab === "insights" && <div className="result-body" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabIndex={0}><span className="result-label">WHAT MATTERS</span>{[["FACTS", result.facts], ["OPINIONS", result.opinions], ["CONCLUSIONS", result.conclusions]].map(([label, items]) => Array.isArray(items) && items.length ? <section className="analysis-group" key={label as string}><h4>{label as string}</h4><ul>{(items as string[]).map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul></section> : null)}{!result.facts?.length && !result.opinions?.length && !result.conclusions?.length && <ul>{result.points.map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul>}{!!result.verificationNotes?.length && <section className="analysis-group verification-group"><h4>CHECK BEFORE SHARING</h4><ul>{result.verificationNotes.map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul><p className="verification-note">Assessment is limited to the supplied material. No external fact-checking was performed.</p></section>}</div>}
+              {activeTab === "insights" && <div className="result-body" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabIndex={0}><span className="result-label">WHAT MATTERS</span>{[["FACTS", result.facts], ["OPINIONS", result.opinions], ["CONCLUSIONS", result.conclusions]].map(([label, items]) => Array.isArray(items) && items.length ? <section className="analysis-group" key={label as string}><h4>{label as string}</h4><ul>{(items as string[]).map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul></section> : null)}{!result.facts?.length && !result.opinions?.length && !result.conclusions?.length && <ul>{result.points.map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul>}{!!result.verificationNotes?.length && <section className="analysis-group verification-group"><h4>CHECK BEFORE SHARING</h4><ul>{result.verificationNotes.map((point, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}>{point}</li>)}</ul><p className="verification-note">Assessment is limited to the supplied material. No external fact-checking was performed.</p></section>}{!!result.evidence?.length && <section className="analysis-group"><h4>SOURCE EVIDENCE · VERIFIED QUOTES</h4><ul>{result.evidence.map((item, i) => <li key={i} style={{ fontSize: `${readingSize}px` }}><strong>{item.claim}</strong><blockquote>{item.quote}</blockquote></li>)}</ul><p className="verification-note">Each displayed quote was checked against the text supplied for this recap.</p></section>}</div>}
               {activeTab === "timeline" && <div className="result-body" id="panel-structure" role="tabpanel" aria-labelledby="tab-structure" tabIndex={0}><span className="result-label">CONTENT FLOW</span><div className="timeline">{(result.structure ?? result.points).map((point, i) => <div className="timeline-item" key={i}><span className="timeline-marker" aria-hidden="true" /><p style={{ fontSize: `${readingSize}px` }}>{point}</p></div>)}</div></div>}
               <div className="result-actions"><button className="save-button" onClick={save}>{saved.some(item => item.id === result.id) ? "Saved to library" : "Save to library"}</button>{result.sourceFingerprint === fingerprint(content) && <button className="copy-button" onClick={generate} disabled={isGenerating || !content.trim()}>{isGenerating ? "Generating..." : result.engine === "ai" ? "Regenerate" : "Try AI"}</button>}<button className="copy-button" onClick={copyRecap}>{copied ? "Copied" : "Copy recap"}</button><button className="copy-button" onClick={exportRecap}>Export .md</button></div>
               {generationError && <p className="preview-disclaimer" role="alert">{generationError}</p>}
