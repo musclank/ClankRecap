@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import "./globals.css";
 import VantaBackground from "@/components/vanta-background";
+import ClerkAppProvider from "@/components/clerk-app-provider";
 
 const publicUrl = "https://clank-recap.vercel.app";
 const brandLogo = "https://iili.io/rZF8K29B.png";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(publicUrl),
@@ -45,10 +49,20 @@ export const viewport: Viewport = {
   colorScheme: "dark"
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+type ClerkRuntimeEnv = {
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
+};
+
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { env } = getCloudflareContext();
+  const publishableKey = (env as unknown as ClerkRuntimeEnv).NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+
   return (
     <html lang="en">
-      <body><VantaBackground />{children}</body>
+      <body>
+        <VantaBackground />
+        <ClerkAppProvider publishableKey={publishableKey}>{children}</ClerkAppProvider>
+      </body>
     </html>
   );
 }
