@@ -15,7 +15,7 @@ ClankRecap turns long-form information into a clear, useful overview.
 
 The app sends source text to the server-side `/api/recap` endpoint when AI generation is requested. The endpoint uses the Cloudflare Workers AI binding with the `@cf/google/gemma-4-26b-a4b-it` model.
 
-No third-party AI-provider API key is stored in the app. If AI generation is unavailable, ClankRecap creates a local extractive preview instead. Source text is limited to 20,000 characters per request.
+No third-party AI-provider API key is stored in the app. If AI generation is unavailable, ClankRecap creates a local extractive preview instead. Source text is limited to 50,000 characters and 200 KB per request.
 
 The endpoint validates JSON input, rejects cross-origin browser requests, caps output fields, and disables response caching. A Cloudflare Workers Rate Limiting binding limits AI generation to 10 requests per 60 seconds per client IP. Cloudflare documents these limits as approximate and local to each Cloudflare location, not a strict global quota; users behind the same public IP may share the allowance. For stronger public-abuse protection, consider a Cloudflare WAF rule for `/api/recap` and monitor HTTP 429 responses. Workers AI usage is subject to Cloudflare account limits and charges; review current pricing and usage in your Cloudflare dashboard.
 
@@ -23,11 +23,11 @@ The endpoint validates JSON input, rejects cross-origin browser requests, caps o
 
 The `/api/extract` endpoint accepts public HTTP(S) article URLs and extracts readable page content from supported pages. It applies URL, redirect, response-size, timeout, and public-address checks. Extraction is best-effort: sites that block automated requests, require sign-in, or render content only in a browser may not be importable.
 
-File import currently supports TXT, Markdown, CSV, and JSON files up to 80 KB, with extracted text limited to 20,000 characters.
+File import currently supports TXT, Markdown, CSV, and JSON files up to 200 KB, with extracted text limited to 50,000 characters.
 
 ## Privacy and storage
 
-Drafts, recent history, and saved recaps are stored in the browser's local storage. They are not synced between devices or browsers. Clearing site data can remove this local library.
+Drafts, recent history, and saved recaps are currently stored in the browser's local storage. They are not synced between devices or browsers. Clearing site data can remove this local library. A Cloudflare D1 schema foundation is staged in `migrations/0001_cloud_library.sql`, but cloud sync is not enabled: authenticated ownership and server-side authorization must be implemented before exposing cloud reads or writes. See `docs/cloud-library.md` for the safe provisioning sequence.
 
 When AI generation is requested, the supplied source text is sent to Cloudflare Workers AI for processing. Review your source material before submitting it.
 
@@ -73,7 +73,7 @@ The Clanker token list is third-party indexed data and may be delayed or incompl
 - Expand extraction coverage for more article and transcript formats.
 - Add automated tests for URL extraction and recap response validation.
 - Improve operational monitoring as public usage grows.
-- Consider optional cross-device sync only if users need it.
+- Complete authenticated D1-backed cross-device sync, then add R2 only for larger source attachments. See `docs/cloud-library.md`.
 
 ## Stack
 
