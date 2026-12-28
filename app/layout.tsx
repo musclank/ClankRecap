@@ -15,7 +15,7 @@ export const viewport: Viewport = { themeColor: "#f5f8ff", colorScheme: "light" 
 
 type RuntimeEnv = { NEXT_PUBLIC_PRIVY_APP_ID?: string };
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  let privyAppId = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
+  let privyAppId = process.env.NEXT_PUBLIC_PRIVY_APP_ID || "cmy7e6sq700760hl9wo2bdxg3";
   try {
     const { env } = getCloudflareContext();
     privyAppId = (env as unknown as RuntimeEnv).NEXT_PUBLIC_PRIVY_APP_ID || privyAppId;
