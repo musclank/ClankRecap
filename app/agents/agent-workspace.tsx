@@ -248,8 +248,8 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
       <div className={styles.heroMeta}><span><i className={styles.liveDot}/>cOHM AI</span><span>Optional R0 verification</span><span>Read-only</span></div>
     </section>}
     <div className={styles.layout}>
-      <section className={styles.chatPanel}>
-        <div className={styles.panelHead}><div><span className={styles.overline}>WORKSPACE</span><h2>Ask ClankOHM AI</h2></div><div><span className={styles.status}>{aiMode==="cloudflare"?"cOHM AI":loading?"CONNECTING":models.length?"R0 CONNECTED":"WAITING"}</span>{messages.length>0&&<button type="button" onClick={startNewChat} disabled={sending}>New chat</button>}</div></div>
+      <section className={`${styles.chatPanel} ${styles.terminalPanel}`}>
+        <div className={`${styles.panelHead} ${styles.terminalHead}`}><div><span className={styles.overline}>WORKSPACE / COMMAND INTERFACE</span><h2>Ask ClankOHM AI</h2></div><div><span className={styles.status}>{aiMode==="cloudflare"?"cOHM AI":loading?"CONNECTING":models.length?"R0 CONNECTED":"WAITING"}</span>{messages.length>0&&<button type="button" onClick={startNewChat} disabled={sending}>New chat</button>}</div></div>
         <div className={styles.aiModeSwitch} role="group" aria-label="Choose AI mode">
           <button type="button" className={aiMode==="cloudflare"?styles.aiModeActive:styles.aiModeButton} aria-pressed={aiMode==="cloudflare"} onClick={()=>{setAiMode("cloudflare");setError("");setNotice("cOHM AI is the primary chat engine. Uses the daily AI allowance and pauses if the allowance is exhausted.");}}>cOHM AI</button>
           <button type="button" className={aiMode==="r0"?styles.aiModeActive:styles.aiModeButton} aria-pressed={aiMode==="r0"} onClick={()=>{setAiMode("r0");setError("");setNotice("R0 mode is optional and requires your own R0 credits for AI inference and enclave verification.");}}>R0 Verified</button>
@@ -281,12 +281,12 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
         </div>
         )}
         {verification&&<div className={styles.verification}><div><strong>Enclave: {verification.state.toUpperCase()}</strong><span>{verification.provider||"R0"}</span></div><p>{verification.summary||(verification.measurement?"Enclave measurement: "+verification.measurement:"R0 returned an attestation result. The SDK also checks the enclave again before every chat.")}</p>{verification.checks?.slice(0,8).map(c=><div className={styles.check} key={c.id}><span>{c.label}</span><b data-state={c.status}>{c.status}</b></div>)}</div>}
-        <div className={styles.conversation} aria-live="polite">
+        <div className={`${styles.conversation} ${styles.terminalConversation}`} aria-live="polite">
           {!messages.length&&<div className={styles.empty}><div className={styles.emptyMark}><img src="https://unavatar.io/twitter/ClankOHM" alt="ClankOHM logo" /></div><h3>Start with a question.</h3><p>Explore ClankOHM, Base, Clanker, token design, liquidity mechanics, or onchain data. Paste a Base token address for a live lookup, or ask for trending tokens.</p><div className={styles.suggestions}>{["Explain how a liquidity pool works on Base.","What should we verify before launching cOHM?","Show trending Clanker tokens on Base."].map(q=><button type="button" key={q} onClick={()=>setPrompt(q)}>{q}</button>)}</div></div>}
           {messages.map((m,i)=><article key={i+"-"+m.role} className={m.role==="user"?styles.userMessage:styles.aiMessage}><span>{m.role==="user"?"YOU":"CLANKOHM AI"}</span><p>{m.content}</p></article>)}
           {sending&&<div className={styles.thinking}>Verifying and generating response…</div>}
         </div>
-        <form className={styles.composer} onSubmit={send}>
+        <form className={`${styles.composer} ${styles.terminalComposer}`} onSubmit={send}>
           <label htmlFor="r0-prompt">Your message</label>
           <textarea id="r0-prompt" rows={3} maxLength={6000} value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Ask about ClankOHM or the Base ecosystem…" disabled={sending||(aiMode==="r0"&&Boolean(chat.current||code.trim()||readCreditStore())&&!model)}/>
           <div className={styles.composerFoot}><span>{prompt.length}/6000 characters</span><button type="submit" disabled={sending||!prompt.trim()||(Boolean(chat.current||code.trim()||readCreditStore())&&!model)}>{sending?"Working…":aiMode==="cloudflare"?"Send to cOHM AI":(chat.current||code.trim()||readCreditStore())?"Send to R0":"Run public lookup"}</button></div>
