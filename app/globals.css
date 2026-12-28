@@ -146,3 +146,74 @@ html,body{background:#f5f8ff;color:#0a0b0d}
 .token-detail-shell .home-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:25px 0;color:#71809a;font:9px var(--mono)}
 .token-detail-shell .footer-brand{font:700 13px var(--head);color:#0a0b0d}
 @media(max-width:650px){.token-detail-shell{width:calc(100% - 28px)}.token-detail-shell .topbar{height:65px}.token-detail-shell .topnav{gap:12px}.token-detail-shell .topnav a{font-size:10px}.token-detail-back{align-items:flex-start;flex-direction:column;padding:17px 0}.token-detail-hero{padding:19px}.token-profile-logo{width:60px;height:60px;border-radius:14px}.token-detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.token-detail-metrics>div{padding:13px}.token-detail-section{padding:17px}.token-detail-section-heading{align-items:flex-start;flex-direction:column}.token-detail-section-heading>span{text-align:left}.token-chart{height:175px}.token-detail-actions{display:grid;grid-template-columns:1fr 1fr}.token-detail-actions>*{width:100%}.token-detail-actions>*:first-child{grid-column:1/-1}.token-holder-row{grid-template-columns:24px minmax(0,1fr) auto;gap:8px}.token-detail-shell .home-footer>span{display:none}}
+
+
+/* ClankOHM blue-dominant brand system across every page */
+:root{--bg:#071b63;--panel:#0b287e;--panel2:#103a9b;--line:#3154a5;--text:#f4f7ff;--muted:#c0d2ff;--blue:#789eff}
+html,body{background:#06164f;color:#f4f7ff}
+.cl-site,.cl-docs,.cl-dashboard{background:radial-gradient(ellipse at 50% -8%,#214bd0 0%,#102d91 38%,#071b63 78%);color:#f4f7ff}
+.cl-wrap,.cl-doc-layout,.cl-dash-shell{color:#f4f7ff}
+.cl-nav,.cl-doc-nav,.cl-dash-nav{background:#071b63eF;border-color:#4262b5}
+.cl-nav nav>a,.cl-doc-nav>div>a,.cl-dash-nav>div>a,.cl-footer>div>a{color:#d6e2ff}
+.cl-brand,.cl-hero-copy h1,.cl-section-title h2,.cl-final h2,.cl-doc-content h1,.cl-doc-content h2,.cl-doc-content h3,.cl-dash-heading h1{color:#fff}
+.cl-status,.cl-eyebrow{color:#a9c3ff}
+.cl-hero-copy>p,.cl-section-title p,.cl-doc-lead,.cl-dash-heading p,.cl-doc-content p,.cl-doc-content li{color:#cfdbff}
+.cl-points span{background:#15388f;border-color:#496ac0;color:#e5edff}
+.cl-btn-primary{background:#fff;color:#071b63;border-color:#fff}.cl-btn-primary:hover{background:#cbdcff;border-color:#cbdcff}
+.cl-btn-quiet{color:#d5e2ff}
+.cl-tape{background:#06164f;border-color:#3154a5}.cl-tape-item{border-color:#3154a5}.cl-tape-item b,.cl-tape-item span{color:#f2f6ff}.cl-tape-item small{color:#a9bfff}
+.cl-demo,.cl-log-card,.cl-stack-card,.cl-agent-card,.cl-dash-panel,.cl-receipt{background:linear-gradient(145deg,#12378f,#0a246d);border-color:#4567b9;color:#f4f7ff;box-shadow:0 18px 45px #020b2c55}
+.cl-demo-head,.cl-demo-foot,.cl-log-top,.cl-log-row,.cl-log-bottom,.cl-check,.cl-bound,.cl-agent-metrics,.cl-dash-agent,.cl-binding-row{border-color:#3b5eae}
+.cl-demo-head b,.cl-claim p,.cl-check,.cl-check-title b,.cl-policy b,.cl-log-row strong,.cl-stack-card h3,.cl-steps h3,.cl-agent-card h3,.cl-agent-metrics b,.cl-dash-panel h2{color:#fff}
+.cl-demo-head small,.cl-agent-card>small,.cl-claim>small,.cl-check-title,.cl-demo-foot,.cl-policy,.cl-log-top,.cl-log-bottom,.cl-stack-card p,.cl-steps p,.cl-agent-card>p,.cl-bound,.cl-agent-metrics span,.cl-doc-sidebar a,.cl-dash-panel-head>span{color:#bdceff}
+.cl-avatar{background:#234db0;border-color:#6688df;color:#fff}
+.cl-held{background:#253b75;border-color:#8d9cc6;color:#fff0c2}
+.cl-stats,.cl-stat,.cl-final{border-color:#3154a5}.cl-stats-head>span:last-child,.cl-stat small,.cl-stats-note,.cl-mock-note{color:#bdceff}
+.cl-stat>b{color:#fff}.cl-stat span,.cl-stack-card>span,.cl-steps>div>span{color:#a9c3ff}
+.cl-log-intro li,.cl-footer>span,.cl-footer>small{color:#bdceff}.cl-steps>div{border-color:#5273c6}
+.cl-assets{display:block!important}
+.cl-market-grid{gap:16px}
+.cl-market-card{background:linear-gradient(145deg,#1642ad 0%,#0b287e 70%,#081f68 100%);border:1px solid #5278d5;box-shadow:0 16px 38px #020b2c55;color:#fff}
+.cl-market-identity b,.cl-market-price,.cl-market-stats b{color:#fff}
+.cl-market-identity small,.cl-market-price small,.cl-market-stats span,.cl-market-card-foot>span{color:#c0d2ff}
+.cl-market-rank{background:#254db0;color:#fff}
+.cl-market-logo{width:42px;height:42px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:11px;border:1px solid #7899ed;background:linear-gradient(145deg,#e5edff,#a9c4ff);color:#12327f;font:800 12px var(--mono)}
+.cl-market-logo img{width:100%;height:100%;object-fit:cover}
+.cl-market-stats>div{background:#0a226d;border-color:#4268c4}
+.cl-market-change.is-positive{background:#c8f7df;color:#075d3c}.cl-market-change.is-negative{background:#ffe0e0;color:#9b2020}
+.cl-market-card-foot{border-color:#4268c4}.cl-market-card-foot>a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.cl-market-empty{background:#0b287e;border-color:#6685d4;color:#fff}.cl-market-empty p{color:#c0d2ff}
+.cl-doc-sidebar b{color:#fff}.cl-doc-sidebar a:hover,.cl-doc-content a:hover{color:#c4d6ff}
+.cl-doc-content section{border-color:#3154a5}.cl-doc-callout,.cl-doc-callout.pending{background:#143889;border-color:#5273c6}.cl-doc-callout b,.cl-doc-callout.pending b{color:#fff}
+.cl-doc-table,.cl-doc-table>div,.cl-doc-table span,.cl-doc-table b{border-color:#4268c4;color:#d9e5ff}.cl-doc-table b{background:#15388f;color:#fff}
+.cl-dash-stats,.cl-dash-stats>div{background:#0b287e;border-color:#4268c4}.cl-dash-stats small,.cl-dash-agent small{color:#c0d2ff}
+.cl-dash-wallet-bar{background:#0b287e;border-color:#4268c4;color:#fff}.cl-dash-wallet-bar b,.cl-dash-market-row b{color:#fff}.cl-dash-wallet-bar small,.cl-dash-market-row small{color:#c0d2ff}
+.cl-dash-market-row{border-color:#4268c4}.cl-dash-wallet-bar a,.cl-dash-external,.cl-dash-market-row>a,.cl-dash-panel .cl-dash-agent>a{color:#bcd2ff}
+.cl-dash-text-button,.cl-dash-refresh{background:#15388f;border-color:#5273c6;color:#fff}
+.cl-dash-connect p,.cl-dash-panel>p{color:#c0d2ff}
+.cl-dash-warning{background:#4a3b24;border-color:#a88b4b;color:#ffe8ad}
+.cl-create-form label{color:#d5e2ff}.cl-create-form input,.cl-chat-input input{background:#071b63;border-color:#5273c6;color:#fff}
+.cl-chat-bubble.user{background:#3158b8;color:#fff}.cl-chat-bubble.agent{background:#10377f;border-color:#5273c6;color:#fff}
+.cl-dash-footer{color:#bdceff}
+.auth-page{background:radial-gradient(ellipse at 50% 0%,#2857df 0%,#102d91 42%,#06164f 100%);color:#fff}
+.auth-page .topbar{border-color:#4268c4}.auth-page .brand,.auth-page .info-back{color:#fff}
+.auth-card{background:linear-gradient(145deg,#12378f,#0a246d);border-color:#5273c6;color:#fff;box-shadow:0 22px 65px #020b2c66}
+.auth-card h1,.auth-card .kicker{color:#fff}.auth-card>p,.auth-privacy,.auth-powered{color:#c0d2ff!important}
+.auth-privacy{border-color:#4268c4}.auth-pending-note{background:#15388f;border-color:#5273c6;color:#e2eaff}
+.privy-authenticated>b,.privy-authenticated>span:not(.privy-check){color:#fff}.privy-authenticated code{color:#d5e2ff}
+.privy-logout-button{background:#15388f;border-color:#5273c6;color:#fff}
+.token-detail-shell{color:#fff}
+.token-detail-shell .topbar{border-color:#4268c4}
+.token-detail-shell .brand,.token-detail-back,.token-profile-title h1{color:#fff}
+.token-detail-shell .topnav a,.token-detail-back a{color:#d4e1ff}
+.token-detail-hero,.token-detail-section{background:linear-gradient(145deg,#12378f,#0a246d);border-color:#5273c6;color:#fff;box-shadow:0 16px 40px #020b2c55}
+.token-detail-hero .kicker,.token-detail-section .kicker{color:#c2d5ff}
+.token-detail-hero>p,.token-profile-meta,.token-detail-section-heading>span,.token-detail-metrics span,.token-table td,.token-holder-row,.token-detail-disclaimer p{color:#c0d2ff}
+.token-detail-metrics>div{background:#0a226d;border-color:#4268c4}
+.token-detail-metrics strong,.token-detail-section-heading h2,.holder-concentration strong,.token-holder-row strong{color:#fff}
+.token-detail-actions .onchain-secondary{background:#15388f;border-color:#6685d4;color:#fff}
+.token-chart-empty,.holder-concentration,.token-detail-disclaimer,.token-detail-empty{background:#15388f;border-color:#5273c6;color:#e2eaff}
+.token-table th{color:#b8cbff;border-color:#4268c4}.token-table td{border-color:#3154a5}.token-table td a,.token-holder-row a{color:#d5e2ff}
+.token-detail-shell .home-footer{color:#bdceff}.token-detail-shell .footer-brand{color:#fff}
+.token-detail-shell .onchain-error{background:#4b202e;border-color:#a75a73;color:#ffe1e8}
+@media(max-width:680px){.cl-nav nav>a{color:#e2eaff}}
