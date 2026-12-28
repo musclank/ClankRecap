@@ -6,9 +6,11 @@ import styles from "./agents.module.css";
 type Model = { id: string; owned_by?: string; r0?: { credits?: number; context?: number } };
 type Check = { id: string; label: string; status: string; detail?: string };
 type Message = { role: "user" | "assistant"; content: string };
+type R0Receipt = { receiptHash?: string; [key: string]: unknown };
+type Completion = { choices?: { message?: { content?: string | null } }[]; r0?: { verification?: { state: string; provider?: string; summary?: string; checks?: Check[] }; receipt?: R0Receipt | null } };
 type Client = {
   models: { list(): Promise<{data:Model[]}>; verify(id:string): Promise<{state:string;provider?:string;summary?:string;checks?:Check[]}> };
-  chat: { completions: { create(input:{model:string;messages:{role:string;content:string}[];max_tokens:number}): Promise<any> } };
+  chat: { completions: { create(input:{model:string;messages:{role:string;content:string}[];max_tokens:number}): Promise<Completion> } };
   receipts: { verify(receipt:unknown): Promise<{ok:boolean;checks?:Check[];explorer?:string}> };
 };
 // The SDK's browser credit store is deliberately memory-only for this first integration.
@@ -29,7 +31,7 @@ export default function AgentWorkspace() {
   const [checking,setChecking] = useState(false);
   const [checkingReceipt,setCheckingReceipt] = useState(false);
   const [verification,setVerification] = useState<{state:string;provider?:string;summary?:string;checks?:Check[]}|null>(null);
-  const [receipt,setReceipt] = useState<any>(null);
+  const [receipt,setReceipt] = useState<R0Receipt|null>(null);
   const [receiptResult,setReceiptResult] = useState<{ok:boolean;explorer?:string}|null>(null);
   const [notice,setNotice] = useState("");
   const [error,setError] = useState("");
