@@ -2,14 +2,15 @@ import InfoPage from "@/components/info-page";
 
 export default function HowItWorksPage() {
   return <InfoPage
-    eyebrow="HOW IT WORKS"
-    title="From raw information to clear understanding."
-    intro="ClankRecap helps turn long-form content into a structured recap, key insights, and a readable outline—so you can focus on what matters."
+    eyebrow="HOW CLANKOHM WORKS"
+    title="Follow the data from source to screen."
+    intro="ClankOHM combines public Clanker endpoints, Base RPC reads, and an optional R0-powered AI workspace. The current onchain tools are read-only."
     sections={[
-      { title: "Add your source", body: ["Paste text directly, import a supported text file, or provide an article URL for extraction. You can also start with one of the sample inputs to explore the workspace."] },
-      { title: "Generate a recap", body: ["ClankRecap sends the supplied text to its recap service, which uses an AI model when available to create a concise summary and supporting points. Input is currently limited to 20,000 characters."] },
-      { title: "Review the result", body: ["Explore the recap, key insights, and content structure. Treat generated output as a helpful starting point: AI can miss context or make mistakes, so check important claims against the original source."] },
-      { title: "Save what matters", body: ["Save useful results to your browser-based library, revisit recent history, copy the recap, or export it as Markdown. Drafts, history, and saved items are stored locally in your browser."] }
+      { title: "Explore Clanker markets", body: ["The token discovery feed requests Base token records from Clanker's public API, including market fields where provided. The homepage refreshes its feed periodically; token profiles may also show historical candles, recent trades, and holder distribution when indexed data is available."] },
+      { title: "Inspect a Base address", body: ["Enter a 0x address to query Base RPC for its native ETH balance, transaction count, and whether bytecode is present. ClankOHM separately asks Clanker's index for token deployments associated with that address. The returned association is labelled as index data, not an ownership guarantee."] },
+      { title: "Review a token profile", body: ["Open a token to inspect its contract identity and the available market, chart, trade, and holder records. Each data group can be unavailable independently when the upstream provider has not indexed it or cannot respond."] },
+      { title: "Use the AI workspace", body: ["Public mode can answer supported address lookups and token-discovery prompts using live API data. Open-ended AI inference, model checks, and R0 receipt verification require the user's own R0 access. A public-data lookup is never labelled as an AI verification."] },
+      { title: "Connect a wallet", body: ["Wallet login is handled by Privy. The dashboard reads public information for the connected address. ClankOHM does not ask for seed phrases or private keys, and the current dashboard does not submit transactions."] }
     ]}
   />;
 }
