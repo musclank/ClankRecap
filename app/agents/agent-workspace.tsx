@@ -100,6 +100,8 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
   const chat = useRef<Client|null>(null);
   const [models,setModels] = useState<Model[]>([]);
   const [model,setModel] = useState("");
+  const [modelOpen,setModelOpen] = useState(false);
+  const [modelSearch,setModelSearch] = useState("");
   const [messages,setMessages] = useState<Message[]>([]);
   const [prompt,setPrompt] = useState("");
   const [code,setCode] = useState("");
@@ -216,6 +218,7 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
   }
 
   const selected = models.find((item) => item.id === model);
+  const filteredModels = models.filter((item) => (item.id + " " + (item.owned_by || "")).toLowerCase().includes(modelSearch.trim().toLowerCase()));
   return <section className={`${styles.page} ${embedded ? styles.embedded : ""}`}><div className={styles.shell}>
     {!embedded && <header className={styles.header}><div className={styles.brand}><span className={styles.brandMark}>c</span>ClankOHM</div><nav className={styles.nav}><Link href="/onchain">Onchain</Link></nav></header>}
     {!embedded && <section className={styles.hero}>
@@ -228,10 +231,27 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
       <section className={styles.chatPanel}>
         <div className={styles.panelHead}><div><span className={styles.overline}>WORKSPACE</span><h2>Ask ClankOHM AI</h2></div><div><span className={styles.status}>{loading?"CONNECTING":models.length?"R0 CONNECTED":"WAITING"}</span>{messages.length>0&&<button type="button" onClick={startNewChat} disabled={sending}>New chat</button>}</div></div>
         <div className={styles.modelBar}>
-          <label htmlFor="r0-model">Verified model</label>
-          <select id="r0-model" value={model} disabled={loading||!models.length} onChange={e=>{setModel(e.target.value);setVerification(null);}}>
-            {models.length?models.map(m=><option key={m.id} value={m.id}>{m.id}</option>):<option value="">{loading?"Loading models…":"No verified models available"}</option>}
-          </select>
+          <div className={styles.modelPicker}>
+            <label id="r0-model-label">SELECT AI MODEL</label>
+            <button type="button" className={styles.modelTrigger} aria-labelledby="r0-model-label" aria-expanded={modelOpen} aria-haspopup="listbox" disabled={loading||!models.length} onClick={()=>setModelOpen(v=>!v)}>
+              <span className={styles.modelTriggerIcon}>AI</span>
+              <span className={styles.modelTriggerText}><strong>{selected?.id|| (loading?"Loading available models…":"No model available")}</strong><small>{selected?.owned_by||"R0 model catalog"} · {models.length} models available</small></span>
+              <span className={styles.modelTriggerChevron}>{modelOpen?"−":"+"}</span>
+            </button>
+            {modelOpen&&<div className={styles.modelMenu}>
+              <div className={styles.modelMenuHead}><div><strong>Model library</strong><small>Choose a model available through R0</small></div><button type="button" onClick={()=>{setModelOpen(false);setModelSearch("");}} aria-label="Close model selector">×</button></div>
+              <input className={styles.modelSearch} type="search" value={modelSearch} onChange={e=>setModelSearch(e.target.value)} placeholder="Search models or providers…" aria-label="Search models"/>
+              <div className={styles.modelOptions} role="listbox" aria-label="Available AI models">
+                {filteredModels.map(m=><button type="button" role="option" aria-selected={m.id===model} className={m.id===model?styles.modelOptionActive:styles.modelOption} key={m.id} onClick={()=>{setModel(m.id);setVerification(null);setModelOpen(false);setModelSearch("");}}>
+                  <span className={styles.modelOptionIcon}>{(m.owned_by||m.id.split("/")[0]||"AI").slice(0,2).toUpperCase()}</span>
+                  <span className={styles.modelOptionText}><strong>{m.id}</strong><small>{m.owned_by||m.id.split("/")[0]||"Provider"}{m.r0?.context?" · "+m.r0.context.toLocaleString()+" context":""}</small></span>
+                  <span className={styles.modelOptionMark}>{m.id===model?"✓":""}</span>
+                </button>)}
+                {!filteredModels.length&&<p className={styles.modelNoResults}>No models match “{modelSearch}”.</p>}
+              </div>
+              <div className={styles.modelMenuFoot}>MODEL AVAILABILITY PROVIDED BY R0</div>
+            </div>}
+          </div>
           <button type="button" onClick={verifyModel} disabled={!model||checking||loading}>{checking?"Checking…":"Verify enclave"}</button>
         </div>
         {verification&&<div className={styles.verification}><div><strong>Enclave: {verification.state.toUpperCase()}</strong><span>{verification.provider||"R0"}</span></div><p>{verification.summary||(verification.measurement?"Enclave measurement: "+verification.measurement:"R0 returned an attestation result. The SDK also checks the enclave again before every chat.")}</p>{verification.checks?.slice(0,8).map(c=><div className={styles.check} key={c.id}><span>{c.label}</span><b data-state={c.status}>{c.status}</b></div>)}</div>}
