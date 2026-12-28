@@ -3,15 +3,15 @@ import InfoPage from "@/components/info-page";
 export default function TermsPage() {
   return <InfoPage
     eyebrow="TERMS OF USE"
-    title="Use ClankRecap thoughtfully."
-    intro="These terms describe the basic rules for using the current ClankRecap service."
+    title="Use onchain information responsibly."
+    intro="These terms apply to the current ClankOHM website and its read-only research tools."
     sections={[
-      { title: "Using the service", body: ["You may use ClankRecap to summarize and organize material that you are permitted to access and process. You are responsible for ensuring that your use of submitted content complies with applicable laws, rights, and third-party terms."] },
-      { title: "Your content", body: ["You retain responsibility for the text, files, and URLs you submit. Do not submit content you do not have the right to use, or sensitive information that you do not want processed by the service."] },
-      { title: "AI-generated output", body: ["Recaps and insights are provided for informational assistance only. They may be incomplete or inaccurate and are not professional, legal, medical, financial, or other expert advice. You should independently verify important information before relying on it."] },
-      { title: "Acceptable use", body: ["Do not use the service to violate laws, infringe rights, interfere with the service, attempt unauthorized access, or submit malicious content. Do not use automated means to overload or disrupt the service."] },
-      { title: "Availability and changes", body: ["Features may change, become unavailable, or be discontinued. The service is provided on an as-available basis, without a guarantee that it will always be uninterrupted, error-free, or suitable for a particular purpose."] },
-      { title: "Contact and updates", body: ["These terms may be updated as ClankRecap develops. The version published on this page is the version currently presented by the service."] }
+      { title: "Informational service", body: ["ClankOHM provides public Base and Clanker data for research and informational purposes. Market records may be delayed, incomplete, incorrectly indexed, or unavailable. You are responsible for checking important information against the original provider and blockchain explorer."] },
+      { title: "No financial or investment advice", body: ["Nothing on ClankOHM is a recommendation to buy, sell, hold, launch, or provide liquidity to a token. Digital assets are volatile and may lose all value. No market metric, wallet association, or AI response guarantees safety, liquidity, or returns."] },
+      { title: "Wallet and transaction responsibility", body: ["Wallet connection is used for authentication and public address lookup in the current dashboard. The current research tools are read-only and do not submit transactions. You remain responsible for the wallets, keys, signatures, and transactions you manage elsewhere."] },
+      { title: "Third-party services", body: ["ClankOHM relies on third-party services including Privy, Base RPC providers, Clanker public APIs, and optionally R0. Their availability, accuracy, terms, and privacy practices are outside ClankOHM's control."] },
+      { title: "Acceptable use", body: ["Do not attempt to disrupt the service, bypass rate limits, exploit vulnerabilities, misuse third-party credentials, or use the website in violation of applicable laws or third-party rights."] },
+      { title: "Availability and changes", body: ["Features and data sources may change or become unavailable. The service is provided on an as-available basis without a guarantee of uninterrupted operation or complete data."] }
     ]}
   />;
 }
