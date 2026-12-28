@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     const contextText = typeof body.onchainContext === "string" ? body.onchainContext.slice(0, 12000) : "";
     const { env } = getCloudflareContext();
     const bindings = env as unknown as { AI?: WorkersAI; CLANKRECAP_AI_LIMITER?: RateLimiter };
-    if (!bindings.AI) return fail("Cloudflare AI is not available on this deployment yet. Please try again later.", 503);
+    if (!bindings.AI) return fail("cOHM AI is not available on this deployment yet. Please try again later.", 503);
     if (!bindings.CLANKRECAP_AI_LIMITER) return fail("AI request protection is not configured. Please contact the site administrator.", 503);
 
     const clientIp = request.headers.get("cf-connecting-ip") || "unknown-client";
@@ -112,22 +112,22 @@ export async function POST(request: Request) {
     if (!answer) {
       const shape = result && typeof result === "object" ? Object.keys(result).join(", ") : typeof result;
       console.error("ClankOHM AI returned an unrecognized response shape:", shape);
-      return fail("Cloudflare AI responded, but its answer format could not be read. Please try again.", 502);
+      return fail("cOHM AI responded, but its answer format could not be read. Please try again.", 502);
     }
 
     return NextResponse.json({
       answer: answer.slice(0, 12000),
-      provider: "Cloudflare Workers AI",
+      provider: "cOHM AI",
       model: MODEL,
       mode: "cloudflare"
     }, { headers: responseHeaders });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     if (/neurons|daily limit|quota|billing|exceeded/i.test(message)) {
-      return fail("The free daily Cloudflare AI allowance has been reached. Ask ClankOHM AI will be available again after the daily reset.", 429);
+      return fail("The free daily cOHM AI allowance has been reached. Ask ClankOHM AI will be available again after the daily reset.", 429);
     }
     if (/rate.?limit|too many requests|429/i.test(message)) {
-      return fail("Cloudflare AI is temporarily busy. Please wait a moment and try again.", 429);
+      return fail("cOHM AI is temporarily busy. Please wait a moment and try again.", 429);
     }
     console.error("ClankOHM AI request failed:", error);
     return fail("ClankOHM AI could not complete this request. Please try again shortly.", 502);
