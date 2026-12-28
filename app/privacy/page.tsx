@@ -3,15 +3,14 @@ import InfoPage from "@/components/info-page";
 export default function PrivacyPage() {
   return <InfoPage
     eyebrow="PRIVACY"
-    title="Understand how your content is handled."
-    intro="This page describes the current data flows in the ClankRecap web app. It is not a promise that submitted content never leaves your device."
+    title="Know what is shared when you use ClankOHM."
+    intro="This notice describes the main data flows in the current ClankOHM website. Third-party providers process requests under their own terms and privacy policies."
     sections={[
-      { title: "Content you submit", body: ["When you request a recap, the text you provide is sent to the ClankRecap API and processed by the configured AI service when available. When you import an article URL, the URL is sent to the extraction API, which requests the source page to retrieve readable content."] },
-      { title: "Local browser storage", body: ["Drafts, recent history, and saved recaps are stored in local storage in your browser. They are intended to remain on that browser and device; they are not currently synced across devices. Anyone with access to your browser profile may be able to access this locally stored information."] },
-      { title: "Service providers", body: ["The app is hosted on Cloudflare infrastructure and uses Cloudflare Workers AI for recap generation. Requests needed to operate these services are handled by those providers under their applicable terms and privacy practices."] },
-      { title: "Retention and deletion", body: ["You can clear drafts, history, and saved recaps in the app or clear this site's browser storage. Clearing local storage does not erase information that may have been processed in service logs or by infrastructure providers; consult the relevant provider policies for their handling and retention details."] },
-      { title: "Minimize sensitive information", body: ["Avoid submitting passwords, payment details, private identifiers, confidential business information, or other sensitive material unless you have authorization and understand the processing involved."] },
-      { title: "Policy updates", body: ["This notice may be revised when the product or its infrastructure changes. Check this page for the current description."] }
+      { title: "Wallet authentication", body: ["Wallet login is provided by Privy. When you connect, the wallet address and authentication data needed to establish your session may be processed by Privy. Never share a seed phrase or private key with ClankOHM or anyone claiming to represent it."] },
+      { title: "Public onchain lookups", body: ["When you inspect an address, ClankOHM sends that public address to Base RPC providers and, for deployment discovery, Clanker's public API. Token discovery and token profiles request public token, market, trade, chart, and holder information from Clanker. These are public blockchain or indexed market records."] },
+      { title: "Optional R0 workspace", body: ["If you enter your own R0 credit code, the AI workspace uses the R0 SDK to access R0 services. The code is kept in session storage for the current browser tab. R0 processes the requests under its own terms and policies; do not enter credentials you are not authorized to use."] },
+      { title: "Hosting and operational data", body: ["The website uses Cloudflare infrastructure and may process technical request data needed for security, rate limiting, and service operation. External RPC, market-data, authentication, and AI providers may process request metadata under their own policies."] },
+      { title: "Retention and control", body: ["ClankOHM does not claim that all provider logs or authentication records are deleted when you close the page. You can disconnect your wallet, clear site data in your browser, and review the policies of Privy, Cloudflare, Clanker, and R0 for their respective data handling."] }
     ]}
   />;
 }
