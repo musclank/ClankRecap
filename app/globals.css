@@ -957,3 +957,25 @@ body{background:transparent}
  .token-detail-disclaimer{padding:19px 16px}
  .token-detail-shell .home-footer{height:auto;min-height:100px;flex-wrap:wrap;gap:12px;padding:18px 0}
 }
+
+
+/* Official token identity in the detail hero */
+.token-detail-identity{display:flex;align-items:center;gap:22px;min-width:0}
+.token-detail-logo,.token-detail-logo-fallback{
+  width:clamp(76px,10vw,112px);height:clamp(76px,10vw,112px);
+  flex:0 0 auto;border-radius:22px;object-fit:cover;
+  border:2px solid rgba(255,255,255,.72);
+  background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.18)
+}
+.token-detail-logo-fallback{display:grid;place-items:center;color:#2020cc;font:800 42px "Schibsted Grotesk",sans-serif}
+.token-detail-identity>div:last-child{min-width:0}
+.token-detail-identity h1{margin:12px 0 8px}
+.token-detail-symbol{display:inline-block;margin-left:8px;color:#d9dbff;font-size:.48em;letter-spacing:-.02em;vertical-align:middle}
+.token-detail-contract{font:10px "DM Mono",monospace!important;overflow-wrap:anywhere;opacity:.78}
+@media(max-width:600px){
+ .token-detail-identity{align-items:flex-start;gap:14px}
+ .token-detail-logo,.token-detail-logo-fallback{width:68px;height:68px;border-radius:16px}
+ .token-detail-logo-fallback{font-size:28px}
+ .token-detail-identity h1{font-size:clamp(23px,7vw,34px)}
+ .token-detail-contract{font-size:9px!important}
+}
