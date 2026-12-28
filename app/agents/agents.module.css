@@ -10,3 +10,39 @@
 @media(max-width:600px){.modelMenu{position:fixed;top:auto;left:14px;right:14px;bottom:14px;max-height:min(78vh,680px);padding:14px;box-shadow:0 0 0 100vmax rgba(10,11,13,.48),0 18px 48px rgba(10,11,13,.24);border:1px solid rgba(0,0,255,.35)}.modelOptions{max-height:calc(78vh - 170px)}.modelTriggerText strong{font-size:11px}.modelBar{gap:10px}}
 
 .aiModeSwitch{display:flex;gap:8px;margin-top:20px;padding:5px;background:#f4f4f0;border:1px solid rgba(10,11,13,.12)}.aiModeButton,.aiModeActive{flex:1;min-height:42px;padding:10px 14px;border:1px solid transparent;background:transparent;color:#555;font-size:10px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;cursor:pointer}.aiModeActive{border-color:#0000ff;background:#fff;color:#0000ff;box-shadow:0 1px 3px rgba(10,11,13,.08)}.aiModeButton:hover{color:#0000ff}@media(max-width:600px){.aiModeSwitch{margin-top:16px}.aiModeButton,.aiModeActive{min-height:44px;padding:10px 8px;font-size:9px}}
+
+
+/* ClankOHM luxury terminal workspace */
+.terminalPanel{position:relative;overflow:hidden;border:1px solid #cfd5e2;background:#fff;box-shadow:0 18px 55px rgba(16,32,72,.08)}
+.terminalPanel:before{content:"";display:block;height:3px;background:linear-gradient(90deg,#101b3b 0%,#0000ff 48%,#8da5ff 100%)}
+.terminalHead{padding:4px 0 18px;border-bottom:1px solid #e7eaf1}
+.terminalHead .overline{color:#66718b}
+.terminalHead h2{font-family:"Schibsted Grotesk",Arial,sans-serif;font-size:clamp(21px,3vw,28px);font-weight:800;letter-spacing:-.045em}
+.terminalHead h2:before{content:"$ ";color:#0000ff;font-family:monospace;font-weight:700}
+.terminalHead .status{border-color:#b9e2cd;background:#f1fbf5;color:#16734b}
+.terminalConversation{position:relative;min-height:380px;margin-top:14px;padding:26px 18px;background:linear-gradient(180deg,#fbfcff,#fff 75%);border:1px solid #e6eaf3;border-radius:5px}
+.terminalConversation:before{content:"SESSION · BASE MAINNET · READ ONLY";display:block;margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid #e9edf5;color:#8b94a8;font:700 9px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.13em}
+.terminalConversation .empty{margin:35px auto}
+.terminalConversation .empty h3{font-family:"Schibsted Grotesk",Arial,sans-serif;font-size:24px;font-weight:750;letter-spacing:-.04em}
+.terminalConversation .empty>p{max-width:440px;margin:10px auto;color:#69748a}
+.terminalConversation .suggestions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.terminalConversation .suggestions button{min-height:74px;background:#fff;border:1px solid #e2e7f1;border-radius:4px;color:#26324b;font:500 10px/1.5 "Schibsted Grotesk",Arial,sans-serif;transition:border-color .18s,transform .18s}
+.terminalConversation .suggestions button:before{content:"> ";color:#0000ff;font-family:monospace}
+.terminalConversation .suggestions button:hover{border-color:#0000ff;transform:translateY(-1px)}
+.terminalConversation .userMessage,.terminalConversation .aiMessage{max-width:94%;border-radius:4px}
+.terminalConversation .userMessage{background:#eef2ff;color:#18264b;border:1px solid #dce4ff}
+.terminalConversation .userMessage>span{color:#0000cc}
+.terminalConversation .aiMessage{background:#f7f9fc;border:1px solid #e5eaf2}
+.terminalConversation .aiMessage>span{color:#0000cc}
+.terminalConversation .aiMessage p:before{content:"> ";color:#0000ff;font-family:monospace;font-weight:800}
+.terminalComposer{margin-top:14px;padding:14px;border:1px solid #dce2ee;background:#fff;border-radius:4px}
+.terminalComposer label{color:#69748a;font:800 9px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.13em}
+.terminalComposer label:before{content:"● ";color:#20a36b}
+.terminalComposer textarea{min-height:76px;border:1px solid #e0e5ef;background:#fbfcff;border-radius:3px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.terminalComposer textarea:focus{border-color:#0000ff;box-shadow:0 0 0 3px rgba(0,0,255,.07)}
+.terminalComposer textarea::placeholder{color:#9aa3b5}
+.terminalComposer .composerFoot button{min-height:42px;border-radius:3px;background:#101b3b;border-color:#101b3b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;letter-spacing:.04em;text-transform:none}
+.terminalComposer .composerFoot button:hover{background:#0000ff;border-color:#0000ff}
+.terminalPanel .aiModeSwitch{border-radius:4px;background:#f7f8fb}
+.terminalPanel .aiModeActive{border-radius:3px}
+@media(max-width:600px){.terminalConversation{min-height:320px;padding:18px 12px}.terminalConversation .suggestions{grid-template-columns:1fr}.terminalConversation .suggestions button{min-height:48px}.terminalComposer{padding:11px}.terminalHead{align-items:flex-start}.terminalHead>div:last-child{gap:6px}}
