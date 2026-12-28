@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./agents.module.css";
 
@@ -64,7 +63,7 @@ async function loadOnchainContext(question:string): Promise<string> {
   }
 }
 
-export default function AgentWorkspace() {
+export default function AgentWorkspace({ embedded = false }: { embedded?: boolean }) {
   const browse = useRef<Client|null>(null);
   const chat = useRef<Client|null>(null);
   const [models,setModels] = useState<Model[]>([]);
@@ -177,17 +176,14 @@ export default function AgentWorkspace() {
   }
 
   const selected = models.find((item) => item.id === model);
-  return <main className={styles.page}><div className={styles.shell}>
-    <header className={styles.header}>
-      <Link href="/clankohm.html" className={styles.brand}><span className={styles.brandMark}>c</span>ClankOHM</Link>
-      <nav className={styles.nav}><Link href="/onchain">Onchain</Link><Link href="/clankohm.html">Ecosystem</Link></nav>
-    </header>
-    <section className={styles.hero}>
+  return <section className={`${styles.page} ${embedded ? styles.embedded : ""}`}><div className={styles.shell}>
+    {!embedded && <header className={styles.header}><div className={styles.brand}><span className={styles.brandMark}>c</span>ClankOHM</div><nav className={styles.nav}><a href="/onchain">Onchain</a></nav></header>}
+    {!embedded && <section className={styles.hero}>
       <div className={styles.eyebrow}>CLANKOHM · VERIFIED AI</div>
       <h1>ClankOHM <em>AI.</em></h1>
       <p>Your AI command center for Base and Clanker. Research, understand onchain activity, and build agent workflows with R0 verified computing.</p>
       <div className={styles.heroMeta}><span><i className={styles.liveDot}/>R0 gateway</span><span>Base ecosystem assistant</span><span>Non-custodial</span></div>
-    </section>
+    </section>}
     <div className={styles.layout}>
       <section className={styles.chatPanel}>
         <div className={styles.panelHead}><div><span className={styles.overline}>WORKSPACE</span><h2>Ask ClankOHM AI</h2></div><div><span className={styles.status}>{loading?"CONNECTING":models.length?"R0 CONNECTED":"WAITING"}</span>{messages.length>0&&<button type="button" onClick={startNewChat} disabled={sending}>New chat</button>}</div></div>
@@ -219,6 +215,6 @@ export default function AgentWorkspace() {
         <section className={styles.sideCard}><span className={styles.overline}>PRIVACY & SAFETY</span><h3>What happens to your prompt?</h3><ul><li>R0 checks enclave attestation before sending a chat.</li><li>The SDK checks the enclave and encrypts the conversation on your device before sending it.</li><li>The model enclave processes the prompt. Never submit seed phrases or private keys.</li><li>ClankOHM does not receive or store your R0 credit code on its server.</li></ul><a href="https://docs.r0.computer/build.html" target="_blank" rel="noreferrer">Read R0 security docs</a></section>
       </aside>
     </div>
-    <footer className={styles.footer}><span>CLANKOHM · R0 VERIFIED AI</span><span>AI responses can be wrong. Verify important onchain facts independently.</span></footer>
-  </div></main>;
+    {!embedded && <footer className={styles.footer}><span>CLANKOHM · R0 VERIFIED AI</span><span>AI responses can be wrong. Verify important onchain facts independently.</span></footer>}
+  </div></section>;
 }
