@@ -117,6 +117,15 @@
 .token-detail-back a{color:var(--blue);text-decoration:none}
 .token-detail-hero{padding:42px 0 38px;border-bottom:1px solid var(--line)}
 .token-detail-hero h1{font:700 clamp(34px,6vw,58px) Manrope,sans-serif;letter-spacing:-.06em;margin:13px 0}
+.token-profile-identity{display:flex;align-items:center;gap:18px;margin:16px 0 14px;min-width:0}
+.token-profile-logo{width:76px;height:76px;flex:0 0 76px;border-radius:22px;object-fit:cover;background:#111b2b;border:1px solid var(--line)}
+.token-profile-logo-fallback{display:grid;place-items:center;color:#fff;font:700 30px Manrope,sans-serif;background:#0000ff}
+.token-profile-title{min-width:0}
+.token-profile-title h1{font:700 clamp(30px,5vw,48px) Manrope,sans-serif;letter-spacing:-.055em;margin:0 0 8px;overflow-wrap:anywhere}
+.token-profile-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#8293a3;font:9px 'DM Mono',monospace;letter-spacing:.04em}
+.token-profile-meta strong{color:#aeb8c4}
+@media(max-width:600px){.token-profile-logo{width:62px;height:62px;flex-basis:62px;border-radius:17px}.token-profile-identity{gap:13px}}
+
 .token-detail-hero p{max-width:640px;color:#aeb8c4;font-size:12px;line-height:1.7}
 .token-detail-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
 .token-link-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:10px}
