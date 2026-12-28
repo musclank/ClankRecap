@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import AgentWorkspace from "./agents/agent-workspace";
 
 export default function Home() {
-  redirect("/agents");
+  return <AgentWorkspace />;
 }
