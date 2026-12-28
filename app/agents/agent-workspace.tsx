@@ -66,7 +66,7 @@ export default function AgentWorkspace() {
     const { R0 } = await import("@r0computer/sdk");
     const instance = kind === "browse"
       ? new R0({credits:true,creditsStore:creditStore})
-      : new R0({code:creditCode || "",creditsStore:creditStore});
+      : (creditCode ? new R0({code:creditCode,creditsStore:creditStore}) : new R0({credits:true,creditsStore:creditStore}));
     if (kind === "browse") browse.current = instance as Client;
     else chat.current = instance as Client;
     return instance as Client;
@@ -101,7 +101,7 @@ export default function AgentWorkspace() {
     event.preventDefault();
     const question = prompt.trim();
     if (!question || sending) return;
-    if (!chat.current && !code.trim()) { setError("Enter an R0 credit code before sending your first message. Paid wallet transactions are not enabled here."); return; }
+    if (!chat.current && !code.trim() && !readCreditStore()) { setError("Enter an R0 credit code before sending your first message. Paid wallet transactions are not enabled here."); return; }
     setSending(true); setError(""); setNotice("");
     const next = [...messages,{role:"user" as const,content:question}];
     setMessages(next); setPrompt("");
