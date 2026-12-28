@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 
 type WalletProvider = { request(args: { method: string; params?: unknown[] }): Promise<unknown> };
-declare global { interface Window { ethereum?: WalletProvider } }
 
 const BASE = "0x2105";
 const short = (v: string) => v.slice(0, 6) + "…" + v.slice(-4);
@@ -17,14 +16,15 @@ export default function SwapPage() {
   const [notice, setNotice] = useState("");
 
   async function connect() {
-    if (!window.ethereum) {
+    const provider = (window as unknown as { ethereum?: WalletProvider }).ethereum;
+    if (!provider) {
       setNotice("No injected wallet detected. Open this page in a Base-compatible wallet browser.");
       return;
     }
     setBusy(true);
     setNotice("");
     try {
-      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" }) as string[];
+      const accounts = await provider.request({ method: "eth_requestAccounts" }) as string[];
       if (!accounts?.[0]) throw new Error("Wallet did not return an account.");
       const chain = await window.ethereum.request({ method: "eth_chainId" }) as string;
       if (chain.toLowerCase() !== BASE) {
