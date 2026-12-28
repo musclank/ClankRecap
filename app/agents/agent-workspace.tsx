@@ -64,6 +64,37 @@ async function loadOnchainContext(question:string): Promise<string> {
   }
 }
 
+async function runPublicDemo(question:string): Promise<{answer:string; live:boolean}> {
+  const address=question.match(/0x[a-fA-F0-9]{40}/)?.[0];
+  const wantsTrending=/\b(trending|top tokens|discover tokens|token discovery|market overview)\b/i.test(question);
+  const nl=String.fromCharCode(10);
+  if(address){
+    const [tr,br,dr]=await Promise.all([fetch("/api/onchain/token/"+address),fetch("/api/onchain/base?address="+encodeURIComponent(address)),fetch("/api/onchain/deployed?address="+encodeURIComponent(address))]);
+    const [token,base,deployed]=await Promise.all([tr.json(),br.json(),dr.json()]) as Record<string,unknown>[];
+    const a=token.availability as Record<string,boolean>|undefined;
+    const lines=["LIVE BASE LOOKUP","Address: "+address,"Network: Base mainnet (chain ID 8453)"];
+    lines.push("Market data: "+(a?.market?"available":"unavailable"));
+    lines.push("Trade history: "+(a?.trades?"available":"unavailable"));
+    lines.push("Holder data: "+(a?.holders?"available":"unavailable"));
+    if(typeof base.balanceEth==="string") lines.push("Native ETH balance: "+base.balanceEth+" ETH");
+    if(typeof base.transactionCount==="number") lines.push("Transaction count: "+base.transactionCount);
+    if(typeof base.isContract==="boolean") lines.push("Address type: "+(base.isContract?"Contract":"Externally owned account / no bytecode"));
+    const list=Array.isArray(deployed.tokens)?deployed.tokens:Array.isArray(deployed.data)?deployed.data:[];
+    lines.push("Clanker deployments found: "+list.length);
+    if(!tr.ok&&!br.ok&&!dr.ok) throw new Error("Base lookup is temporarily unavailable.");
+    return {answer:lines.join(nl)+nl+nl+"Live API data only. This is not an AI-generated assessment.",live:true};
+  }
+  if(wantsTrending){
+    const response=await fetch("/api/onchain/tokens");
+    const payload=await response.json() as {error?:string;tokens?:Record<string,unknown>[]};
+    if(!response.ok) throw new Error(payload.error||"Could not load trending tokens.");
+    const usd=(v:unknown)=>typeof v==="number"&&Number.isFinite(v)?"$"+v.toLocaleString("en-US",{maximumFractionDigits:8}):"Not available";
+    const rows=(payload.tokens||[]).slice(0,10).map((t,i)=>[(i+1)+". "+String(t.name||"Unnamed token")+" ($"+String(t.symbol||"—")+")","Address: "+String(t.address||"Unavailable"),"Market cap: "+usd(t.marketCapUsd)+" | 24h volume: "+usd(t.volume24hUsd),"Liquidity: "+usd(t.liquidityUsd)+" | Price: "+usd(t.priceUsd)].join(nl));
+    return {answer:"LIVE CLANKER TOKEN DISCOVERY · BASE MAINNET"+nl+nl+(rows.length?rows.join(nl+nl):"No trending records returned.")+nl+nl+"Source: Clanker public API via ClankOHM. Not investment advice.",live:true};
+  }
+  return {answer:"PUBLIC DEMO PREVIEW"+nl+nl+"Try “Show trending Clanker tokens on Base” for live token data, or paste a 0x contract / wallet address for a Base lookup."+nl+nl+"Open-ended AI answers, enclave checks, and signed receipts require your own R0 credit code. No AI inference was run for this preview.",live:false};
+}
+
 export default function AgentWorkspace({ embedded = false }: { embedded?: boolean }) {
   const browse = useRef<Client|null>(null);
   const chat = useRef<Client|null>(null);
@@ -123,11 +154,19 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
     event.preventDefault();
     const question = prompt.trim();
     if (!question || sending) return;
-    if (!chat.current && !code.trim() && !readCreditStore()) { setError("Enter an R0 credit code before sending your first message. Paid wallet transactions are not enabled here."); return; }
+    const hasR0Access=Boolean(chat.current||code.trim()||readCreditStore());
     setSending(true); setError(""); setNotice("");
-    const next = [...messages,{role:"user" as const,content:question}];
+    const next=[...messages,{role:"user" as const,content:question}];
     setMessages(next); setPrompt("");
     try {
+      if(!hasR0Access){
+        const preview=await runPublicDemo(question);
+        setMessages([...next,{role:"assistant",content:preview.answer}]);
+        setVerification(null); setReceipt(null); setReceiptResult(null);
+        setNotice(preview.live?"Live Base / Clanker API data loaded. Not an R0-verified AI response.":"Public preview only. No AI inference or enclave verification was performed.");
+        return;
+      }
+      if(!model) throw new Error("Choose an available R0 model before sending an AI request.");
       const c = await client("chat",code.trim());
       const liveData = await loadOnchainContext(question);
       const requestMessages = [
@@ -203,15 +242,15 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
         </div>
         <form className={styles.composer} onSubmit={send}>
           <label htmlFor="r0-prompt">Your message</label>
-          <textarea id="r0-prompt" rows={3} maxLength={6000} value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Ask about ClankOHM or the Base ecosystem…" disabled={sending||!model}/>
-          <div className={styles.composerFoot}><span>{prompt.length}/6000 characters</span><button type="submit" disabled={sending||!prompt.trim()||!model}>{sending?"Working…":"Send message"}</button></div>
+          <textarea id="r0-prompt" rows={3} maxLength={6000} value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Ask about ClankOHM or the Base ecosystem…" disabled={sending||(Boolean(chat.current||code.trim()||readCreditStore())&&!model)}/>
+          <div className={styles.composerFoot}><span>{prompt.length}/6000 characters</span><button type="submit" disabled={sending||!prompt.trim()||(Boolean(chat.current||code.trim()||readCreditStore())&&!model)}>{sending?"Working…":(chat.current||code.trim()||readCreditStore())?"Send to R0":"Run public demo"}</button></div>
         </form>
         {error&&<p className={styles.error} role="alert">{error}</p>}
         {notice&&<p className={styles.notice} role="status">{notice}</p>}
         {receipt&&<div className={styles.receipt}><div><span className={styles.overline}>SIGNED RESPONSE</span><strong>{receipt.core?.demo?"R0 demo receipt":"R0 signed receipt"}</strong><small>{receipt.core?.model||model} · {receipt.receiptHash?receipt.receiptHash.slice(0,16)+"…"+receipt.receiptHash.slice(-10):"Receipt attached"}</small></div><button type="button" onClick={verifyReceipt} disabled={checkingReceipt}>{checkingReceipt?"Verifying…":"Verify receipt"}</button>{receiptResult&&<><p data-ok={receiptResult.ok}>{receiptResult.ok?"Receipt checks passed.":"Receipt verification found issues."}{receiptResult.explorer?<a href={receiptResult.explorer} target="_blank" rel="noreferrer"> View Base proof</a>:null}</p>{receiptResult.checks?.slice(0,10).map(check=><div className={styles.check} key={check.id}><span>{check.label}</span><b data-state={check.status}>{check.status}</b></div>)}</>}</div>}
       </section>
       <aside className={styles.side}>
-        <section className={styles.sideCard}><span className={styles.overline}>ACCESS</span><h3>Connect R0 credits</h3><p>R0 requires credits for browser chat. Add an R0 credit code to start; R0 claims it on first use and spendable credits stay in this tab session.</p><label htmlFor="r0-credit">R0 credit code</label><input id="r0-credit" type="password" autoComplete="off" spellCheck={false} placeholder="r0c-…" value={code} onChange={e=>setCode(e.target.value)} disabled={sending||!!chat.current}/><small>{chat.current?"Credit session initialized in this tab.":"The code is sent directly to R0 on first use. Spendable credits stay in this tab session."}</small>{chat.current&&<button type="button" onClick={()=>{chat.current=null;setCode("");setNotice("You can now enter another R0 credit code. Existing credits in this tab remain available.");}}>Change / add credit code</button>}<a href="https://app.r0.computer/" target="_blank" rel="noreferrer">Get R0 access</a></section>
+        <section className={styles.sideCard}><span className={styles.overline}>PUBLIC MODE</span><h3>Try ClankOHM without credits</h3><p>Fetch live trending Clanker tokens and inspect Base addresses. This mode does not run AI inference or claim enclave verification.</p><span className={styles.demoReady}>LIVE ONCHAIN DATA</span></section><section className={styles.sideCard}><span className={styles.overline}>PERSONAL AI</span><h3>Connect R0 credits</h3><p>R0 requires credits for browser chat. Add an R0 credit code to start; R0 claims it on first use and spendable credits stay in this tab session.</p><label htmlFor="r0-credit">R0 credit code</label><input id="r0-credit" type="password" autoComplete="off" spellCheck={false} placeholder="r0c-…" value={code} onChange={e=>setCode(e.target.value)} disabled={sending||!!chat.current}/><small>{chat.current?"Credit session initialized in this tab.":"The code is sent directly to R0 on first use. Spendable credits stay in this tab session."}</small>{chat.current&&<button type="button" onClick={()=>{chat.current=null;setCode("");setNotice("You can now enter another R0 credit code. Existing credits in this tab remain available.");}}>Change / add credit code</button>}<a href="https://app.r0.computer/" target="_blank" rel="noreferrer">Get R0 access</a></section>
         <section className={styles.sideCard}><span className={styles.overline}>MODEL CATALOG</span><div className={styles.modelCount}>{loading?"—":String(models.length).padStart(2,"0")}</div><h3>Available verified models</h3><p>{loading?"Reading the live R0 model catalog.":models.length?"Only models currently listed by R0 appear here. Every chat performs its own fresh enclave checks.":"R0 is not listing models at the moment."}</p>{selected&&<div className={styles.modelFacts}><span>Provider <b>{selected.owned_by||"R0"}</b></span><span>Credits / request <b>{selected.r0?.credits??"Varies"}</b></span><span>Context <b>{selected.r0?.context?.toLocaleString()??"—"}</b></span></div>}</section>
         <section className={styles.sideCard}><span className={styles.overline}>PRIVACY & SAFETY</span><h3>What happens to your prompt?</h3><ul><li>R0 checks enclave attestation before sending a chat.</li><li>The SDK checks the enclave and encrypts the conversation on your device before sending it.</li><li>The model enclave processes the prompt. Never submit seed phrases or private keys.</li><li>ClankOHM does not receive or store your R0 credit code on its server.</li></ul><a href="https://docs.r0.computer/build.html" target="_blank" rel="noreferrer">Read R0 security docs</a></section>
       </aside>
