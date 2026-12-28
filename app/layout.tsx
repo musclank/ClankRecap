@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import "./globals.css";
 import ClerkAppProvider from "@/components/clerk-app-provider";
 
@@ -16,7 +17,6 @@ type ClerkRuntimeEnv = { NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?: string };
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   let publishableKey: string | undefined;
   try {
-    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
     const { env } = getCloudflareContext();
     publishableKey = (env as unknown as ClerkRuntimeEnv).NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
   } catch { /* Clerk remains disabled outside the Worker runtime. */ }
