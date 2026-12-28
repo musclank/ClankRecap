@@ -251,7 +251,7 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
       <section className={styles.chatPanel}>
         <div className={styles.panelHead}><div><span className={styles.overline}>WORKSPACE</span><h2>Ask ClankOHM AI</h2></div><div><span className={styles.status}>{aiMode==="cloudflare"?"cOHM AI":loading?"CONNECTING":models.length?"R0 CONNECTED":"WAITING"}</span>{messages.length>0&&<button type="button" onClick={startNewChat} disabled={sending}>New chat</button>}</div></div>
         <div className={styles.aiModeSwitch} role="group" aria-label="Choose AI mode">
-          <button type="button" className={aiMode==="cloudflare"?styles.aiModeActive:styles.aiModeButton} aria-pressed={aiMode==="cloudflare"} onClick={()=>{setAiMode("cloudflare");setError("");setNotice("cOHM AI is the primary chat engine. Uses the free daily allocation and pauses if the allowance is exhausted.");}}>cOHM AI</button>
+          <button type="button" className={aiMode==="cloudflare"?styles.aiModeActive:styles.aiModeButton} aria-pressed={aiMode==="cloudflare"} onClick={()=>{setAiMode("cloudflare");setError("");setNotice("cOHM AI is the primary chat engine. Uses the daily AI allowance and pauses if the allowance is exhausted.");}}>cOHM AI</button>
           <button type="button" className={aiMode==="r0"?styles.aiModeActive:styles.aiModeButton} aria-pressed={aiMode==="r0"} onClick={()=>{setAiMode("r0");setError("");setNotice("R0 mode is optional and requires your own R0 credits for AI inference and enclave verification.");}}>R0 Verified</button>
         </div>
         {aiMode === "r0" && (
