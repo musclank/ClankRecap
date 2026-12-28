@@ -1,27 +1,22 @@
 import Link from "next/link";
-import ClerkLogin from "@/components/clerk-login";
+import PrivyLogin from "@/components/privy-login";
 
-export const metadata = {
-  title: "Sign in",
-  description: "Sign in to your ClankRecap workspace with an email verification code."
-};
+export const metadata = { title: "Connect", description: "Sign in to your ClankOHM workspace with Privy." };
 
 export default function LoginPage() {
   return (
     <main className="shell auth-page">
       <header className="topbar">
-        <Link className="brand" href="/">
-          <img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32" />
-          <span>clank<span className="brand-light">recap</span></span>
-        </Link>
-        <Link className="info-back" href="/">Back to workspace</Link>
+        <Link className="brand" href="/"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32" /><span>ClankOHM</span></Link>
+        <Link className="info-back" href="/">Back to home</Link>
       </header>
       <section className="auth-card">
         <span className="kicker">YOUR PERSONAL WORKSPACE</span>
-        <h1>Welcome back.</h1>
-        <p>Enter your email and we’ll send you a one-time verification code. No Google account or password required.</p>
-        <ClerkLogin />
-        <p className="auth-privacy">Your verification code is handled by Clerk. ClankRecap does not receive or store your email password.</p>
+        <h1>Welcome to ClankOHM.</h1>
+        <p>Connect with email, Google, or your existing wallet. If you do not have a wallet, Privy can create a secure embedded wallet on Base.</p>
+        <PrivyLogin />
+        <p className="auth-privacy">Authentication and wallet access are handled by Privy. ClankOHM never asks for your seed phrase or private key.</p>
+        <div className="auth-powered">POWERED BY PRIVY <span>·</span> BASE NETWORK</div>
       </section>
     </main>
   );
