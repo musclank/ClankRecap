@@ -2,20 +2,18 @@ import InfoPage from "@/components/info-page";
 
 export default function FAQPage() {
   return <InfoPage
-    eyebrow="FREQUENTLY ASKED QUESTIONS"
-    title="Good questions. Clear answers."
-    intro="A quick guide to using ClankRecap and understanding what happens to your content."
+    eyebrow="CLANKOHM FAQ"
+    title="What the product does today."
+    intro="Answers about the live Base and Clanker integrations, wallet connection, and the limits of the current AI workspace."
     sections={[
-      { title: "What does ClankRecap do?", body: ["It turns long text and supported article sources into a concise recap, key insights, and a structured outline."] },
-      { title: "What can I use as a source?", body: ["You can paste text, import TXT, Markdown, CSV, or JSON files, and submit an article URL that the extractor can access. Some websites block automated extraction, so URL import may not work for every page."] },
-      { title: "How much content can I submit?", body: ["The current text limit is 20,000 characters per recap. Imported files have additional file-size limits shown in the workspace."] },
-      { title: "Are AI results always accurate?", body: ["No. AI-generated summaries can omit nuance, misunderstand a source, or produce errors. Verify important facts, quotations, and decisions against the original material."] },
-      { title: "Where are my drafts and saved recaps stored?", body: ["Drafts, history, and the saved library are stored in your browser's local storage on the device and browser you use. Clearing browser data or switching devices may remove or make them unavailable."] },
-      { title: "Can I explore Base and Clanker tokens?", body: ["Yes. The Onchain workspace provides public Clanker token discovery and read-only Base address inspection. Token profiles may include market metrics, hourly candles, recent trades, and holder distribution when the data provider has indexed them. No wallet connection or transaction signing is required."] },
-      { title: "Are onchain market and holder figures complete?", body: ["Not always. ClankRecap displays data returned by Clanker and its market-data providers. Values can be delayed, incomplete, or unavailable for some tokens and chains. Holder concentration is not, by itself, proof of manipulation or a measure of safety. Verify important details on BaseScan and the source platform."] },
-      { title: "Does ClankRecap trade or launch tokens?", body: ["No. The current Onchain integration is read-only. It does not connect wallets, request signatures, submit trades, or deploy tokens."] },
-      { title: "Does ClankRecap require an account?", body: ["The current workspace does not require you to create an account."] },
-      { title: "Why did URL extraction fail?", body: ["A source may block automated requests, require sign-in, or provide content in a format the extractor cannot read. If that happens, paste the text directly instead."] }
+      { title: "What is ClankOHM?", body: ["A Base-focused onchain research workspace for Clanker token discovery, token market inspection, public address lookups, and optional R0-powered AI assistance."] },
+      { title: "Are the market numbers real?", body: ["The token feed requests live records from Clanker's public API. Values are displayed only when returned by the provider. They may be delayed or incomplete, and missing values are shown as unavailable rather than estimated."] },
+      { title: "What does Address Inspector check?", body: ["It reads an address's native ETH balance, transaction count, and contract bytecode status through Base RPC. It also requests Clanker deployment records associated with the address. These reads do not establish legal or beneficial ownership."] },
+      { title: "Does wallet connection let ClankOHM move my funds?", body: ["No. Privy handles wallet authentication, while the current dashboard and onchain explorer are read-only. They do not submit swaps, transfers, approvals, or token launches."] },
+      { title: "Why are some token metrics missing?", body: ["Clanker or its upstream providers may not have indexed a metric, pool, trade, or holder record. Each data section can fail independently; unavailable data is not replaced with sample values."] },
+      { title: "Is ClankOHM AI fully active without an R0 code?", body: ["No. Public mode can retrieve supported live Base and Clanker data, but it does not perform open-ended AI inference. R0 model access, model checks, and receipt verification require the user's own R0 access."] },
+      { title: "Does ClankOHM launch or trade tokens?", body: ["Not in the current onchain research workspace. The existing market and address tools are read-only. Do not interpret a planned feature or an interface element as a deployed transaction capability."] },
+      { title: "Which network is supported?", body: ["Base mainnet, chain ID 8453, is the primary network for the current onchain integrations."] }
     ]}
   />;
 }
