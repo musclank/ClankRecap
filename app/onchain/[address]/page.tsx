@@ -7,6 +7,7 @@ type Bar = { time: number; open: number; high: number; low: number; close: numbe
 type Trade = { id: string; txHash: string; timestamp: number; maker: string; side: "buy" | "sell"; amount: number; priceUsd: number | null; valueUsd: number | null };
 type Holder = { address: string; amount: number; percent: number; label: string | null };
 type Market = { marketCap: number; priceUsd: number; volume24h: number; priceChangePercent1h: number; priceChangePercent24h: number; liquidityUsd: number; marketDataUpdatedAt: string };
+type TokenMeta = { name?: string; symbol?: string; image?: string };
 type Detail = {
   market: { market: Market | null; holders: number | null } | null;
   trades: { available: boolean; trades: Trade[]; cursor: string | null } | null;
@@ -49,6 +50,7 @@ function Sparkline({ bars }: { bars: Bar[] }) {
 export default function TokenDetailPage({ params }: { params: Promise<{ address: string }> }) {
   const [address, setAddress] = useState("");
   const [detail, setDetail] = useState<Detail | null>(null);
+  const [tokenMeta, setTokenMeta] = useState<TokenMeta | null>(null);
   const [bars, setBars] = useState<Bar[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,6 +67,7 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
       const payload = await response.json() as Detail & { error?: string };
       if (!response.ok) throw new Error(payload.error || "Could not load token details.");
       setDetail(payload);
+      setTokenMeta(null);
       setBars([]);
       setChartMessage("");
       const market = payload.market?.market;
@@ -87,8 +90,10 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
     const fetchChart = async () => {
       try {
         const lookup = await fetch("/api/onchain/tokens?q=" + encodeURIComponent(address));
-        const listing = await lookup.json() as { tokens?: { address: string; poolAddress: string }[] };
-        pool = listing.tokens?.find(token => token.address.toLowerCase() === address.toLowerCase())?.poolAddress ?? "";
+        const listing = await lookup.json() as { tokens?: { address: string; poolAddress: string; name?: string; symbol?: string; image?: string }[] };
+        const listedToken = listing.tokens?.find(token => token.address.toLowerCase() === address.toLowerCase());
+        pool = listedToken?.poolAddress ?? "";
+        if (listedToken) setTokenMeta({ name: listedToken.name, symbol: listedToken.symbol, image: listedToken.image });
         if (!/^0x(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$/.test(pool)) {
           setChartMessage("Chart data is not available because Clanker did not return a pool identifier for this token.");
           return;
