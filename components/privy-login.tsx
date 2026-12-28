@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePrivy, useWallets } from "@privy-io/react-auth";
 
 export default function PrivyLogin() {
@@ -12,5 +11,5 @@ export default function PrivyLogin() {
   }
   const wallet = wallets[0]?.address;
   const identity = user?.email?.address || user?.wallet?.address || "Connected account";
-  return <div className="privy-authenticated"><span className="privy-check">✓</span><b>You&apos;re connected.</b><span>{identity}</span>{wallet && <code>{wallet}</code>}<div className="privy-account-actions"><Link className="privy-main-button" href="/dashboard">Open workspace</Link><button className="privy-logout-button" onClick={() => logout()}>Sign out</button></div></div>;
+  return <div className="privy-authenticated"><span className="privy-check">✓</span><b>You&apos;re connected.</b><span>{identity}</span>{wallet && <code>{wallet}</code>}<div className="privy-account-actions"><span className="privy-connected-label">Wallet connected</span><button className="privy-logout-button" onClick={() => logout()}>Disconnect</button></div></div>;
 }
