@@ -7,7 +7,7 @@ export default function LoginPage() {
   return (
     <main className="shell auth-page">
       <header className="topbar">
-        <Link className="brand" href="/"><img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32" /><span>ClankOHM</span></Link>
+        <Link className="brand" href="/"><img className="brand-logo" src="https://unavatar.io/twitter/ClankOHM" alt="" width="32" height="32" /><span>ClankOHM</span></Link>
         <Link className="info-back" href="/">Back to home</Link>
       </header>
       <section className="auth-card">
