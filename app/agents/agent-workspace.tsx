@@ -32,11 +32,31 @@ async function loadOnchainContext(question:string): Promise<string> {
   const wantsDiscovery = /\b(trending|top tokens|discover tokens|token discovery|market overview)\b/i.test(question);
   if (!address && !wantsDiscovery) return "";
   try {
-    const endpoint = address ? "/api/onchain/token/" + address : "/api/onchain/tokens";
-    const response = await fetch(endpoint, { headers: { Accept: "application/json" } });
-    const payload = await response.json() as Record<string, unknown>;
-    if (!response.ok) return "Live Base data lookup was unavailable: " + String(payload.error || response.status);
-    return JSON.stringify(payload).slice(0, 12000);
+    if (!address) {
+      const response = await fetch("/api/onchain/tokens", { headers: { Accept: "application/json" } });
+      const payload = await response.json() as Record<string, unknown>;
+      if (!response.ok) return "Live Base data lookup was unavailable: " + String(payload.error || response.status);
+      return JSON.stringify(payload).slice(0, 12000);
+    }
+    const tokenResponse = await fetch("/api/onchain/token/" + address, { headers: { Accept: "application/json" } });
+    const tokenPayload = await tokenResponse.json() as Record<string, unknown>;
+    const availability = tokenPayload.availability as Record<string, boolean> | undefined;
+    if (tokenResponse.ok && availability && Object.values(availability).some(Boolean)) {
+      return JSON.stringify({ token: tokenPayload }).slice(0, 12000);
+    }
+    const [accountResponse, deployedResponse] = await Promise.all([
+      fetch("/api/onchain/base?address=" + encodeURIComponent(address), { headers: { Accept: "application/json" } }),
+      fetch("/api/onchain/deployed?address=" + encodeURIComponent(address), { headers: { Accept: "application/json" } })
+    ]);
+    const [account, deployed] = await Promise.all([
+      accountResponse.json() as Promise<Record<string, unknown>>,
+      deployedResponse.json() as Promise<Record<string, unknown>>
+    ]);
+    return JSON.stringify({
+      tokenLookup: tokenResponse.ok ? tokenPayload : { error: tokenPayload.error || tokenResponse.status },
+      walletAccount: accountResponse.ok ? account : { error: account.error || accountResponse.status },
+      deployedClankerTokens: deployedResponse.ok ? deployed : { error: deployed.error || deployedResponse.status }
+    }).slice(0, 12000);
   } catch {
     return "Live Base data lookup could not be completed. Do not guess current market values.";
   }
