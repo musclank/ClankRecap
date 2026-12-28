@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import "./globals.css";
-import ClerkAppProvider from "@/components/clerk-app-provider";
+import PrivyAppProvider from "@/components/privy-app-provider";
 
 export const metadata: Metadata = {
   title: { default: "ClankOHM — Verified agents for Clanker and stock tokens", template: "%s | ClankOHM" },
@@ -11,14 +11,14 @@ export const metadata: Metadata = {
   openGraph: { title: "ClankOHM — Verified agents on Base", description: "Give your token an agent that shows its work.", siteName: "ClankOHM", type: "website" },
   robots: { index: true, follow: true },
 };
-export const viewport: Viewport = { themeColor: "#080a0d", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#f5f8ff", colorScheme: "light" };
 
-type ClerkRuntimeEnv = { NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?: string };
+type RuntimeEnv = { NEXT_PUBLIC_PRIVY_APP_ID?: string };
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  let publishableKey: string | undefined;
+  let privyAppId = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
   try {
     const { env } = getCloudflareContext();
-    publishableKey = (env as unknown as ClerkRuntimeEnv).NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-  } catch { /* Clerk remains disabled outside the Worker runtime. */ }
-  return <html lang="en"><body><ClerkAppProvider publishableKey={publishableKey}>{children}</ClerkAppProvider></body></html>;
+    privyAppId = (env as unknown as RuntimeEnv).NEXT_PUBLIC_PRIVY_APP_ID || privyAppId;
+  } catch { /* Local builds can use the public environment variable. */ }
+  return <html lang="en"><body><PrivyAppProvider appId={privyAppId}>{children}</PrivyAppProvider></body></html>;
 }
