@@ -14,7 +14,7 @@ export default function PrivyAppProvider({ appId, children }: { appId?: string; 
         appearance: {
           theme: "light",
           accentColor: "#0000ff",
-          logo: "https://iili.io/rZF8K29B.png",
+          logo: "https://unavatar.io/twitter/ClankOHM",
           landingHeader: "Sign in to ClankOHM",
         },
         defaultChain: base,
