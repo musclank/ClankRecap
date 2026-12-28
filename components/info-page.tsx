@@ -11,7 +11,7 @@ export default function InfoPage({ eyebrow, title, intro, sections }: {
   return (
     <main className="shell info-shell">
       <header className="topbar">
-        <Link className="brand" href="/" aria-label="ClankRecap home">
+        <Link className="brand" href="/" aria-label="ClankOHM home">
           <img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32" />
           <span>clank<span className="brand-light">recap</span></span>
         </Link>
@@ -47,7 +47,7 @@ export default function InfoPage({ eyebrow, title, intro, sections }: {
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
-        <span>© 2026 CLANKRECAP</span>
+        <span>© 2026 CLANKOHM</span>
       </footer>
     </main>
   );
