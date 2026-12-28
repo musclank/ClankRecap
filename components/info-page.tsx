@@ -12,18 +12,18 @@ export default function InfoPage({ eyebrow, title, intro, sections }: {
     <main className="shell info-shell">
       <header className="topbar">
         <Link className="brand" href="/" aria-label="ClankOHM home">
-          <img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="32" height="32" />
-          <span>clank<span className="brand-light">recap</span></span>
+          <img className="brand-logo" src="https://unavatar.io/twitter/ClankOHM" alt="" width="32" height="32" />
+          <span>ClankOHM</span>
         </Link>
         <nav className="topnav info-nav">
           <Link href="/onchain">Onchain</Link>
           <Link href="/how-it-works">How it works</Link>
           <Link href="/faq">FAQ</Link>
-          <Link href="/">Workspace</Link>
+          <Link href="/dashboard">Onchain Desk</Link>
         </nav>
       </header>
       <article className="info-content">
-        <Link className="info-back" href="/">← Back to workspace</Link>
+        <Link className="info-back" href="/">Back to ClankOHM</Link>
         <span className="kicker">{eyebrow}</span>
         <h1>{title}</h1>
         <p className="info-intro">{intro}</p>
@@ -38,7 +38,7 @@ export default function InfoPage({ eyebrow, title, intro, sections }: {
       </article>
       <footer className="info-footer">
         <Link className="brand footer-brand" href="/">
-          <img className="brand-logo" src="https://iili.io/rZF8K29B.png" alt="" width="27" height="27" />
+          <img className="brand-logo" src="https://unavatar.io/twitter/ClankOHM" alt="" width="27" height="27" />
           <span>clank<span className="brand-light">recap</span></span>
         </Link>
         <nav aria-label="Legal and information">
