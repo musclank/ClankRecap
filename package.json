@@ -40,6 +40,7 @@
     "es-toolkit": "^1.53.1",
     "semver": "^7.8.6",
     "ws": "^8.23.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@aws-sdk/credential-provider-login": "3.973.2"
   }
 }
