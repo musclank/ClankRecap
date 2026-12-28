@@ -544,3 +544,61 @@ body{background:transparent}
 /* Swap is in preparation: do not use a live/green status indicator. */
 .swap-status-line i{background:#d28b16;box-shadow:0 0 0 3px rgba(210,139,22,.14)}
 .swap-info-grid article>span{display:none}
+
+
+/* Onchain layout correction: keep inspector and discovery from colliding at desktop widths. */
+.onchain-shell{width:100%;max-width:1440px;min-width:0;overflow-x:clip}
+.onchain-shell .onchain-bento-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:24px;
+  align-items:start;
+  width:100%;
+}
+.onchain-shell .onchain-bento-grid>.base-lookup-section,
+.onchain-shell .onchain-bento-grid>.token-discovery-section{
+  grid-column:1;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:clamp(20px,3vw,36px);
+  border:1px solid rgba(10,11,13,.18);
+  background:#fff;
+}
+.onchain-shell .base-lookup-section .onchain-search{
+  display:flex;
+  gap:10px;
+  width:100%;
+}
+.onchain-shell .base-lookup-section .onchain-search input,
+.onchain-shell .token-discovery-section .onchain-search input{flex:1;min-width:0;width:100%}
+.onchain-shell .onchain-token-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  width:100%;
+}
+.onchain-shell .onchain-token{min-width:0;overflow-wrap:anywhere}
+.onchain-shell .onchain-token-top{min-width:0;flex-wrap:wrap;gap:10px}
+.onchain-shell .onchain-token-top>div{min-width:0;flex:1 1 100px}
+.onchain-shell .onchain-token-top h3{overflow-wrap:anywhere}
+.onchain-shell .onchain-token-metrics{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.onchain-shell .onchain-token-metrics>div{min-width:0}
+.onchain-shell .onchain-token-metrics strong{overflow-wrap:anywhere}
+.onchain-shell .onchain-token-address{min-width:0;gap:8px;flex-wrap:wrap}
+.onchain-shell .onchain-token-address span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){
+  .onchain-shell .onchain-token-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .onchain-shell .onchain-bento-grid{gap:16px;margin-top:18px}
+  .onchain-shell .onchain-bento-grid>.base-lookup-section,
+  .onchain-shell .onchain-bento-grid>.token-discovery-section{padding:18px 14px}
+  .onchain-shell .onchain-token-grid{grid-template-columns:minmax(0,1fr)}
+  .onchain-shell .base-lookup-section .onchain-search{flex-direction:column}
+  .onchain-shell .base-lookup-section .onchain-search .onchain-primary{width:100%;min-height:46px}
+}
