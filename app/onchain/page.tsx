@@ -208,7 +208,7 @@ export default function OnchainPage() {
     <main className="shell onchain-shell">
       <header className="topbar">
         <Link className="brand" href="/" aria-label="ClankOHM home">
-          <img className="brand-logo" src="https://avatarsapi.com/x/ClankOHM?size=400" alt="" width="32" height="32" />
+          <img className="brand-logo" src="https://unavatar.io/twitter/ClankOHM" alt="" width="32" height="32" />
           <span>ClankOHM</span>
         </Link>
         <nav className="topnav"><Link href="/">Home</Link><a href="https://x.com/ClankOHM" target="_blank" rel="noopener noreferrer">X / Twitter</a></nav>
@@ -311,7 +311,7 @@ export default function OnchainPage() {
       </section>
 
       <footer className="home-footer">
-        <Link className="brand footer-brand" href="/"><img className="brand-logo" src="https://avatarsapi.com/x/ClankOHM?size=400" alt="" width="27" height="27" /><span>ClankOHM</span></Link>
+        <Link className="brand footer-brand" href="/"><img className="brand-logo" src="https://unavatar.io/twitter/ClankOHM" alt="" width="27" height="27" /><span>ClankOHM</span></Link>
         <a className="onchain-social-link" href="https://x.com/ClankOHM" target="_blank" rel="noopener noreferrer">X / @ClankOHM</a><span>CLANKOHM ONCHAIN</span><span>© 2026 CLANKOHM</span>
       </footer>
     </main>
