@@ -93,7 +93,7 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
         const listing = await lookup.json() as { tokens?: { address: string; poolAddress: string; name?: string; symbol?: string; image?: string }[] };
         const listedToken = listing.tokens?.find(token => token.address.toLowerCase() === address.toLowerCase());
         pool = listedToken?.poolAddress ?? "";
-        if (listedToken) setTokenMeta({ name: listedToken.name, symbol: listedToken.symbol, image: listedToken.image });
+        if (listedToken) setTokenMeta(current => current?.image ? current : { name: listedToken.name, symbol: listedToken.symbol, image: listedToken.image });
         if (!/^0x(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$/.test(pool)) {
           setChartMessage("Chart data is not available because Clanker did not return a pool identifier for this token.");
           return;
