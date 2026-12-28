@@ -4,27 +4,27 @@ import "./globals.css";
 import VantaBackground from "@/components/vanta-background";
 import ClerkAppProvider from "@/components/clerk-app-provider";
 
-const publicUrl = "https://clank-recap.vercel.app";
+const publicUrl = "https://clankrecap.papahjahat9999.workers.dev";
 const brandLogo = "https://avatarsapi.com/x/ClankOHM?size=400";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(publicUrl),
-  title: { default: "ClankOHM — An OHM-inspired concept on Base", template: "%s | ClankOHM" },
-  description: "ClankOHM is an OHM-inspired concept on Base. Explore the compounding model, game theory, and protocol mechanics.",
+  title: { default: "ClankOHM AI — Verified Onchain Intelligence on Base", template: "%s | ClankOHM" },
+  description: "ClankOHM AI is a verified AI workspace for Base and Clanker research, onchain intelligence, and agent workflows, powered by R0.",
   applicationName: "ClankOHM",
   keywords: ["ClankOHM", "Base", "OHM-inspired", "staking model", "game theory"],
   category: "technology",
   alternates: { canonical: "/" },
   icons: { icon: [{ url: brandLogo, type: "image/svg+xml" }], shortcut: [{ url: brandLogo, type: "image/svg+xml" }], apple: [{ url: brandLogo, type: "image/svg+xml" }] },
   openGraph: {
-    title: "ClankOHM — An OHM-inspired concept on Base",
-    description: "Explore ClankOHM's illustrative compounding model and protocol mechanics.",
+    title: "ClankOHM AI — Verified Onchain Intelligence on Base",
+    description: "Explore Base and Clanker with ClankOHM AI, powered by R0 verified computing.",
     siteName: "ClankOHM", type: "website", locale: "en_US", url: publicUrl,
     images: [{ url: brandLogo, alt: "ClankOHM mark" }]
   },
-  twitter: { card: "summary_large_image", title: "ClankOHM — An OHM-inspired concept on Base", description: "An OHM-inspired concept on Base.", images: [{ url: brandLogo, alt: "ClankOHM mark" }] },
+  twitter: { card: "summary_large_image", title: "ClankOHM — An OHM-inspired concept on Base", description: "A verified AI workspace for Base and Clanker, powered by R0.", images: [{ url: brandLogo, alt: "ClankOHM mark" }] },
   robots: { index: true, follow: true }
 };
 
