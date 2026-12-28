@@ -1,5 +1,5 @@
-import AgentWorkspace from "./agents/agent-workspace";
+import ClankHome from "@/components/clank-home";
 
 export default function Home() {
-  return <AgentWorkspace />;
+  return <ClankHome />;
 }
