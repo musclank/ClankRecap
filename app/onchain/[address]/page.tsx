@@ -129,7 +129,13 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
       {loading ? <div className="token-detail-empty">Loading token intelligence…</div> : error ? <div className="onchain-error" role="alert">{error}</div> : <>
         <section className="token-detail-hero">
           <span className="kicker">CLANKER TOKEN PROFILE</span>
-          <h1>{addressShort(address)}</h1>
+          <div className="token-profile-identity">
+            {tokenMeta?.image ? <img className="token-profile-logo" src={tokenMeta.image} alt={tokenMeta.name ? tokenMeta.name + " logo" : "Token logo"} onError={() => setTokenMeta(current => current ? { ...current, image: undefined } : current)} /> : <div className="token-profile-logo token-profile-logo-fallback">{(tokenMeta?.symbol || tokenMeta?.name || "C").slice(0, 1).toUpperCase()}</div>}
+            <div className="token-profile-title">
+              <h1>{tokenMeta?.name || "Token profile"}</h1>
+              <div className="token-profile-meta">{tokenMeta?.symbol ? <strong>${tokenMeta.symbol}</strong> : null}<span>{addressShort(address)}</span></div>
+            </div>
+          </div>
           <p>Public token intelligence indexed by Clanker and market data providers. Figures may be delayed or unavailable.</p>
           <div className="token-detail-actions"><button className="onchain-secondary" onClick={() => void navigator.clipboard?.writeText(address).then(() => setCopied(true))}>{copied ? "Copied" : "Copy contract"}</button><a className="onchain-primary token-link-button" href={`https://basescan.org/token/${address}`} target="_blank" rel="noreferrer">Open BaseScan</a><a className="onchain-secondary token-link-button" href={`https://www.clanker.world/clanker/${address}`} target="_blank" rel="noreferrer">Clanker profile</a></div>
         </section>
