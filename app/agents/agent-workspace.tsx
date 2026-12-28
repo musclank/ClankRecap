@@ -76,7 +76,7 @@ export default function AgentWorkspace() {
   const [sending,setSending] = useState(false);
   const [checking,setChecking] = useState(false);
   const [checkingReceipt,setCheckingReceipt] = useState(false);
-  const [verification,setVerification] = useState<{state:string;provider?:string;summary?:string;checks?:Check[]}|null>(null);
+  const [verification,setVerification] = useState<Verification|null>(null);
   const [receipt,setReceipt] = useState<R0Receipt|null>(null);
   const [receiptResult,setReceiptResult] = useState<ReceiptVerification|null>(null);
   const [notice,setNotice] = useState("");
