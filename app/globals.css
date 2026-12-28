@@ -148,51 +148,6 @@ html,body{background:#f5f8ff;color:#0a0b0d}
 @media(max-width:650px){.token-detail-shell{width:calc(100% - 28px)}.token-detail-shell .topbar{height:65px}.token-detail-shell .topnav{gap:12px}.token-detail-shell .topnav a{font-size:10px}.token-detail-back{align-items:flex-start;flex-direction:column;padding:17px 0}.token-detail-hero{padding:19px}.token-profile-logo{width:60px;height:60px;border-radius:14px}.token-detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.token-detail-metrics>div{padding:13px}.token-detail-section{padding:17px}.token-detail-section-heading{align-items:flex-start;flex-direction:column}.token-detail-section-heading>span{text-align:left}.token-chart{height:175px}.token-detail-actions{display:grid;grid-template-columns:1fr 1fr}.token-detail-actions>*{width:100%}.token-detail-actions>*:first-child{grid-column:1/-1}.token-holder-row{grid-template-columns:24px minmax(0,1fr) auto;gap:8px}.token-detail-shell .home-footer>span{display:none}}
 
 
-/* ClankOHM blue theme — scoped to the homepage only. Other page layouts retain their existing styles. */
-.cl-site{background:radial-gradient(ellipse at 50% -8%,#214bd0 0%,#102d91 38%,#071b63 78%);color:#f4f7ff}
-.cl-site .cl-wrap{color:#f4f7ff}
-.cl-site .cl-nav{background:#071b63ef;border-color:#4262b5}
-.cl-site .cl-nav nav>a,.cl-site .cl-footer>div>a{color:#d6e2ff}
-.cl-site .cl-brand,.cl-site .cl-hero-copy h1,.cl-site .cl-section-title h2,.cl-site .cl-final h2{color:#fff}
-.cl-site .cl-status,.cl-site .cl-eyebrow{color:#a9c3ff}
-.cl-site .cl-hero-copy>p,.cl-site .cl-section-title p{color:#cfdbff}
-.cl-site .cl-points span{background:#15388f;border-color:#496ac0;color:#e5edff}
-.cl-site .cl-btn-primary{background:#fff;color:#071b63;border-color:#fff}
-.cl-site .cl-btn-primary:hover{background:#cbdcff;border-color:#cbdcff}
-.cl-site .cl-btn-quiet{color:#d5e2ff}
-.cl-site .cl-tape{background:#06164f;border-color:#3154a5}
-.cl-site .cl-tape-item{border-color:#3154a5}
-.cl-site .cl-tape-item b,.cl-site .cl-tape-item span{color:#f2f6ff}
-.cl-site .cl-tape-item small{color:#a9bfff}
-.cl-site .cl-demo,.cl-site .cl-log-card,.cl-site .cl-stack-card,.cl-site .cl-agent-card{background:linear-gradient(145deg,#12378f,#0a246d);border-color:#4567b9;color:#f4f7ff;box-shadow:0 18px 45px #020b2c55}
-.cl-site .cl-demo-head,.cl-site .cl-demo-foot,.cl-site .cl-log-top,.cl-site .cl-log-row,.cl-site .cl-log-bottom,.cl-site .cl-check,.cl-site .cl-bound,.cl-site .cl-agent-metrics{border-color:#3b5eae}
-.cl-site .cl-demo-head b,.cl-site .cl-claim p,.cl-site .cl-check,.cl-site .cl-check-title b,.cl-site .cl-policy b,.cl-site .cl-log-row strong,.cl-site .cl-stack-card h3,.cl-site .cl-steps h3,.cl-site .cl-agent-card h3,.cl-site .cl-agent-metrics b{color:#fff}
-.cl-site .cl-demo-head small,.cl-site .cl-agent-card>small,.cl-site .cl-claim>small,.cl-site .cl-check-title,.cl-site .cl-demo-foot,.cl-site .cl-policy,.cl-site .cl-log-top,.cl-site .cl-log-bottom,.cl-site .cl-stack-card p,.cl-site .cl-steps p,.cl-site .cl-agent-card>p,.cl-site .cl-bound,.cl-site .cl-agent-metrics span{color:#bdceff}
-.cl-site .cl-avatar{background:#234db0;border-color:#6688df;color:#fff}
-.cl-site .cl-held{background:#253b75;border-color:#8d9cc6;color:#fff0c2}
-.cl-site .cl-stats,.cl-site .cl-stat,.cl-site .cl-final{border-color:#3154a5}
-.cl-site .cl-stats-head>span:last-child,.cl-site .cl-stat small,.cl-site .cl-stats-note,.cl-site .cl-mock-note{color:#bdceff}
-.cl-site .cl-stat>b{color:#fff}
-.cl-site .cl-stat span,.cl-site .cl-stack-card>span,.cl-site .cl-steps>div>span{color:#a9c3ff}
-.cl-site .cl-log-intro li,.cl-site .cl-footer>span,.cl-site .cl-footer>small{color:#bdceff}
-.cl-site .cl-steps>div{border-color:#5273c6}
-.cl-site .cl-assets{display:block!important}
-.cl-site .cl-market-grid{gap:16px}
-.cl-site .cl-market-card{background:linear-gradient(145deg,#1642ad 0%,#0b287e 70%,#081f68 100%);border:1px solid #5278d5;box-shadow:0 16px 38px #020b2c55;color:#fff}
-.cl-site .cl-market-identity b,.cl-site .cl-market-price,.cl-site .cl-market-stats b{color:#fff}
-.cl-site .cl-market-identity small,.cl-site .cl-market-price small,.cl-site .cl-market-stats span,.cl-site .cl-market-card-foot>span{color:#c0d2ff}
-.cl-site .cl-market-rank{background:#254db0;color:#fff}
-.cl-site .cl-market-logo{width:42px;height:42px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:11px;border:1px solid #7899ed;background:linear-gradient(145deg,#e5edff,#a9c4ff);color:#12327f;font:800 12px var(--mono)}
-.cl-site .cl-market-logo img{width:100%;height:100%;object-fit:cover}
-.cl-site .cl-market-stats>div{background:#0a226d;border-color:#4268c4}
-.cl-site .cl-market-change.is-positive{background:#c8f7df;color:#075d3c}
-.cl-site .cl-market-change.is-negative{background:#ffe0e0;color:#9b2020}
-.cl-site .cl-market-card-foot{border-color:#4268c4}
-.cl-site .cl-market-card-foot>a{color:#fff;text-decoration:underline;text-underline-offset:3px}
-.cl-site .cl-market-empty{background:#0b287e;border-color:#6685d4;color:#fff}
-.cl-site .cl-market-empty p{color:#c0d2ff}
-@media(max-width:680px){.cl-site .cl-nav nav>a{color:#e2eaff}}
- 
 /* Official Base network mark in the Base Market Pulse header */
 .cl-base-avatar{background:#fff;border:1px solid #fff;padding:5px;overflow:hidden}
 .cl-base-avatar img{display:block;width:100%;height:100%;object-fit:contain}
