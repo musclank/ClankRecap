@@ -4,8 +4,44 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type RateLimiter = { limit(input: { key: string }): Promise<{ success: boolean }> };
 type WorkersAI = {
-  run(model: string, input: { messages: { role: string; content: string }[]; max_tokens: number; temperature?: number }): Promise<{ response?: string; [key: string]: unknown }>;
+  run(model: string, input: {
+    messages: { role: string; content: string }[];
+    max_tokens?: number;
+    max_completion_tokens?: number;
+    temperature?: number;
+    chat_template_kwargs?: { enable_thinking?: boolean };
+  }): Promise<unknown>;
 };
+
+function extractAnswer(result: unknown): string {
+  if (typeof result === "string") return result.trim();
+  if (!result || typeof result !== "object") return "";
+  const data = result as Record<string, unknown>;
+  const direct = [data.response, data.output_text, data.generated_text, data.text];
+  for (const value of direct) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  const choices = Array.isArray(data.choices) ? data.choices : [];
+  for (const choice of choices) {
+    if (!choice || typeof choice !== "object") continue;
+    const message = (choice as Record<string, unknown>).message;
+    if (message && typeof message === "object") {
+      const content = (message as Record<string, unknown>).content;
+      if (typeof content === "string" && content.trim()) return content.trim();
+      if (Array.isArray(content)) {
+        const text = content.map((part) => {
+          if (!part || typeof part !== "object") return "";
+          const item = part as Record<string, unknown>;
+          return typeof item.text === "string" ? item.text : "";
+        }).filter(Boolean).join("\\n");
+        if (text.trim()) return text.trim();
+      }
+    }
+    const text = (choice as Record<string, unknown>).text;
+    if (typeof text === "string" && text.trim()) return text.trim();
+  }
+  return "";
+}
 
 export const dynamic = "force-dynamic";
 
@@ -68,11 +104,16 @@ export async function POST(request: Request) {
 
     const result = await bindings.AI.run(MODEL, {
       messages: promptMessages,
-      max_tokens: 512,
-      temperature: 0.35
+      max_completion_tokens: 512,
+      temperature: 0.35,
+      chat_template_kwargs: { enable_thinking: false }
     });
-    const answer = typeof result?.response === "string" ? result.response.trim() : "";
-    if (!answer) return fail("The AI model returned an empty answer. Please try again.", 502);
+    const answer = extractAnswer(result);
+    if (!answer) {
+      const shape = result && typeof result === "object" ? Object.keys(result).join(", ") : typeof result;
+      console.error("ClankOHM AI returned an unrecognized response shape:", shape);
+      return fail("Cloudflare AI responded, but its answer format could not be read. Please try again.", 502);
+    }
 
     return NextResponse.json({
       answer: answer.slice(0, 12000),
