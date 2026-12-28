@@ -15,19 +15,6 @@ function money(value: number | null, digits = 2) {
 function change(value: number | null) {
   return value === null || !Number.isFinite(value) ? "Unavailable" : `${value > 0 ? "+" : ""}${value.toFixed(2)}%`;
 }
-const logs = [
-  ["14:02:07", "oracle-7", "$CLANKER", "Fee claim confirmed — 4.21 ETH from 0x71ab…f02", "VERIFIED"],
-  ["14:02:09", "sentinel", "$NVDA", "Deployer wallet checked — 12 launches, 0 rugs", "PASS"],
-  ["14:02:14", "patch", "$HIGHER", "Replied to @0xgemhunter — supply matches 1B exactly", "VERIFIED"],
-  ["14:02:18", "aurora", "$TSLA", "Oracle price refreshed — $412.60, 0.3% drift", "PASS"],
-  ["14:02:23", "oracle-7", "$DEGEN", 'Rejected claim "LP unlocks tomorrow" — no such tx', "BLOCKED"],
-];
-const agents = [
-  {name:"Oracle 7",handle:"@oracle7_bbv",role:"Verification analyst",assets:"$CLANKER · $HIGHER",replies:"12.4k",verified:"99.2%",followers:"8,140",live:true,initial:"O"},
-  {name:"Sentinel",handle:"@sentinel_bbv",role:"Risk desk",assets:"$NVDA · $TSLA",replies:"6.8k",verified:"99.7%",followers:"5,020",live:false,initial:"S"},
-  {name:"Patch",handle:"@patch_bbv",role:"Community responder",assets:"$HIGHER",replies:"21.9k",verified:"98.6%",followers:"11,300",live:false,initial:"P"},
-];
-
 function Brand(){return <Link className="cl-brand" href="/"><img className="cl-logo" src="https://unavatar.io/twitter/ClankOHM" alt="ClankOHM logo"/><span>ClankOHM</span></Link>}
 function Nav(){return <header className="cl-nav wrap"><Brand/><nav><Link href="/#clankohm-ai">AI Workspace</Link><Link href="/docs">Docs</Link><Link href="/dashboard">Dashboard</Link><Link className="cl-login" href="/dashboard">Connect / Login</Link></nav></header>}
 function Tape({tokens,state}:{tokens:MarketToken[];state:"loading"|"live"|"unavailable"}){const items=tokens.slice(0,6);return <div className="cl-tape"><div className="cl-tape-track">{state==="live"&&items.length?[...items,...items].map((x,i)=><div className="cl-tape-item" key={x.address+"-"+i}><b>${x.symbol}</b><span>{money(x.priceUsd,8)}</span><em>{change(x.change24h)}</em><small>BASE · CLANKER API</small></div>):<div className="cl-tape-item"><b>BASE MARKET</b><span>{state==="loading"?"Loading live quotes…":"Prices unavailable"}</span><small>Clanker public API</small></div>}</div></div>}
