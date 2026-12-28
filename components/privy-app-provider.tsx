@@ -10,16 +10,15 @@ export default function PrivyAppProvider({ appId, children }: { appId?: string; 
     <PrivyProvider
       appId={appId}
       config={{
-        loginMethods: ["email", "google", "wallet"],
+        loginMethods: ["wallet"],
         appearance: {
           theme: "light",
           accentColor: "#0000ff",
           logo: "https://unavatar.io/twitter/ClankOHM",
-          landingHeader: "Sign in to ClankOHM",
+          landingHeader: "Connect your wallet to ClankOHM",
         },
         defaultChain: base,
         supportedChains: [base],
-        embeddedWallets: { ethereum: { createOnLogin: "users-without-wallets" } },
       }}
     >
       {children}
