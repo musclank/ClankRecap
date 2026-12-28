@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./agents.module.css";
 
@@ -177,7 +178,7 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
 
   const selected = models.find((item) => item.id === model);
   return <section className={`${styles.page} ${embedded ? styles.embedded : ""}`}><div className={styles.shell}>
-    {!embedded && <header className={styles.header}><div className={styles.brand}><span className={styles.brandMark}>c</span>ClankOHM</div><nav className={styles.nav}><a href="/onchain">Onchain</a></nav></header>}
+    {!embedded && <header className={styles.header}><div className={styles.brand}><span className={styles.brandMark}>c</span>ClankOHM</div><nav className={styles.nav}><Link href="/onchain">Onchain</Link></nav></header>}
     {!embedded && <section className={styles.hero}>
       <div className={styles.eyebrow}>CLANKOHM · VERIFIED AI</div>
       <h1>ClankOHM <em>AI.</em></h1>
