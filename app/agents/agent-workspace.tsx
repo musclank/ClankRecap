@@ -129,6 +129,10 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
   },[]);
 
   useEffect(() => {
+    if (aiMode !== "r0") {
+      setLoading(false);
+      return;
+    }
     let active = true;
     (async () => {
       setLoading(true);
@@ -143,7 +147,7 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
       } finally { if (active) setLoading(false); }
     })();
     return () => { active = false; };
-  },[client]);
+  },[aiMode,client]);
 
   async function verifyModel() {
     if (!model) return;
@@ -238,10 +242,10 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
   return <section className={`${styles.page} ${embedded ? styles.embedded : ""}`}><div className={styles.shell}>
     {!embedded && <header className={styles.header}><div className={styles.brand}><span className={styles.brandMark}>c</span>ClankOHM</div><nav className={styles.nav}><Link href="/onchain">Onchain</Link></nav></header>}
     {!embedded && <section className={styles.hero}>
-      <div className={styles.eyebrow}>CLANKOHM · R0-POWERED AI</div>
+      <div className={styles.eyebrow}>CLANKOHM · CLOUDFLARE AI + OPTIONAL R0</div>
       <h1>ClankOHM <em>AI.</em></h1>
-      <p>Research Base and Clanker with live public data. Optional R0 access enables AI inference, model checks, and receipt verification.</p>
-      <div className={styles.heroMeta}><span><i className={styles.liveDot}/>R0 gateway</span><span>Base ecosystem assistant</span><span>Non-custodial</span></div>
+      <p>General AI for research, analysis, writing, and Base ecosystem questions. Optional R0 mode adds enclave verification and signed receipts.</p>
+      <div className={styles.heroMeta}><span><i className={styles.liveDot}/>Cloudflare AI</span><span>Optional R0 verification</span><span>Read-only</span></div>
     </section>}
     <div className={styles.layout}>
       <section className={styles.chatPanel}>
@@ -297,6 +301,6 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
         <section className={styles.sideCard}><span className={styles.overline}>PRIVACY & SAFETY</span><h3>What happens to your prompt?</h3><ul><li>R0 checks enclave attestation before sending a chat.</li><li>The SDK checks the enclave and encrypts the conversation on your device before sending it.</li><li>The model enclave processes the prompt. Never submit seed phrases or private keys.</li><li>ClankOHM does not receive or store your R0 credit code on its server.</li></ul><a href="https://docs.r0.computer/build.html" target="_blank" rel="noreferrer">Read R0 security docs</a></section>
       </aside>
     </div>
-    {!embedded && <footer className={styles.footer}><span>CLANKOHM · R0 VERIFIED AI</span><span>AI responses can be wrong. Verify important onchain facts independently.</span></footer>}
+    {!embedded && <footer className={styles.footer}><span>CLANKOHM · CLOUDFLARE AI · OPTIONAL R0 VERIFICATION</span><span>AI responses can be wrong. Verify important onchain facts independently.</span></footer>}
   </div></section>;
 }
