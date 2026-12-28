@@ -1,7 +1,7 @@
 import Link from "next/link";
 import PrivyLogin from "@/components/privy-login";
 
-export const metadata = { title: "Connect", description: "Sign in to your ClankOHM workspace with Privy." };
+export const metadata = { title: "Connect Wallet", description: "Connect your wallet to ClankOHM with Privy." };
 
 export default function LoginPage() {
   return (
@@ -13,7 +13,7 @@ export default function LoginPage() {
       <section className="auth-card">
         <span className="kicker">YOUR PERSONAL WORKSPACE</span>
         <h1>Welcome to ClankOHM.</h1>
-        <p>Connect with email, Google, or your existing wallet. If you do not have a wallet, Privy can create a secure embedded wallet on Base.</p>
+        <p>Connect your existing wallet to access your ClankOHM workspace on Base. Email and Google sign-in are not available.</p>
         <PrivyLogin />
         <p className="auth-privacy">Authentication and wallet access are handled by Privy. ClankOHM never asks for your seed phrase or private key.</p>
         <div className="auth-powered">POWERED BY PRIVY <span>·</span> BASE NETWORK</div>
