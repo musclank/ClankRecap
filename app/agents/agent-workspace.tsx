@@ -64,7 +64,7 @@ async function loadOnchainContext(question:string): Promise<string> {
   }
 }
 
-async function runPublicDemo(question:string): Promise<{answer:string; live:boolean}> {
+async function runPublicLookup(question:string): Promise<{answer:string; live:boolean}> {
   const address=question.match(/0x[a-fA-F0-9]{40}/)?.[0];
   const wantsTrending=/\b(trending|top tokens|discover tokens|token discovery|market overview)\b/i.test(question);
   const nl=String.fromCharCode(10);
@@ -92,7 +92,7 @@ async function runPublicDemo(question:string): Promise<{answer:string; live:bool
     const rows=(payload.tokens||[]).slice(0,10).map((t,i)=>[(i+1)+". "+String(t.name||"Unnamed token")+" ($"+String(t.symbol||"—")+")","Address: "+String(t.address||"Unavailable"),"Market cap: "+usd(t.marketCapUsd)+" | 24h volume: "+usd(t.volume24hUsd),"Liquidity: "+usd(t.liquidityUsd)+" | Price: "+usd(t.priceUsd)].join(nl));
     return {answer:"LIVE CLANKER TOKEN DISCOVERY · BASE MAINNET"+nl+nl+(rows.length?rows.join(nl+nl):"No trending records returned.")+nl+nl+"Source: Clanker public API via ClankOHM. Not investment advice.",live:true};
   }
-  return {answer:"PUBLIC DEMO PREVIEW"+nl+nl+"Try “Show trending Clanker tokens on Base” for live token data, or paste a 0x contract / wallet address for a Base lookup."+nl+nl+"Open-ended AI answers, enclave checks, and signed receipts require your own R0 credit code. No AI inference was run for this preview.",live:false};
+  return {answer:"PUBLIC LOOKUP MODE"+nl+nl+"Try “Show trending Clanker tokens on Base” for live token data, or paste a 0x contract / wallet address for a Base lookup."+nl+nl+"Open-ended AI answers, enclave checks, and signed receipts require your own R0 credit code. No AI inference was run for this preview.",live:false};
 }
 
 export default function AgentWorkspace({ embedded = false }: { embedded?: boolean }) {
@@ -160,7 +160,7 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
     setMessages(next); setPrompt("");
     try {
       if(!hasR0Access){
-        const preview=await runPublicDemo(question);
+        const preview=await runPublicLookup(question);
         setMessages([...next,{role:"assistant",content:preview.answer}]);
         setVerification(null); setReceipt(null); setReceiptResult(null);
         setNotice(preview.live?"Live Base / Clanker API data loaded. Not an R0-verified AI response.":"Public preview only. No AI inference or enclave verification was performed.");
@@ -219,9 +219,9 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
   return <section className={`${styles.page} ${embedded ? styles.embedded : ""}`}><div className={styles.shell}>
     {!embedded && <header className={styles.header}><div className={styles.brand}><span className={styles.brandMark}>c</span>ClankOHM</div><nav className={styles.nav}><Link href="/onchain">Onchain</Link></nav></header>}
     {!embedded && <section className={styles.hero}>
-      <div className={styles.eyebrow}>CLANKOHM · VERIFIED AI</div>
+      <div className={styles.eyebrow}>CLANKOHM · R0-POWERED AI</div>
       <h1>ClankOHM <em>AI.</em></h1>
-      <p>Your AI command center for Base and Clanker. Research, understand onchain activity, and build agent workflows with R0 verified computing.</p>
+      <p>Research Base and Clanker with live public data. Optional R0 access enables AI inference, model checks, and receipt verification.</p>
       <div className={styles.heroMeta}><span><i className={styles.liveDot}/>R0 gateway</span><span>Base ecosystem assistant</span><span>Non-custodial</span></div>
     </section>}
     <div className={styles.layout}>
@@ -243,7 +243,7 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
         <form className={styles.composer} onSubmit={send}>
           <label htmlFor="r0-prompt">Your message</label>
           <textarea id="r0-prompt" rows={3} maxLength={6000} value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Ask about ClankOHM or the Base ecosystem…" disabled={sending||(Boolean(chat.current||code.trim()||readCreditStore())&&!model)}/>
-          <div className={styles.composerFoot}><span>{prompt.length}/6000 characters</span><button type="submit" disabled={sending||!prompt.trim()||(Boolean(chat.current||code.trim()||readCreditStore())&&!model)}>{sending?"Working…":(chat.current||code.trim()||readCreditStore())?"Send to R0":"Run public demo"}</button></div>
+          <div className={styles.composerFoot}><span>{prompt.length}/6000 characters</span><button type="submit" disabled={sending||!prompt.trim()||(Boolean(chat.current||code.trim()||readCreditStore())&&!model)}>{sending?"Working…":(chat.current||code.trim()||readCreditStore())?"Send to R0":"Run public lookup"}</button></div>
         </form>
         {error&&<p className={styles.error} role="alert">{error}</p>}
         {notice&&<p className={styles.notice} role="status">{notice}</p>}
