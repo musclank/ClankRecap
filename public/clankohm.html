@@ -125,6 +125,50 @@
 }
 </style>
 
+
+<style id="ecosystem-flow-mobile-fix">
+@media(max-width:760px){
+  #how .steps{grid-template-columns:minmax(0,1fr)}
+  #how .step{
+    display:grid;
+    grid-template-columns:minmax(76px,24%) minmax(0,1fr);
+    column-gap:14px;
+    align-items:start;
+    min-width:0;
+    min-height:0;
+    margin:0;
+    padding:20px 0;
+    border-right:0;
+    border-bottom:1px solid var(--line);
+  }
+  #how .step:last-child{border-bottom:0}
+  #how .step-no{
+    grid-column:1;
+    grid-row:1 / span 2;
+    min-width:0;
+    font-size:clamp(19px,5.5vw,28px);
+    line-height:1.1;
+    letter-spacing:-.03em;
+    overflow-wrap:anywhere;
+  }
+  #how .step h3{
+    grid-column:2;
+    min-width:0;
+    margin:0 0 7px;
+    font-size:16px;
+    line-height:1.25;
+    overflow-wrap:anywhere;
+  }
+  #how .step p{
+    grid-column:2;
+    min-width:0;
+    max-width:none;
+    margin:0;
+    font-size:12px;
+    line-height:1.55;
+    overflow-wrap:anywhere;
+  }
+}
 </head>
 <body>
 <header class="hero" id="top"><div class="wrap">
