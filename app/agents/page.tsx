@@ -1,8 +1,8 @@
 import AgentWorkspace from "./agent-workspace";
 
 export const metadata = {
-  title: "Agent Workspace",
-  description: "Use R0 verified AI models inside the ClankOHM workspace."
+  title: "ClankOHM AI",
+  description: "A verified AI workspace for Base and Clanker intelligence, powered by R0."
 };
 
 export default function AgentStudioPage() {
