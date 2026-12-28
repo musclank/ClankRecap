@@ -105,6 +105,7 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
   const [messages,setMessages] = useState<Message[]>([]);
   const [prompt,setPrompt] = useState("");
   const [code,setCode] = useState("");
+  const [aiMode,setAiMode] = useState<"cloudflare"|"r0">("cloudflare");
   const [loading,setLoading] = useState(true);
   const [sending,setSending] = useState(false);
   const [checking,setChecking] = useState(false);
@@ -161,6 +162,21 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
     const next=[...messages,{role:"user" as const,content:question}];
     setMessages(next); setPrompt("");
     try {
+      if(aiMode === "cloudflare"){
+        const liveData = await loadOnchainContext(question);
+        const response = await fetch("/api/agents/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ messages: next.map(({role,content})=>({role,content})), onchainContext: liveData })
+        });
+        const payload = await response.json() as { answer?: string; error?: string };
+        if(!response.ok) throw new Error(payload.error || "Cloudflare AI could not complete this request.");
+        if(typeof payload.answer !== "string" || !payload.answer.trim()) throw new Error("Cloudflare AI returned no answer.");
+        setMessages([...next,{role:"assistant",content:payload.answer}]);
+        setVerification(null); setReceipt(null); setReceiptResult(null);
+        setNotice("Answered by Cloudflare Workers AI. Live Base data is included only when the relevant API lookup is available; this response is not R0 enclave-verified.");
+        return;
+      }
       if(!hasR0Access){
         const preview=await runPublicLookup(question);
         setMessages([...next,{role:"assistant",content:preview.answer}]);
@@ -229,7 +245,12 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
     </section>}
     <div className={styles.layout}>
       <section className={styles.chatPanel}>
-        <div className={styles.panelHead}><div><span className={styles.overline}>WORKSPACE</span><h2>Ask ClankOHM AI</h2></div><div><span className={styles.status}>{loading?"CONNECTING":models.length?"R0 CONNECTED":"WAITING"}</span>{messages.length>0&&<button type="button" onClick={startNewChat} disabled={sending}>New chat</button>}</div></div>
+        <div className={styles.panelHead}><div><span className={styles.overline}>WORKSPACE</span><h2>Ask ClankOHM AI</h2></div><div><span className={styles.status}>{aiMode==="cloudflare"?"CLOUDFLARE AI":loading?"CONNECTING":models.length?"R0 CONNECTED":"WAITING"}</span>{messages.length>0&&<button type="button" onClick={startNewChat} disabled={sending}>New chat</button>}</div></div>
+        <div className={styles.aiModeSwitch} role="group" aria-label="Choose AI mode">
+          <button type="button" className={aiMode==="cloudflare"?styles.aiModeActive:styles.aiModeButton} aria-pressed={aiMode==="cloudflare"} onClick={()=>{setAiMode("cloudflare");setError("");setNotice("Cloudflare Workers AI is the primary chat engine. Uses the free daily allocation and pauses if the allowance is exhausted.");}}>Cloudflare AI</button>
+          <button type="button" className={aiMode==="r0"?styles.aiModeActive:styles.aiModeButton} aria-pressed={aiMode==="r0"} onClick={()=>{setAiMode("r0");setError("");setNotice("R0 mode is optional and requires your own R0 credits for AI inference and enclave verification.");}}>R0 Verified</button>
+        </div>
+        {aiMode === "r0" && (
         <div className={styles.modelBar}>
           <div className={styles.modelPicker}>
             <label id="r0-model-label">SELECT AI MODEL</label>
@@ -254,6 +275,7 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
           </div>
           <button type="button" onClick={verifyModel} disabled={!model||checking||loading}>{checking?"Checking…":"Verify enclave"}</button>
         </div>
+        )}
         {verification&&<div className={styles.verification}><div><strong>Enclave: {verification.state.toUpperCase()}</strong><span>{verification.provider||"R0"}</span></div><p>{verification.summary||(verification.measurement?"Enclave measurement: "+verification.measurement:"R0 returned an attestation result. The SDK also checks the enclave again before every chat.")}</p>{verification.checks?.slice(0,8).map(c=><div className={styles.check} key={c.id}><span>{c.label}</span><b data-state={c.status}>{c.status}</b></div>)}</div>}
         <div className={styles.conversation} aria-live="polite">
           {!messages.length&&<div className={styles.empty}><div className={styles.emptyMark}>c</div><h3>Start with a question.</h3><p>Explore ClankOHM, Base, Clanker, token design, liquidity mechanics, or onchain data. Paste a Base token address for a live lookup, or ask for trending tokens.</p><div className={styles.suggestions}>{["Explain how a liquidity pool works on Base.","What should we verify before launching cOHM?","Show trending Clanker tokens on Base."].map(q=><button type="button" key={q} onClick={()=>setPrompt(q)}>{q}</button>)}</div></div>}
@@ -262,15 +284,15 @@ export default function AgentWorkspace({ embedded = false }: { embedded?: boolea
         </div>
         <form className={styles.composer} onSubmit={send}>
           <label htmlFor="r0-prompt">Your message</label>
-          <textarea id="r0-prompt" rows={3} maxLength={6000} value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Ask about ClankOHM or the Base ecosystem…" disabled={sending||(Boolean(chat.current||code.trim()||readCreditStore())&&!model)}/>
-          <div className={styles.composerFoot}><span>{prompt.length}/6000 characters</span><button type="submit" disabled={sending||!prompt.trim()||(Boolean(chat.current||code.trim()||readCreditStore())&&!model)}>{sending?"Working…":(chat.current||code.trim()||readCreditStore())?"Send to R0":"Run public lookup"}</button></div>
+          <textarea id="r0-prompt" rows={3} maxLength={6000} value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Ask about ClankOHM or the Base ecosystem…" disabled={sending||(aiMode==="r0"&&Boolean(chat.current||code.trim()||readCreditStore())&&!model)}/>
+          <div className={styles.composerFoot}><span>{prompt.length}/6000 characters</span><button type="submit" disabled={sending||!prompt.trim()||(Boolean(chat.current||code.trim()||readCreditStore())&&!model)}>{sending?"Working…":aiMode==="cloudflare"?"Send to Cloudflare AI":(chat.current||code.trim()||readCreditStore())?"Send to R0":"Run public lookup"}</button></div>
         </form>
         {error&&<p className={styles.error} role="alert">{error}</p>}
         {notice&&<p className={styles.notice} role="status">{notice}</p>}
         {receipt&&<div className={styles.receipt}><div><span className={styles.overline}>SIGNED RESPONSE</span><strong>{receipt.core?.demo?"R0 demo receipt":"R0 signed receipt"}</strong><small>{receipt.core?.model||model} · {receipt.receiptHash?receipt.receiptHash.slice(0,16)+"…"+receipt.receiptHash.slice(-10):"Receipt attached"}</small></div><button type="button" onClick={verifyReceipt} disabled={checkingReceipt}>{checkingReceipt?"Verifying…":"Verify receipt"}</button>{receiptResult&&<><p data-ok={receiptResult.ok}>{receiptResult.ok?"Receipt checks passed.":"Receipt verification found issues."}{receiptResult.explorer?<a href={receiptResult.explorer} target="_blank" rel="noreferrer"> View Base proof</a>:null}</p>{receiptResult.checks?.slice(0,10).map(check=><div className={styles.check} key={check.id}><span>{check.label}</span><b data-state={check.status}>{check.status}</b></div>)}</>}</div>}
       </section>
       <aside className={styles.side}>
-        <section className={styles.sideCard}><span className={styles.overline}>PUBLIC MODE</span><h3>Try ClankOHM without credits</h3><p>Fetch live trending Clanker tokens and inspect Base addresses. This mode does not run AI inference or claim enclave verification.</p><span className={styles.demoReady}>LIVE ONCHAIN DATA</span></section><section className={styles.sideCard}><span className={styles.overline}>PERSONAL AI</span><h3>Connect R0 credits</h3><p>R0 requires credits for browser chat. Add an R0 credit code to start; R0 claims it on first use and spendable credits stay in this tab session.</p><label htmlFor="r0-credit">R0 credit code</label><input id="r0-credit" type="password" autoComplete="off" spellCheck={false} placeholder="r0c-…" value={code} onChange={e=>setCode(e.target.value)} disabled={sending||!!chat.current}/><small>{chat.current?"Credit session initialized in this tab.":"The code is sent directly to R0 on first use. Spendable credits stay in this tab session."}</small>{chat.current&&<button type="button" onClick={()=>{chat.current=null;setCode("");setNotice("You can now enter another R0 credit code. Existing credits in this tab remain available.");}}>Change / add credit code</button>}<a href="https://app.r0.computer/" target="_blank" rel="noreferrer">Get R0 access</a></section>
+        <section className={styles.sideCard}><span className={styles.overline}>PRIMARY AI ENGINE</span><h3>Cloudflare Workers AI</h3><p>General AI chat for research, explanations, writing, and analysis. Uses Cloudflare’s free daily Neurons allocation; requests pause when the allowance or short-term limit is reached.</p><span className={styles.demoReady}>FREE DAILY ALLOCATION</span></section><section className={styles.sideCard}><span className={styles.overline}>OPTIONAL VERIFICATION</span><h3>R0 Verified mode</h3><p>Use your own R0 credit code for enclave checks and signed receipts. This is optional; the primary Cloudflare AI chat works without R0 credits.</p><label htmlFor="r0-credit">R0 credit code</label><input id="r0-credit" type="password" autoComplete="off" spellCheck={false} placeholder="r0c-…" value={code} onChange={e=>setCode(e.target.value)} disabled={sending||!!chat.current}/><small>{chat.current?"Credit session initialized in this tab.":"The code is sent directly to R0 on first use. Spendable credits stay in this tab session."}</small>{chat.current&&<button type="button" onClick={()=>{chat.current=null;setCode("");setNotice("You can now enter another R0 credit code. Existing credits in this tab remain available.");}}>Change / add credit code</button>}<a href="https://app.r0.computer/" target="_blank" rel="noreferrer">Get R0 access</a></section>
         <section className={styles.sideCard}><span className={styles.overline}>MODEL CATALOG</span><div className={styles.modelCount}>{loading?"—":String(models.length).padStart(2,"0")}</div><h3>Available verified models</h3><p>{loading?"Reading the live R0 model catalog.":models.length?"Only models currently listed by R0 appear here. Every chat performs its own fresh enclave checks.":"R0 is not listing models at the moment."}</p>{selected&&<div className={styles.modelFacts}><span>Provider <b>{selected.owned_by||"R0"}</b></span><span>Credits / request <b>{selected.r0?.credits??"Varies"}</b></span><span>Context <b>{selected.r0?.context?.toLocaleString()??"—"}</b></span></div>}</section>
         <section className={styles.sideCard}><span className={styles.overline}>PRIVACY & SAFETY</span><h3>What happens to your prompt?</h3><ul><li>R0 checks enclave attestation before sending a chat.</li><li>The SDK checks the enclave and encrypts the conversation on your device before sending it.</li><li>The model enclave processes the prompt. Never submit seed phrases or private keys.</li><li>ClankOHM does not receive or store your R0 credit code on its server.</li></ul><a href="https://docs.r0.computer/build.html" target="_blank" rel="noreferrer">Read R0 security docs</a></section>
       </aside>
