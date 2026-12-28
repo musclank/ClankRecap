@@ -9,7 +9,6 @@ type Message = { role: "user" | "assistant"; content: string };
 type R0Receipt = { receiptHash?: string; [key: string]: unknown };
 type Completion = { choices?: { message?: { content?: string | null } }[]; r0?: { verification?: { state: string; provider?: string; summary?: string; checks?: Check[] }; receipt?: R0Receipt | null } };
 type Client = {
-  credits: { left(): Promise<number | null> };
   models: { list(): Promise<{data:Model[]}>; verify(id:string): Promise<{state:string;provider?:string;summary?:string;checks?:Check[]}> };
   chat: { completions: { create(input:{model:string;messages:{role:string;content:string}[];max_tokens:number}): Promise<Completion> } };
   receipts: { verify(receipt:unknown): Promise<{ok:boolean;checks?:Check[];explorer?:string}> };
@@ -32,7 +31,6 @@ export default function AgentWorkspace() {
   const browse = useRef<Client|null>(null);
   const chat = useRef<Client|null>(null);
   const [models,setModels] = useState<Model[]>([]);
-  const [creditBalance,setCreditBalance] = useState<number|null>(null);
   const [model,setModel] = useState("");
   const [messages,setMessages] = useState<Message[]>([]);
   const [prompt,setPrompt] = useState("");
@@ -68,7 +66,6 @@ export default function AgentWorkspace() {
         if (!active) return;
         setModels(result.data || []);
         setModel(result.data?.[0]?.id || "");
-        setCreditBalance(await (await client("browse")).credits.left());
         if (!result.data?.length) setNotice("R0 is reachable, but no verified models are currently listed.");
       } catch (e) {
         if (active) setError(e instanceof Error ? e.message : "Could not load R0 models.");
@@ -102,7 +99,6 @@ export default function AgentWorkspace() {
       setVerification(result.r0?.verification || null);
       setReceipt(result.r0?.receipt || null);
       setReceiptResult(null); setCode("");
-      setCreditBalance(await c.credits.left());
       setNotice(result.r0?.receipt ? "Response received with a signed R0 receipt." : "Response received. No receipt was attached to this answer.");
     } catch (e) {
       setMessages(messages); setPrompt(question);
@@ -158,7 +154,6 @@ export default function AgentWorkspace() {
       </section>
       <aside className={styles.side}>
         <section className={styles.sideCard}><span className={styles.overline}>ACCESS</span><h3>Connect R0 credits</h3><p>R0 requires credits for browser chat. Add an R0 credit code to start; R0 claims it on first use and spendable credits stay in this tab session.</p><label htmlFor="r0-credit">R0 credit code</label><input id="r0-credit" type="password" autoComplete="off" spellCheck={false} placeholder="r0c-…" value={code} onChange={e=>setCode(e.target.value)} disabled={sending||!!chat.current}/><small>{chat.current?"Credit session initialized in this tab.":"The code is sent directly to R0 on first use. Spendable credits stay in this tab session."}</small><a href="https://app.r0.computer/" target="_blank" rel="noreferrer">Get R0 access</a></section>
-        <section className={styles.sideCard}><span className={styles.overline}>R0 CREDITS</span><div className={styles.modelCount}>{creditBalance===null?"—":String(creditBalance).padStart(2,"0")}</div><h3>Available credits</h3><p>{creditBalance===null?"Add an R0 credit code to check the balance.":"Credits available in this tab. Spendable credit tokens are cleared when this tab session ends."}</p></section>
         <section className={styles.sideCard}><span className={styles.overline}>MODEL CATALOG</span><div className={styles.modelCount}>{loading?"—":String(models.length).padStart(2,"0")}</div><h3>Available verified models</h3><p>{loading?"Reading the live R0 model catalog.":models.length?"Only models currently listed by R0 appear here. Every chat performs its own fresh enclave checks.":"R0 is not listing models at the moment."}</p>{selected&&<div className={styles.modelFacts}><span>Provider <b>{selected.owned_by||"R0"}</b></span><span>Credits / request <b>{selected.r0?.credits??"Varies"}</b></span><span>Context <b>{selected.r0?.context?.toLocaleString()??"—"}</b></span></div>}</section>
         <section className={styles.sideCard}><span className={styles.overline}>PRIVACY & SAFETY</span><h3>What happens to your prompt?</h3><ul><li>R0 checks enclave attestation before sending a chat.</li><li>The SDK checks the enclave and encrypts the conversation on your device before sending it.</li><li>The model enclave processes the prompt. Never submit seed phrases or private keys.</li><li>ClankOHM does not receive or store your R0 credit code on its server.</li></ul><a href="https://docs.r0.computer/build.html" target="_blank" rel="noreferrer">Read R0 security docs</a></section>
       </aside>
