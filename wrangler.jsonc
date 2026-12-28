@@ -3,46 +3,16 @@
   "name": "clankrecap",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-21",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
-  "vars": {
-    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_cmlnaHQtY2hhbW9pcy02OTQwLmNsZXJrLmFjY291bnRzLmRldiQ"
-  },
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
-  },
-  "ai": {
-    "binding": "AI",
-    "remote": true
-  },
-  "observability": {
-    "enabled": true
-  },
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": { "NEXT_PUBLIC_PRIVY_APP_ID": "cmy7e6sq700760hl9wo2bdxg3" },
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "ai": { "binding": "AI", "remote": true },
+  "observability": { "enabled": true },
   "ratelimits": [
-    {
-      "name": "CLANKRECAP_AI_LIMITER",
-      "namespace_id": "20261222",
-      "simple": {
-        "limit": 10,
-        "period": 60
-      }
-    },
-    {
-      "name": "CLANKRECAP_ONCHAIN_LIMITER",
-      "namespace_id": "20261223",
-      "simple": {
-        "limit": 30,
-        "period": 60
-      }
-    }
+    { "name": "CLANKRECAP_AI_LIMITER", "namespace_id": "20261222", "simple": { "limit": 10, "period": 60 } },
+    { "name": "CLANKRECAP_ONCHAIN_LIMITER", "namespace_id": "20261223", "simple": { "limit": 30, "period": 60 } }
   ],
   "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "clankrecap-library",
-      "database_id": "ba95d185-6d53-46da-ac5c-457350f23587"
-    }
+    { "binding": "DB", "database_name": "clankrecap-library", "database_id": "ba95d185-6d53-46da-ac5c-457350f23587" }
   ]
 }
