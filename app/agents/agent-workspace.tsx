@@ -1,0 +1,152 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import styles from "./agents.module.css";
+
+type Model = { id: string; owned_by?: string; r0?: { credits?: number; context?: number } };
+type Check = { id: string; label: string; status: string; detail?: string };
+type Message = { role: "user" | "assistant"; content: string };
+type Client = {
+  models: { list(): Promise<{data:Model[]}>; verify(id:string): Promise<{state:string;provider?:string;summary?:string;checks?:Check[]}> };
+  chat: { completions: { create(input:{model:string;messages:{role:string;content:string}[];max_tokens:number}): Promise<any> } };
+  receipts: { verify(receipt:unknown): Promise<{ok:boolean;checks?:Check[];explorer?:string}> };
+};
+// The SDK's browser credit store is deliberately memory-only for this first integration.
+let creditStoreText = "";
+const creditStore = { load: () => creditStoreText, save: (value:string) => { creditStoreText = value; } };
+const systemPrompt = "You are the ClankOHM ecosystem assistant. Explain Base, Clanker, token mechanics, liquidity and onchain data accurately. Distinguish verified facts from assumptions. Never imply guaranteed returns or yield. Never request seed phrases or private keys.";
+
+export default function AgentWorkspace() {
+  const browse = useRef<Client|null>(null);
+  const chat = useRef<Client|null>(null);
+  const [models,setModels] = useState<Model[]>([]);
+  const [model,setModel] = useState("");
+  const [messages,setMessages] = useState<Message[]>([]);
+  const [prompt,setPrompt] = useState("");
+  const [code,setCode] = useState("");
+  const [loading,setLoading] = useState(true);
+  const [sending,setSending] = useState(false);
+  const [checking,setChecking] = useState(false);
+  const [checkingReceipt,setCheckingReceipt] = useState(false);
+  const [verification,setVerification] = useState<{state:string;provider?:string;summary?:string;checks?:Check[]}|null>(null);
+  const [receipt,setReceipt] = useState<any>(null);
+  const [receiptResult,setReceiptResult] = useState<{ok:boolean;explorer?:string}|null>(null);
+  const [notice,setNotice] = useState("");
+  const [error,setError] = useState("");
+
+  const client = useCallback(async (kind:"browse"|"chat", creditCode?:string) => {
+    const existing = kind === "browse" ? browse.current : chat.current;
+    if (existing) return existing;
+    const { R0 } = await import("@r0computer/sdk");
+    const instance = kind === "browse"
+      ? new R0({credits:true,creditsStore:creditStore})
+      : new R0({code:creditCode || "",creditsStore:creditStore});
+    if (kind === "browse") browse.current = instance as Client;
+    else chat.current = instance as Client;
+    return instance as Client;
+  },[]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      setLoading(true);
+      try {
+        const result = await (await client("browse")).models.list();
+        if (!active) return;
+        setModels(result.data || []);
+        setModel(result.data?.[0]?.id || "");
+        if (!result.data?.length) setNotice("R0 is reachable, but no verified models are currently listed.");
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : "Could not load R0 models.");
+      } finally { if (active) setLoading(false); }
+    })();
+    return () => { active = false; };
+  },[client]);
+
+  async function verifyModel() {
+    if (!model) return;
+    setChecking(true); setError(""); setVerification(null);
+    try { setVerification(await (await client("browse")).models.verify(model)); }
+    catch (e) { setError(e instanceof Error ? e.message : "Model verification failed."); }
+    finally { setChecking(false); }
+  }
+
+  async function send(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const question = prompt.trim();
+    if (!question || sending) return;
+    if (!chat.current && !code.trim()) { setError("Enter an R0 credit code before sending your first message. Paid wallet transactions are not enabled here."); return; }
+    setSending(true); setError(""); setNotice("");
+    const next = [...messages,{role:"user" as const,content:question}];
+    setMessages(next); setPrompt("");
+    try {
+      const c = await client("chat",code.trim());
+      const result = await c.chat.completions.create({model,messages:[{role:"system",content:systemPrompt},...next],max_tokens:900});
+      const answer = result.choices?.[0]?.message?.content;
+      if (typeof answer !== "string" || !answer.trim()) throw new Error("R0 returned no text answer.");
+      setMessages([...next,{role:"assistant",content:answer}]);
+      setVerification(result.r0?.verification || null);
+      setReceipt(result.r0?.receipt || null);
+      setReceiptResult(null); setCode("");
+      setNotice(result.r0?.receipt ? "Response received with a signed R0 receipt." : "Response received. No receipt was attached to this answer.");
+    } catch (e) {
+      setMessages(messages); setPrompt(question);
+      setError(e instanceof Error ? e.message : "R0 could not complete this request.");
+      if (!creditStoreText) chat.current = null;
+    } finally { setSending(false); }
+  }
+
+  async function verifyReceipt() {
+    if (!receipt) return;
+    setCheckingReceipt(true); setReceiptResult(null); setError("");
+    try { setReceiptResult(await (chat.current ?? await client("browse")).receipts.verify(receipt)); }
+    catch (e) { setError(e instanceof Error ? e.message : "Receipt verification failed."); }
+    finally { setCheckingReceipt(false); }
+  }
+
+  const selected = models.find((item) => item.id === model);
+  return <main className={styles.page}><div className={styles.shell}>
+    <header className={styles.header}>
+      <Link href="/clankohm.html" className={styles.brand}><span className={styles.brandMark}>c</span>ClankOHM</Link>
+      <nav className={styles.nav}><Link href="/onchain">Onchain</Link><Link href="/swap">Swap</Link><Link href="/clankohm.html">Home</Link></nav>
+    </header>
+    <section className={styles.hero}>
+      <div className={styles.eyebrow}>CLANKOHM · VERIFIED AI</div>
+      <h1>Agent <em>Workspace.</em></h1>
+      <p>Use open AI models through R0. Model enclave checks run before your conversation is encrypted and sent.</p>
+      <div className={styles.heroMeta}><span><i className={styles.liveDot}/>R0 gateway</span><span>Base ecosystem assistant</span><span>Non-custodial</span></div>
+    </section>
+    <div className={styles.layout}>
+      <section className={styles.chatPanel}>
+        <div className={styles.panelHead}><div><span className={styles.overline}>WORKSPACE</span><h2>Ask ClankOHM AI</h2></div><span className={styles.status}>{loading?"CONNECTING":models.length?"R0 CONNECTED":"WAITING"}</span></div>
+        <div className={styles.modelBar}>
+          <label htmlFor="r0-model">Verified model</label>
+          <select id="r0-model" value={model} disabled={loading||!models.length} onChange={e=>{setModel(e.target.value);setVerification(null);}}>
+            {models.length?models.map(m=><option key={m.id} value={m.id}>{m.id}</option>):<option value="">{loading?"Loading models…":"No verified models available"}</option>}
+          </select>
+          <button type="button" onClick={verifyModel} disabled={!model||checking||loading}>{checking?"Checking…":"Verify enclave"}</button>
+        </div>
+        {verification&&<div className={styles.verification}><div><strong>Enclave: {verification.state.toUpperCase()}</strong><span>{verification.provider||"R0"}</span></div><p>{verification.summary||"R0 returned a verification result."}</p>{verification.checks?.slice(0,5).map(c=><div className={styles.check} key={c.id}><span>{c.label}</span><b data-state={c.status}>{c.status}</b></div>)}</div>}
+        <div className={styles.conversation} aria-live="polite">
+          {!messages.length&&<div className={styles.empty}><div className={styles.emptyMark}>c</div><h3>Start with a question.</h3><p>Explore ClankOHM, Base, Clanker, token design, liquidity mechanics, or onchain data.</p><div className={styles.suggestions}>{["Explain how a liquidity pool works on Base.","What should we verify before launching cOHM?","How can I inspect a Clanker token?"].map(q=><button type="button" key={q} onClick={()=>setPrompt(q)}>{q}</button>)}</div></div>}
+          {messages.map((m,i)=><article key={i+"-"+m.role} className={m.role==="user"?styles.userMessage:styles.aiMessage}><span>{m.role==="user"?"YOU":"CLANKOHM AI"}</span><p>{m.content}</p></article>)}
+          {sending&&<div className={styles.thinking}>Verifying and generating response…</div>}
+        </div>
+        <form className={styles.composer} onSubmit={send}>
+          <label htmlFor="r0-prompt">Your message</label>
+          <textarea id="r0-prompt" rows={3} maxLength={6000} value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Ask about ClankOHM or the Base ecosystem…" disabled={sending||!model}/>
+          <div className={styles.composerFoot}><span>{prompt.length}/6000 characters</span><button type="submit" disabled={sending||!prompt.trim()||!model}>{sending?"Working…":"Send message"}</button></div>
+        </form>
+        {error&&<p className={styles.error} role="alert">{error}</p>}
+        {notice&&<p className={styles.notice} role="status">{notice}</p>}
+        {receipt&&<div className={styles.receipt}><div><span className={styles.overline}>SIGNED RESPONSE</span><strong>R0 receipt available</strong><small>{receipt.receiptHash?receipt.receiptHash.slice(0,16)+"…"+receipt.receiptHash.slice(-10):"Receipt attached"}</small></div><button type="button" onClick={verifyReceipt} disabled={checkingReceipt}>{checkingReceipt?"Verifying…":"Verify receipt"}</button>{receiptResult&&<p data-ok={receiptResult.ok}>{receiptResult.ok?"Receipt verified.":"Receipt verification did not pass."}{receiptResult.explorer?<a href={receiptResult.explorer} target="_blank" rel="noreferrer"> View proof</a>:null}</p>}</div>}
+      </section>
+      <aside className={styles.side}>
+        <section className={styles.sideCard}><span className={styles.overline}>ACCESS</span><h3>Connect R0 credits</h3><p>R0 does not allow anonymous free-tier requests from browser pages. Enter an R0 credit code to enable chat.</p><label htmlFor="r0-credit">R0 credit code</label><input id="r0-credit" type="password" autoComplete="off" spellCheck={false} placeholder="r0c-…" value={code} onChange={e=>setCode(e.target.value)} disabled={sending||!!chat.current}/><small>{chat.current?"Credit session initialized in this tab.":"Code is held in memory and sent directly to R0 when first used."}</small><a href="https://app.r0.computer/" target="_blank" rel="noreferrer">Get R0 access</a></section>
+        <section className={styles.sideCard}><span className={styles.overline}>MODEL CATALOG</span><div className={styles.modelCount}>{loading?"—":String(models.length).padStart(2,"0")}</div><h3>Available verified models</h3><p>{loading?"Reading the live R0 model catalog.":models.length?"Only models currently listed by R0 appear here. Every chat performs its own fresh enclave checks.":"R0 is not listing models at the moment."}</p>{selected&&<div className={styles.modelFacts}><span>Provider <b>{selected.owned_by||"R0"}</b></span><span>Credits / request <b>{selected.r0?.credits??"Varies"}</b></span><span>Context <b>{selected.r0?.context?.toLocaleString()??"—"}</b></span></div>}</section>
+        <section className={styles.sideCard}><span className={styles.overline}>PRIVACY & SAFETY</span><h3>What happens to your prompt?</h3><ul><li>R0 checks enclave attestation before sending a chat.</li><li>The conversation is encrypted in your browser before leaving your device.</li><li>The model enclave processes the prompt. Never submit seed phrases or private keys.</li><li>ClankOHM does not receive or store your R0 credit code on its server.</li></ul><a href="https://docs.r0.computer/build.html" target="_blank" rel="noreferrer">Read R0 security docs</a></section>
+      </aside>
+    </div>
+    <footer className={styles.footer}><span>CLANKOHM · R0 VERIFIED AI</span><span>AI responses can be wrong. Verify important onchain facts independently.</span></footer>
+  </div></main>;
+}
