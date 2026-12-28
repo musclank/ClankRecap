@@ -11,6 +11,6 @@ export default function PrivyLogin() {
     return <div className="privy-auth-actions"><button className="privy-main-button" onClick={() => login()}>Continue with Privy</button><p>Choose email, Google, or connect an existing wallet in the secure Privy window.</p></div>;
   }
   const wallet = wallets[0]?.address;
-  const identity = user?.email?.address || user?.google?.email || user?.wallet?.address || "Connected account";
+  const identity = user?.email?.address || user?.wallet?.address || "Connected account";
   return <div className="privy-authenticated"><span className="privy-check">✓</span><b>You're connected.</b><span>{identity}</span>{wallet && <code>{wallet}</code>}<div className="privy-account-actions"><Link className="privy-main-button" href="/dashboard">Open workspace</Link><button className="privy-logout-button" onClick={() => logout()}>Sign out</button></div></div>;
 }
