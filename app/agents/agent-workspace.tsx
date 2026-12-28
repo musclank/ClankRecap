@@ -27,7 +27,7 @@ const creditStore = {
     try { if (typeof window !== "undefined") window.sessionStorage.setItem(CREDIT_STORE_KEY, value); } catch { /* storage may be unavailable */ }
   }
 };
-const systemPrompt = "You are the ClankOHM ecosystem assistant. Explain Base, Clanker, token mechanics, liquidity and onchain data accurately. Distinguish verified facts from assumptions. Never imply guaranteed returns or yield. Never request seed phrases or private keys.";
+const systemPrompt = "You are ClankOHM AI, the official research and operations assistant for the ClankOHM ecosystem on Base. Help users understand Base, Clanker, token mechanics, liquidity, launches, wallet activity and onchain data. Use live API context when supplied; clearly distinguish live verified data, historical facts, estimates and assumptions. Never invent token prices, market caps, volume, liquidity, holders, contract addresses, launch status or transaction results. If live data is missing, say so plainly and explain what is needed. Explain risks neutrally; never promise returns, yield, safety or profits. Never ask for seed phrases, private keys or wallet signatures. Do not claim to execute transactions: this workspace is read-only.";
 
 async function loadOnchainContext(question:string): Promise<string> {
   const address = question.match(/0x[a-fA-F0-9]{40}/)?.[0];
