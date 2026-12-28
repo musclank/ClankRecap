@@ -9,19 +9,30 @@ type Message = { role: "user" | "assistant"; content: string };
 type R0Receipt = { receiptHash?: string; [key: string]: unknown };
 type Completion = { choices?: { message?: { content?: string | null } }[]; r0?: { verification?: { state: string; provider?: string; summary?: string; checks?: Check[] }; receipt?: R0Receipt | null } };
 type Client = {
+  credits: { left(): Promise<number | null> };
   models: { list(): Promise<{data:Model[]}>; verify(id:string): Promise<{state:string;provider?:string;summary?:string;checks?:Check[]}> };
   chat: { completions: { create(input:{model:string;messages:{role:string;content:string}[];max_tokens:number}): Promise<Completion> } };
   receipts: { verify(receipt:unknown): Promise<{ok:boolean;checks?:Check[];explorer?:string}> };
 };
-// The SDK's browser credit store is deliberately memory-only for this first integration.
-let creditStoreText = "";
-const creditStore = { load: () => creditStoreText, save: (value:string) => { creditStoreText = value; } };
+// Persist spendable R0 credit tokens for this tab only. They are credentials.
+const CREDIT_STORE_KEY = "clankohm.r0.credits";
+function readCreditStore() {
+  if (typeof window === "undefined") return "";
+  try { return window.sessionStorage.getItem(CREDIT_STORE_KEY) || ""; } catch { return ""; }
+}
+const creditStore = {
+  load: () => readCreditStore(),
+  save: (value:string) => {
+    try { if (typeof window !== "undefined") window.sessionStorage.setItem(CREDIT_STORE_KEY, value); } catch { /* storage may be unavailable */ }
+  }
+};
 const systemPrompt = "You are the ClankOHM ecosystem assistant. Explain Base, Clanker, token mechanics, liquidity and onchain data accurately. Distinguish verified facts from assumptions. Never imply guaranteed returns or yield. Never request seed phrases or private keys.";
 
 export default function AgentWorkspace() {
   const browse = useRef<Client|null>(null);
   const chat = useRef<Client|null>(null);
   const [models,setModels] = useState<Model[]>([]);
+  const [creditBalance,setCreditBalance] = useState<number|null>(null);
   const [model,setModel] = useState("");
   const [messages,setMessages] = useState<Message[]>([]);
   const [prompt,setPrompt] = useState("");
@@ -57,6 +68,7 @@ export default function AgentWorkspace() {
         if (!active) return;
         setModels(result.data || []);
         setModel(result.data?.[0]?.id || "");
+        setCreditBalance(await (await client("browse")).credits.left());
         if (!result.data?.length) setNotice("R0 is reachable, but no verified models are currently listed.");
       } catch (e) {
         if (active) setError(e instanceof Error ? e.message : "Could not load R0 models.");
@@ -90,11 +102,12 @@ export default function AgentWorkspace() {
       setVerification(result.r0?.verification || null);
       setReceipt(result.r0?.receipt || null);
       setReceiptResult(null); setCode("");
+      setCreditBalance(await c.credits.left());
       setNotice(result.r0?.receipt ? "Response received with a signed R0 receipt." : "Response received. No receipt was attached to this answer.");
     } catch (e) {
       setMessages(messages); setPrompt(question);
       setError(e instanceof Error ? e.message : "R0 could not complete this request.");
-      if (!creditStoreText) chat.current = null;
+      if (!readCreditStore()) chat.current = null;
     } finally { setSending(false); }
   }
 
@@ -110,12 +123,12 @@ export default function AgentWorkspace() {
   return <main className={styles.page}><div className={styles.shell}>
     <header className={styles.header}>
       <Link href="/clankohm.html" className={styles.brand}><span className={styles.brandMark}>c</span>ClankOHM</Link>
-      <nav className={styles.nav}><Link href="/onchain">Onchain</Link><Link href="/swap">Swap</Link><Link href="/clankohm.html">Home</Link></nav>
+      <nav className={styles.nav}><Link href="/onchain">Onchain</Link><Link href="/clankohm.html">Ecosystem</Link></nav>
     </header>
     <section className={styles.hero}>
       <div className={styles.eyebrow}>CLANKOHM · VERIFIED AI</div>
-      <h1>Agent <em>Workspace.</em></h1>
-      <p>Use open AI models through R0. Model enclave checks run before your conversation is encrypted and sent.</p>
+      <h1>ClankOHM <em>AI.</em></h1>
+      <p>Your AI command center for Base and Clanker. Research, understand onchain activity, and build agent workflows with R0 verified computing.</p>
       <div className={styles.heroMeta}><span><i className={styles.liveDot}/>R0 gateway</span><span>Base ecosystem assistant</span><span>Non-custodial</span></div>
     </section>
     <div className={styles.layout}>
@@ -144,9 +157,10 @@ export default function AgentWorkspace() {
         {receipt&&<div className={styles.receipt}><div><span className={styles.overline}>SIGNED RESPONSE</span><strong>R0 receipt available</strong><small>{receipt.receiptHash?receipt.receiptHash.slice(0,16)+"…"+receipt.receiptHash.slice(-10):"Receipt attached"}</small></div><button type="button" onClick={verifyReceipt} disabled={checkingReceipt}>{checkingReceipt?"Verifying…":"Verify receipt"}</button>{receiptResult&&<p data-ok={receiptResult.ok}>{receiptResult.ok?"Receipt verified.":"Receipt verification did not pass."}{receiptResult.explorer?<a href={receiptResult.explorer} target="_blank" rel="noreferrer"> View proof</a>:null}</p>}</div>}
       </section>
       <aside className={styles.side}>
-        <section className={styles.sideCard}><span className={styles.overline}>ACCESS</span><h3>Connect R0 credits</h3><p>R0 does not allow anonymous free-tier requests from browser pages. Enter an R0 credit code to enable chat.</p><label htmlFor="r0-credit">R0 credit code</label><input id="r0-credit" type="password" autoComplete="off" spellCheck={false} placeholder="r0c-…" value={code} onChange={e=>setCode(e.target.value)} disabled={sending||!!chat.current}/><small>{chat.current?"Credit session initialized in this tab.":"Code is held in memory and sent directly to R0 when first used."}</small><a href="https://app.r0.computer/" target="_blank" rel="noreferrer">Get R0 access</a></section>
+        <section className={styles.sideCard}><span className={styles.overline}>ACCESS</span><h3>Connect R0 credits</h3><p>R0 requires credits for browser chat. Add an R0 credit code to start; R0 claims it on first use and spendable credits stay in this tab session.</p><label htmlFor="r0-credit">R0 credit code</label><input id="r0-credit" type="password" autoComplete="off" spellCheck={false} placeholder="r0c-…" value={code} onChange={e=>setCode(e.target.value)} disabled={sending||!!chat.current}/><small>{chat.current?"Credit session initialized in this tab.":"The code is sent directly to R0 on first use. Spendable credits stay in this tab session."}</small><a href="https://app.r0.computer/" target="_blank" rel="noreferrer">Get R0 access</a></section>
+        <section className={styles.sideCard}><span className={styles.overline}>R0 CREDITS</span><div className={styles.modelCount}>{creditBalance===null?"—":String(creditBalance).padStart(2,"0")}</div><h3>Available credits</h3><p>{creditBalance===null?"Add an R0 credit code to check the balance.":"Credits available in this tab. Spendable credit tokens are cleared when this tab session ends."}</p></section>
         <section className={styles.sideCard}><span className={styles.overline}>MODEL CATALOG</span><div className={styles.modelCount}>{loading?"—":String(models.length).padStart(2,"0")}</div><h3>Available verified models</h3><p>{loading?"Reading the live R0 model catalog.":models.length?"Only models currently listed by R0 appear here. Every chat performs its own fresh enclave checks.":"R0 is not listing models at the moment."}</p>{selected&&<div className={styles.modelFacts}><span>Provider <b>{selected.owned_by||"R0"}</b></span><span>Credits / request <b>{selected.r0?.credits??"Varies"}</b></span><span>Context <b>{selected.r0?.context?.toLocaleString()??"—"}</b></span></div>}</section>
-        <section className={styles.sideCard}><span className={styles.overline}>PRIVACY & SAFETY</span><h3>What happens to your prompt?</h3><ul><li>R0 checks enclave attestation before sending a chat.</li><li>The conversation is encrypted in your browser before leaving your device.</li><li>The model enclave processes the prompt. Never submit seed phrases or private keys.</li><li>ClankOHM does not receive or store your R0 credit code on its server.</li></ul><a href="https://docs.r0.computer/build.html" target="_blank" rel="noreferrer">Read R0 security docs</a></section>
+        <section className={styles.sideCard}><span className={styles.overline}>PRIVACY & SAFETY</span><h3>What happens to your prompt?</h3><ul><li>R0 checks enclave attestation before sending a chat.</li><li>The SDK checks the enclave and encrypts the conversation on your device before sending it.</li><li>The model enclave processes the prompt. Never submit seed phrases or private keys.</li><li>ClankOHM does not receive or store your R0 credit code on its server.</li></ul><a href="https://docs.r0.computer/build.html" target="_blank" rel="noreferrer">Read R0 security docs</a></section>
       </aside>
     </div>
     <footer className={styles.footer}><span>CLANKOHM · R0 VERIFIED AI</span><span>AI responses can be wrong. Verify important onchain facts independently.</span></footer>
