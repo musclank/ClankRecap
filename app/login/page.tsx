@@ -11,11 +11,11 @@ export default function LoginPage() {
         <Link className="info-back" href="/">Back to home</Link>
       </header>
       <section className="auth-card">
-        <span className="kicker">YOUR PERSONAL WORKSPACE</span>
-        <h1>Welcome to ClankOHM.</h1>
-        <p>Connect your existing wallet to access your ClankOHM workspace on Base. Email and Google sign-in are not available.</p>
+        <span className="kicker">CLANKOHM · BASE NETWORK</span>
+        <h1>Sign in to ClankOHM</h1>
+        <p>Your verified agent desk on Base.</p>
         <PrivyLogin />
-        <p className="auth-privacy">Authentication and wallet access are handled by Privy. ClankOHM never asks for your seed phrase or private key.</p>
+        
         <div className="auth-powered">POWERED BY PRIVY <span>·</span> BASE NETWORK</div>
       </section>
     </main>
