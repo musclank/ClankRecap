@@ -439,7 +439,7 @@ export default function SwapPage() {
     <section className="swap-info-grid">
       <article><h3>Find any indexed Base token</h3><p>Search names and tickers, or import an ERC-20 by its contract address.</p></article>
       <article><h3>Compare the live route</h3><p>Uniswap checks available liquidity and returns a quote when a route can be executed.</p></article>
-      <article><h3>Sign from your wallet</h3><p>Token approval and swap execution remain under your wallet's control.</p></article>
+      <article><h3>Sign from your wallet</h3><p>Token approval and swap execution remain under your wallet&apos;s control.</p></article>
     </section>
     <footer className="swap-footer"><span>CLANKOHM · BASE</span><Link href="/clankohm.html">Back to ClankOHM</Link></footer>
   </div></main>;
