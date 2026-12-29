@@ -44,7 +44,8 @@ export async function POST(request: Request) {
         "x-api-key": env.UNISWAP_API_KEY,
         "Content-Type": "application/json",
         Accept: "application/json",
-        "x-universal-router-version": "2.1.2"
+        "x-universal-router-version": "2.1.2",
+        "x-permit2-disabled": "true"
       },
       body: JSON.stringify({
         tokenIn,
