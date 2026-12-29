@@ -1,20 +1,19 @@
 import type { MetadataRoute } from "next";
 
-const brandLogo = "https://iili.io/rZF8K29B.png";
-
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "ClankRecap",
-    short_name: "ClankRecap",
-    description: "Clear recaps, key insights, timelines, and Base onchain intelligence.",
+    name: "ClankOHM",
+    short_name: "cOHM",
+    description: "ClankOHM token intelligence and AI workspace on Base.",
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#080b18",
-    theme_color: "#080b18",
+    background_color: "#f5f8ff",
+    theme_color: "#f5f8ff",
     icons: [
-      { src: brandLogo, sizes: "512x512", type: "image/png", purpose: "any" }
+      { src: "/icon", sizes: "64x64", type: "image/png", purpose: "any" },
+      { src: "/apple-icon", sizes: "180x180", type: "image/png", purpose: "any" }
     ]
   };
 }
