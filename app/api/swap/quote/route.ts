@@ -19,8 +19,6 @@ export async function POST(request: Request) {
     if (!env.CLANKRECAP_ONCHAIN_LIMITER || !clientIp) return fail("Quote protection is not configured.", 503);
     const limited = await env.CLANKRECAP_ONCHAIN_LIMITER.limit({ key: `swap-quote:${clientIp}` });
     if (!limited.success) return fail("Too many quote requests. Please wait a moment.", 429);
-    if (!env.UNISWAP_API_KEY) return fail("Swap quotes are not enabled yet. The site owner must add the Uniswap Trading API key to Cloudflare as UNISWAP_API_KEY.", 503);
-
     const body = await request.json() as Record<string, unknown>;
     const tokenIn = typeof body.tokenIn === "string" ? body.tokenIn : "";
     const tokenOut = typeof body.tokenOut === "string" ? body.tokenOut : "";
