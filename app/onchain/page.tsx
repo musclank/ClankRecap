@@ -223,7 +223,7 @@ export default function OnchainPage() {
 
       <div className="onchain-bento-grid">
       <section className="onchain-section base-lookup-section">
-        <button className="official-token-slot" type="button" disabled aria-label="Reserved space for the official ClankOHM token address" title="Official token address will be added here"></button>
+        <a className="official-token-slot" href="https://www.clanker.world/clanker/0xb7b82f1d35CA0AD17aC562464D91d86D09C5ccCc" target="_blank" rel="noreferrer" aria-label="Open official ClankOHM cOHM token on Clanker"><span className="official-token-label">OFFICIAL CLANKOHM TOKEN · BASE</span><strong>$cOHM</strong><span className="official-token-address">0xb7b82f1d35CA0AD17aC562464D91d86D09C5ccCc</span><span className="official-token-link">View token on Clanker</span></a>
         <div className="onchain-heading"><div><span className="kicker">BASE NETWORK</span><h2>Address inspector</h2></div></div>
         <p className="onchain-intro">Read the public ETH balance, transaction count, and contract bytecode directly from Base mainnet.</p>
         <label htmlFor="base-address-lookup">Base wallet or contract address</label>
