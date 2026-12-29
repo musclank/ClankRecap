@@ -158,3 +158,26 @@ html,body{background:#f5f8ff;color:#0a0b0d}
 .cl-market-logo img{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-width:0;min-height:0;object-fit:contain;object-position:center;border-radius:inherit}
 .cl-market-logo>b{font:700 12px var(--mono);color:#0000cc}
 @media(max-width:680px){.cl-market-logo{width:38px;height:38px;min-width:38px;min-height:38px;max-width:38px;max-height:38px;flex-basis:38px}}
+
+
+/* ClankOHM branded wallet sign-in */
+.auth-card{width:min(100%,440px);padding:34px 32px}
+.auth-card .kicker{display:inline-flex;align-items:center;gap:8px}
+.auth-card h1{font-size:clamp(30px,6vw,39px);line-height:1.14;margin:16px 0 9px}
+.auth-card>p:not(.auth-privacy){margin:0 0 23px;font-size:13px;color:#65738b}
+.clank-wallet-login{margin:22px 0 0}
+.clank-wallet-list{display:grid;gap:10px}
+.clank-wallet-option{width:100%;min-height:58px;display:flex;align-items:center;gap:13px;padding:10px 14px;border:1px solid #d8e3f5;border-radius:8px;background:#fff;color:#17264a;text-align:left;font:600 13px 'DM Sans',sans-serif;cursor:pointer;transition:border-color .16s,background .16s,transform .16s}
+.clank-wallet-option:hover:not(:disabled){border-color:#0000ff;background:#f8faff;transform:translateY(-1px)}
+.clank-wallet-option:disabled{opacity:.65;cursor:wait}
+.clank-wallet-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:9px;font:800 17px 'DM Sans',sans-serif}
+.wallet-metamask{background:#fff0e5;color:#e27625}
+.wallet-coinbase{background:#e8f0ff;color:#1652f0}
+.wallet-rainbow{background:linear-gradient(135deg,#ffe4f0,#e9e8ff 55%,#dcf6ff);color:#8a4dca}
+.wallet-other{background:#edf2ff;color:#0000cc;font-size:22px;letter-spacing:1px}
+.clank-wallet-status{margin-left:auto;color:#71809a;font:10px 'DM Mono',monospace}
+.clank-wallet-continue{display:grid;gap:10px;padding:13px;margin-top:14px;border:1px solid #cbd8ef;border-radius:8px;background:#f5f8ff;color:#53627a;font-size:11px}
+.clank-wallet-continue button{min-height:42px;border:0;border-radius:6px;background:#0000ff;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.clank-wallet-error{margin:12px 0 0!important;padding:10px 12px;border:1px solid #efc7c7;border-radius:6px;background:#fff3f3;color:#a33!important;font-size:11px!important;line-height:1.6}
+.clank-wallet-note{margin:17px 0 0!important;padding-top:15px;border-top:1px solid #e2e9f4;font-size:10px!important;line-height:1.7!important;color:#71809a!important;text-align:center}
+@media(max-width:520px){.auth-card{padding:28px 20px}.clank-wallet-option{min-height:56px}}
