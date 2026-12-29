@@ -73,7 +73,7 @@ export async function GET(request: Request) {
           name: token.name || "Unknown token",
           symbol: token.symbol || "—",
           image: pair.info?.imageUrl || "",
-          priceUsd: token.address.toLowerCase() === pair.baseToken.address.toLowerCase()
+          priceUsd: address.toLowerCase() === pair.baseToken.address.toLowerCase()
             ? (pair.priceUsd || null)
             : (Number(pair.priceUsd) > 0 && Number(pair.priceNative) > 0 ? String(Number(pair.priceUsd) / Number(pair.priceNative)) : null),
           liquidityUsd: Number.isFinite(liquidity) ? liquidity : 0,
@@ -83,7 +83,7 @@ export async function GET(request: Request) {
           pairAddress: pair.pairAddress || "",
           dex: pair.dexId || "DEX",
           pairUrl: pair.url || "",
-          quoteSymbol: token.address.toLowerCase() === pair.baseToken.address.toLowerCase() ? (pair.quoteToken?.symbol || "") : (pair.baseToken?.symbol || "")
+          quoteSymbol: address.toLowerCase() === pair.baseToken.address.toLowerCase() ? (pair.quoteToken?.symbol || "") : (pair.baseToken?.symbol || "")
         };
         if (!current || item.liquidityUsd > current.liquidityUsd) byAddress.set(key, item);
       }
