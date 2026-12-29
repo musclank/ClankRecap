@@ -1,7 +1,7 @@
 import Link from "next/link";
 import PrivyLogin from "@/components/privy-login";
 
-export const metadata = { title: "Connect Wallet", description: "Connect your wallet to ClankOHM with Privy." };
+export const metadata = { title: "Sign in to ClankOHM", description: "Your verified agent desk on Base." };
 
 export default function LoginPage() {
   return (
