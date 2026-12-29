@@ -398,9 +398,19 @@ export default function SwapPage() {
           {!pickerQuery && <div className="swap-search-state">Try ETH, USDC, DEGEN, BRETT or paste a token address.</div>}
         </div>}
 
-        {quote?.provider !== "0x" && <div className="swap-controls">\n          <label htmlFor="swap-slippage">Slippage tolerance</label>\n          <select id="swap-slippage" value={slippage} onChange={event => setSlippage(event.target.value)}>\n            <option value="0.1">0.1%</option><option value="0.5">0.5%</option><option value="1">1.0%</option><option value="2">2.0%</option><option value="3">3.0%</option><option value="5">5.0%</option>\n          </select>\n        </div>}
+        {quote?.provider !== "0x" && <div className="swap-controls">
+          <label htmlFor="swap-slippage">Slippage tolerance</label>
+          <select id="swap-slippage" value={slippage} onChange={event => setSlippage(event.target.value)}>
+            <option value="0.1">0.1%</option><option value="0.5">0.5%</option><option value="1">1.0%</option><option value="2">2.0%</option><option value="3">3.0%</option><option value="5">5.0%</option>
+          </select>
+        </div>}
 
-        {quote && <div className="swap-quote-details">\n          <div><span>Estimated receive</span><strong>{quoteOutput} {toToken.symbol}</strong></div>\n          {quote.provider === "0x" && quote.minBuyAmount && <div><span>Minimum received</span><strong>{amountText(quote.minBuyAmount, toToken.decimals)} {toToken.symbol}</strong></div>}\n          <div><span>Route</span><strong>{routeLabel}</strong></div>\n          {quote.provider !== "0x" && <div><span>Slippage</span><strong>{slippage}%</strong></div>}\n          <div><span>Network</span><strong>Base</strong></div>
+        {quote && <div className="swap-quote-details">
+          <div><span>Estimated receive</span><strong>{quoteOutput} {toToken.symbol}</strong></div>
+          {quote.provider === "0x" && quote.minBuyAmount && <div><span>Minimum received</span><strong>{amountText(quote.minBuyAmount, toToken.decimals)} {toToken.symbol}</strong></div>}
+          <div><span>Route</span><strong>{routeLabel}</strong></div>
+          {quote.provider !== "0x" && <div><span>Slippage</span><strong>{slippage}%</strong></div>}
+          <div><span>Network</span><strong>Base</strong></div>
           {lowLiquidity && <p className="swap-warning">One selected token has less than $5,000 indexed liquidity. Price impact and execution risk may be high.</p>}
         </div>}
 
