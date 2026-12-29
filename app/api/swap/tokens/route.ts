@@ -10,6 +10,7 @@ type DexPair = {
   baseToken?: { address?: string; name?: string; symbol?: string };
   quoteToken?: { address?: string; name?: string; symbol?: string };
   priceUsd?: string;
+  priceNative?: string;
   liquidity?: { usd?: number };
   fdv?: number;
   marketCap?: number;
@@ -40,7 +41,7 @@ export async function GET(request: Request) {
     if (!limited.success) return fail("Too many token searches. Please wait a moment.", 429);
 
     const endpoint = addressPattern.test(query)
-      ? `https://api.dexscreener.com/latest/dex/tokens/${query}`
+      ? `https://api.dexscreener.com/token-pairs/v1/base/${query}`
       : `https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(query)}`;
     const response = await fetch(endpoint, {
       headers: { Accept: "application/json" },
@@ -59,7 +60,7 @@ export async function GET(request: Request) {
 
     for (const pair of pairs) {
       if (pair.chainId !== "base" || !pair.baseToken?.address) continue;
-      const candidates = [pair.baseToken, pair.quoteToken].filter((token): token is NonNullable<typeof token> => !!token?.address);
+      const candidates = [pair.baseToken, pair.quoteToken].filter((item): item is NonNullable<typeof item> => !!item?.address);
       for (const token of candidates) {
         const address = token.address!;
         if (!addressPattern.test(address)) continue;
@@ -71,7 +72,9 @@ export async function GET(request: Request) {
           name: token.name || "Unknown token",
           symbol: token.symbol || "—",
           image: pair.info?.imageUrl || "",
-          priceUsd: pair.priceUsd || null,
+          priceUsd: token.address.toLowerCase() === pair.baseToken.address.toLowerCase()
+            ? (pair.priceUsd || null)
+            : (Number(pair.priceUsd) > 0 && Number(pair.priceNative) > 0 ? String(Number(pair.priceUsd) / Number(pair.priceNative)) : null),
           liquidityUsd: Number.isFinite(liquidity) ? liquidity : 0,
           marketCapUsd: Number.isFinite(Number(pair.marketCap ?? pair.fdv)) ? Number(pair.marketCap ?? pair.fdv) : null,
           volume24hUsd: Number(pair.volume?.h24 ?? 0) || 0,
@@ -79,7 +82,7 @@ export async function GET(request: Request) {
           pairAddress: pair.pairAddress || "",
           dex: pair.dexId || "DEX",
           pairUrl: pair.url || "",
-          quoteSymbol: pair.quoteToken?.symbol || ""
+          quoteSymbol: token.address.toLowerCase() === pair.baseToken.address.toLowerCase() ? (pair.quoteToken?.symbol || "") : (pair.baseToken?.symbol || "")
         };
         if (!current || item.liquidityUsd > current.liquidityUsd) byAddress.set(key, item);
       }
