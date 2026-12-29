@@ -72,7 +72,7 @@ export async function POST(request: Request) {
               maxFeePerGas: typeof transaction.maxFeePerGas === "string" ? transaction.maxFeePerGas : undefined,
               maxPriorityFeePerGas: typeof transaction.maxPriorityFeePerGas === "string" ? transaction.maxPriorityFeePerGas : undefined
             },
-            allowance: allowance ? { spender: allowance.spender, actual: allowance.actual } : null,
+            allowance: allowance ? { spender: allowance.spender ?? result.allowanceTarget, actual: allowance.actual } : null,
             priceImpact: result.estimatedPriceImpact ?? null,
             minBuyAmount: result.minBuyAmount ?? null,
             route: result.route ?? null
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
       }
     }
 
-    if (!env.UNISWAP_API_KEY) return fail("No swap aggregator is configured. Add ZERO_EX_API_KEY or UNISWAP_API_KEY to Cloudflare Worker secrets.", 503);
+    if (!env.UNISWAP_API_KEY) return fail(env.ZERO_EX_API_KEY ? "0x could not find an executable route for this pair. Try another token pair or configure UNISWAP_API_KEY as a fallback." : "No swap aggregator is configured. Add ZERO_EX_API_KEY or UNISWAP_API_KEY to Cloudflare Worker secrets.", 503);
     const upstream = await fetch("https://trade-api.gateway.uniswap.org/v1/quote", {
       method: "POST",
       headers: {
