@@ -37,11 +37,12 @@ export async function POST(request: Request) {
     if (baseUnits <= 0n) return fail("The amount is too small for this token.", 400);
 
     const native = "0x0000000000000000000000000000000000000000";
-    if (env.ZERO_EX_API_KEY && tokenIn.toLowerCase() !== native && tokenOut.toLowerCase() !== native) {
+    const zeroExNative = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
+    if (env.ZERO_EX_API_KEY) {
       const params = new URLSearchParams({
         chainId: "8453",
-        sellToken: tokenIn,
-        buyToken: tokenOut,
+        sellToken: tokenIn.toLowerCase() === native ? zeroExNative : tokenIn,
+        buyToken: tokenOut.toLowerCase() === native ? zeroExNative : tokenOut,
         sellAmount: baseUnits.toString(),
         taker: swapper
       });
