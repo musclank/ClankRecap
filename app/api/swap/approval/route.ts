@@ -26,6 +26,9 @@ export async function POST(request: Request) {
     const input = q.input as Record<string, unknown> | undefined;
     const output = q.output as Record<string, unknown> | undefined;
     if (typeof input?.token !== "string" || typeof input.amount !== "string" || typeof output?.token !== "string") return fail("The quote is incomplete. Request a fresh quote.", 400);
+    if (input.token.toLowerCase() === "0x0000000000000000000000000000000000000000") {
+      return NextResponse.json({ approval: null, cancel: null }, { headers: { "Cache-Control": "no-store" } });
+    }
 
     const upstream = await fetch("https://trade-api.gateway.uniswap.org/v1/check_approval", {
       method: "POST",
