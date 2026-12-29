@@ -56,7 +56,8 @@ export async function POST(request: Request) {
         amount: baseUnits.toString(),
         swapper,
         slippageTolerance: slippage,
-        routingPreference: "BEST_PRICE"
+        routingPreference: "BEST_PRICE",
+        protocols: ["V2", "V3", "V4"]
       }),
       signal: AbortSignal.timeout(12_000)
     });
