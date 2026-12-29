@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { usePrivy, useWallets } from "@privy-io/react-auth";
-import { createPublicClient, formatUnits, http, isAddress, type Address } from "viem";
+import { createPublicClient, encodeFunctionData, formatUnits, http, isAddress, type Address } from "viem";
 import { base } from "viem/chains";
 
 type Token = {
@@ -22,10 +22,13 @@ type Token = {
 type SearchResponse = { tokens?: Array<Partial<Token> & { address: string }>; error?: string };
 type TxRequest = { to: string; data: string; value: string; chainId: number; gasLimit?: string; maxFeePerGas?: string; maxPriorityFeePerGas?: string; gasPrice?: string; from?: string };
 type QuoteShape = {
+  provider?: "0x" | "Uniswap";
   input?: { token?: string; amount?: string };
   output?: { token?: string; amount?: string };
-  route?: unknown[];
-  priceImpact?: string | number;
+  transaction?: TxRequest;
+  allowance?: { spender?: string; actual?: string } | null;
+  route?: unknown[] | null;
+  priceImpact?: string | number | null;
   gasFee?: string;
   [key: string]: unknown;
 };
@@ -278,33 +281,53 @@ export default function SwapPage() {
     setTxHash("");
     try {
       notify("Checking token approval…");
-      if (fromToken.address.toLowerCase() !== NATIVE_ETH.address) {
-        const approvalResponse = await fetch("/api/swap/approval", {
+      let swapTransaction: TxRequest | undefined;
+      if (quote.provider === "0x") {
+        const allowance = quote.allowance;
+        const spender = allowance?.spender;
+        const actual = BigInt(allowance?.actual ?? "0");
+        const required = BigInt(quote.input?.amount ?? "0");
+        if (fromToken.address.toLowerCase() !== NATIVE_ETH.address && spender && actual < required) {
+          notify("Approve the token allowance in your wallet. Review the spender and amount before signing.");
+          const approvalData = encodeFunctionData({
+            abi: [{ type: "function", name: "approve", stateMutability: "nonpayable", inputs: [{ name: "spender", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ type: "bool" }] }],
+            functionName: "approve",
+            args: [spender as Address, required]
+          });
+          await sendWalletTransaction({ to: fromToken.address, data: approvalData, value: "0", chainId: 8453 });
+        }
+        swapTransaction = quote.transaction;
+      } else {
+        if (fromToken.address.toLowerCase() !== NATIVE_ETH.address) {
+          const approvalResponse = await fetch("/api/swap/approval", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ walletAddress: account, quote })
+          });
+          const approvalData = await approvalResponse.json() as { approval?: TxRequest | null; cancel?: TxRequest | null; error?: string };
+          if (!approvalResponse.ok) throw new Error(approvalData.error || "Approval check failed.");
+          if (approvalData.cancel) {
+            notify("A previous token allowance must be reset. Confirm the reset in your wallet.");
+            await sendWalletTransaction(approvalData.cancel);
+          }
+          if (approvalData.approval) {
+            notify("Approve token spending in your wallet. This is a separate onchain transaction.");
+            await sendWalletTransaction(approvalData.approval);
+          }
+        }
+        notify("Building the final swap transaction…");
+        const swapResponse = await fetch("/api/swap/transaction", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ walletAddress: account, quote })
+          body: JSON.stringify({ quote })
         });
-        const approvalData = await approvalResponse.json() as { approval?: TxRequest | null; cancel?: TxRequest | null; error?: string };
-        if (!approvalResponse.ok) throw new Error(approvalData.error || "Approval check failed.");
-        if (approvalData.cancel) {
-          notify("A previous token allowance must be reset. Confirm the reset in your wallet.");
-          await sendWalletTransaction(approvalData.cancel);
-        }
-        if (approvalData.approval) {
-          notify("Approve token spending in your wallet. This is a separate onchain transaction.");
-          await sendWalletTransaction(approvalData.approval);
-        }
+        const swapData = await swapResponse.json() as { swap?: TxRequest; error?: string };
+        if (!swapResponse.ok || !swapData.swap) throw new Error(swapData.error || "Could not prepare the swap.");
+        swapTransaction = swapData.swap;
       }
-      notify("Building the final swap transaction…");
-      const swapResponse = await fetch("/api/swap/transaction", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quote })
-      });
-      const swapData = await swapResponse.json() as { swap?: TxRequest; error?: string };
-      if (!swapResponse.ok || !swapData.swap) throw new Error(swapData.error || "Could not prepare the swap.");
+      if (!swapTransaction) throw new Error("The aggregator did not return a transaction.");
       notify("Review and confirm the swap in your wallet.");
-      const hash = await sendWalletTransaction(swapData.swap);
+      const hash = await sendWalletTransaction(swapTransaction);
       setTxHash(hash);
       setQuote(null);
       notify("Swap confirmed on Base.", "success");
@@ -315,7 +338,7 @@ export default function SwapPage() {
     }
   }
 
-  const routeLabel = quote ? (Array.isArray(quote.route) ? "Uniswap route" : "Best available route") : "Not quoted";
+  const routeLabel = quote ? (quote.provider === "0x" ? "0x · multi-DEX" : "Uniswap AMM") : "Not quoted";
   const pickerResults = activePicker === "from" ? fromResults : toResults;
   const pickerQuery = activePicker === "from" ? fromQuery : toQuery;
   const pickerBusy = searching === activePicker;
