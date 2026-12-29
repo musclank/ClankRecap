@@ -49,8 +49,8 @@ export async function GET(request: Request) {
     });
     if (!response.ok) return fail("Token discovery is temporarily unavailable.", 502);
 
-    const payload = await response.json() as { pairs?: DexPair[] };
-    const pairs = Array.isArray(payload.pairs) ? payload.pairs : [];
+    const payload = await response.json() as { pairs?: DexPair[] } | DexPair[];
+    const pairs = Array.isArray(payload) ? payload : Array.isArray(payload.pairs) ? payload.pairs : [];
     const byAddress = new Map<string, {
       address: string; name: string; symbol: string; image: string;
       priceUsd: string | null; liquidityUsd: number; marketCapUsd: number | null;
@@ -60,7 +60,8 @@ export async function GET(request: Request) {
 
     for (const pair of pairs) {
       if (pair.chainId !== "base" || !pair.baseToken?.address) continue;
-      const candidates = [pair.baseToken, pair.quoteToken].filter((item): item is NonNullable<typeof item> => !!item?.address);
+      const candidates = [pair.baseToken, pair.quoteToken].filter((item): item is NonNullable<typeof item> => !!item?.address)
+        .filter(item => addressPattern.test(query) || item.symbol?.toLowerCase().includes(query.toLowerCase()) || item.name?.toLowerCase().includes(query.toLowerCase()));
       for (const token of candidates) {
         const address = token.address!;
         if (!addressPattern.test(address)) continue;
