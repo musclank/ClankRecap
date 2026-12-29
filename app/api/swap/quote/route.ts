@@ -3,7 +3,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { isAddress, parseUnits } from "viem";
 
 type RateLimiter = { limit(input: { key: string }): Promise<{ success: boolean }> };
-type Env = { CLANKRECAP_ONCHAIN_LIMITER?: RateLimiter; UNISWAP_API_KEY?: string };
+type Env = { CLANKRECAP_ONCHAIN_LIMITER?: RateLimiter; UNISWAP_API_KEY?: string; ZERO_EX_API_KEY?: string };
 
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
@@ -38,6 +38,51 @@ export async function POST(request: Request) {
     const baseUnits = parseUnits(amount, decimalsIn);
     if (baseUnits <= 0n) return fail("The amount is too small for this token.", 400);
 
+    const native = "0x0000000000000000000000000000000000000000";
+    if (env.ZERO_EX_API_KEY && tokenIn.toLowerCase() !== native && tokenOut.toLowerCase() !== native) {
+      const params = new URLSearchParams({
+        chainId: "8453",
+        sellToken: tokenIn,
+        buyToken: tokenOut,
+        sellAmount: baseUnits.toString(),
+        taker: swapper
+      });
+      const zeroEx = await fetch("https://api.0x.org/swap/allowance-holder/quote?" + params.toString(), {
+        headers: { "0x-api-key": env.ZERO_EX_API_KEY, "0x-version": "v2", Accept: "application/json" },
+        signal: AbortSignal.timeout(12_000)
+      });
+      if (zeroEx.ok) {
+        const result = await zeroEx.json() as Record<string, unknown>;
+        const transaction = result.transaction as Record<string, unknown> | undefined;
+        if (result.liquidityAvailable === true && transaction && typeof transaction.to === "string" && typeof transaction.data === "string" && transaction.data.startsWith("0x") && typeof result.buyAmount === "string") {
+          const issues = result.issues as Record<string, unknown> | undefined;
+          const allowance = issues?.allowance as Record<string, unknown> | undefined;
+          const quote = {
+            provider: "0x",
+            input: { token: tokenIn, amount: baseUnits.toString() },
+            output: { token: tokenOut, amount: result.buyAmount },
+            swapper,
+            transaction: {
+              to: transaction.to,
+              data: transaction.data,
+              value: typeof transaction.value === "string" ? transaction.value : "0",
+              chainId: 8453,
+              gasLimit: typeof transaction.gas === "string" ? transaction.gas : undefined,
+              gasPrice: typeof transaction.gasPrice === "string" ? transaction.gasPrice : undefined,
+              maxFeePerGas: typeof transaction.maxFeePerGas === "string" ? transaction.maxFeePerGas : undefined,
+              maxPriorityFeePerGas: typeof transaction.maxPriorityFeePerGas === "string" ? transaction.maxPriorityFeePerGas : undefined
+            },
+            allowance: allowance ? { spender: allowance.spender, actual: allowance.actual } : null,
+            priceImpact: result.estimatedPriceImpact ?? null,
+            minBuyAmount: result.minBuyAmount ?? null,
+            route: result.route ?? null
+          };
+          return NextResponse.json({ chainId: 8453, provider: "0x", quote }, { headers });
+        }
+      }
+    }
+
+    if (!env.UNISWAP_API_KEY) return fail("No swap aggregator is configured. Add ZERO_EX_API_KEY or UNISWAP_API_KEY to Cloudflare Worker secrets.", 503);
     const upstream = await fetch("https://trade-api.gateway.uniswap.org/v1/quote", {
       method: "POST",
       headers: {
@@ -67,7 +112,7 @@ export async function POST(request: Request) {
       const message = typeof result.detail === "string" ? result.detail : typeof result.errorCode === "string" ? result.errorCode : "No executable route was found for this token pair and amount.";
       return fail(message.slice(0, 240), upstream.status === 429 ? 429 : 422);
     }
-    return NextResponse.json({ chainId: 8453, provider: "Uniswap Trading API", ...result }, { headers });
+    return NextResponse.json({ chainId: 8453, provider: "Uniswap", ...result, quote: { ...(result.quote as Record<string, unknown>), provider: "Uniswap" } }, { headers });
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") return fail("Quote request timed out. Try again.", 504);
     if (error instanceof Error && error.message.includes("parseUnits")) return fail("The amount has more decimal places than the token supports.", 400);
