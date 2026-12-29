@@ -1,56 +1,38 @@
 "use client";
 
 import Link from "next/link";
+import { usePrivy, useWallets } from "@privy-io/react-auth";
 import { useState } from "react";
 
-type WalletProvider = { request(args: { method: string; params?: unknown[] }): Promise<unknown> };
-
-const BASE = "0x2105";
 const short = (v: string) => v.slice(0, 6) + "…" + v.slice(-4);
 
 export default function SwapPage() {
-  const [account, setAccount] = useState("");
+  const { ready: privyReady, authenticated, login } = usePrivy();
+  const { wallets, ready: walletsReady } = useWallets();
+  const wallet = wallets.find(item => item.walletClientType !== "privy") ?? wallets[0];
+  const account = wallet?.address ?? "";
   const [asset, setAsset] = useState("CLANKER");
   const [amount, setAmount] = useState("");
-  const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
-  async function connect() {
-    const provider = (window as unknown as { ethereum?: WalletProvider }).ethereum;
-    if (!provider) {
-      setNotice("No injected wallet detected. Open this page in a Base-compatible wallet browser.");
+  function connect() {
+    setNotice("");
+    if (!privyReady || !walletsReady) {
+      setNotice("Wallet options are still loading. Please try again.");
       return;
     }
-    setBusy(true);
-    setNotice("");
-    try {
-      const accounts = await provider.request({ method: "eth_requestAccounts" }) as string[];
-      if (!accounts?.[0]) throw new Error("Wallet did not return an account.");
-      const chain = await window.ethereum.request({ method: "eth_chainId" }) as string;
-      if (chain.toLowerCase() !== BASE) {
-        try {
-          await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BASE }] });
-        } catch (err) {
-          if ((err as { code?: number }).code !== 4902) throw err;
-          await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
-            chainId: BASE, chainName: "Base",
-            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
-            rpcUrls: ["https://mainnet.base.org"], blockExplorerUrls: ["https://basescan.org"]
-          }] });
-        }
-      }
-      setAccount(accounts[0]);
-      setNotice("Wallet connected. Live quotes will be enabled after the official cOHM token and pool are verified.");
-    } catch (err) {
-      setNotice(err instanceof Error ? err.message : "Wallet connection was not completed.");
-    } finally { setBusy(false); }
+    if (!authenticated || !account) {
+      login();
+      return;
+    }
+    setNotice("Wallet connected through Privy. Trading remains locked until the official cOHM contract and Base liquidity pool are verified.");
   }
 
   const valid = Number(amount) > 0 && Number.isFinite(Number(amount));
 
   return <main className="swap-page"><div className="swap-wrap">
     <header className="swap-header">
-      <Link href="/clankohm.html" className="swap-brand"><img src="https://avatarsapi.com/x/ClankOHM?size=400" alt="" /><span>ClankOHM</span></Link>
+      <Link href="/clankohm.html" className="swap-brand"><img src="https://unavatar.io/twitter/ClankOHM" alt="" /><span>ClankOHM</span></Link>
       <nav><Link href="/clankohm.html">Home</Link><Link href="/onchain">Onchain</Link></nav>
     </header>
     <section className="swap-intro"><div className="swap-eyebrow">BASE NETWORK · NON-CUSTODIAL TRADING</div><h1>Swap <em>cOHM.</em></h1><p>Trade through your own wallet. Review the route and transaction details before confirming.</p></section>
@@ -71,8 +53,8 @@ export default function SwapPage() {
         <div className="swap-details">
           <div><span>Rate</span><strong>—</strong></div><div><span>Price impact</span><strong>—</strong></div><div><span>Network fee</span><strong>—</strong></div><div><span>Route</span><strong>Awaiting verified pool</strong></div>
         </div>
-        <button className="swap-main-button" onClick={connect} disabled={busy}>{busy ? "Connecting…" : account ? "Wallet connected" : "Connect wallet"}</button>
-        <p className="swap-wallet-caption">{account ? short(account) : "Coinbase Wallet · MetaMask · Base-compatible wallets"}</p>
+        <button className="swap-main-button" onClick={connect} disabled={!privyReady || !walletsReady || !!account}>{!privyReady || !walletsReady ? "Loading wallets…" : account ? "Wallet connected" : "Connect wallet"}</button>
+        <p className="swap-wallet-caption">{account ? short(account) : "MetaMask · Coinbase Wallet · Rainbow · Other wallets"}</p>
         {notice && <p className="swap-notice" role="status">{notice}</p>}
       </div>
       <aside className="swap-side">
