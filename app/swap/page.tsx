@@ -29,6 +29,7 @@ type QuoteShape = {
   allowance?: { spender?: string; actual?: string } | null;
   route?: unknown[] | null;
   priceImpact?: string | number | null;
+  minBuyAmount?: string | null;
   gasFee?: string;
   [key: string]: unknown;
 };
@@ -352,7 +353,7 @@ export default function SwapPage() {
     <section className="swap-intro">
       <div className="swap-eyebrow">BASE NETWORK · NON-CUSTODIAL SWAPS</div>
       <h1>Base <em>DexSwap.</em></h1>
-      <p>Search Base assets by name, ticker or contract address. Compare a live route, then approve and sign directly in your wallet.</p>
+      <p>Search Base assets by name, ticker or contract address. Compare routes across connected liquidity sources, then approve and sign directly in your wallet.</p>
     </section>
 
     <section className="swap-layout" aria-label="Base token swap">
@@ -397,18 +398,9 @@ export default function SwapPage() {
           {!pickerQuery && <div className="swap-search-state">Try ETH, USDC, DEGEN, BRETT or paste a token address.</div>}
         </div>}
 
-        <div className="swap-controls">
-          <label htmlFor="swap-slippage">Slippage tolerance</label>
-          <select id="swap-slippage" value={slippage} onChange={event => setSlippage(event.target.value)}>
-            <option value="0.1">0.1%</option><option value="0.5">0.5%</option><option value="1">1.0%</option><option value="2">2.0%</option><option value="3">3.0%</option><option value="5">5.0%</option>
-          </select>
-        </div>
+        {quote?.provider !== "0x" && <div className="swap-controls">\n          <label htmlFor="swap-slippage">Slippage tolerance</label>\n          <select id="swap-slippage" value={slippage} onChange={event => setSlippage(event.target.value)}>\n            <option value="0.1">0.1%</option><option value="0.5">0.5%</option><option value="1">1.0%</option><option value="2">2.0%</option><option value="3">3.0%</option><option value="5">5.0%</option>\n          </select>\n        </div>}
 
-        {quote && <div className="swap-quote-details">
-          <div><span>Estimated receive</span><strong>{quoteOutput} {toToken.symbol}</strong></div>
-          <div><span>Route</span><strong>{routeLabel}</strong></div>
-          <div><span>Slippage</span><strong>{slippage}%</strong></div>
-          <div><span>Network</span><strong>Base</strong></div>
+        {quote && <div className="swap-quote-details">\n          <div><span>Estimated receive</span><strong>{quoteOutput} {toToken.symbol}</strong></div>\n          {quote.provider === "0x" && quote.minBuyAmount && <div><span>Minimum received</span><strong>{amountText(quote.minBuyAmount, toToken.decimals)} {toToken.symbol}</strong></div>}\n          <div><span>Route</span><strong>{routeLabel}</strong></div>\n          {quote.provider !== "0x" && <div><span>Slippage</span><strong>{slippage}%</strong></div>}\n          <div><span>Network</span><strong>Base</strong></div>
           {lowLiquidity && <p className="swap-warning">One selected token has less than $5,000 indexed liquidity. Price impact and execution risk may be high.</p>}
         </div>}
 
@@ -421,7 +413,7 @@ export default function SwapPage() {
       </div>
 
       <aside className="swap-side">
-        <div className="swap-side-card"><span className="swap-overline">ROUTE DISCOVERY</span><div className="swap-status-line"><i /> Live quote when available</div><p>Quotes are requested from Uniswap Trading API. A token is tradable only when a valid route and sufficient liquidity are available.</p></div>
+        <div className="swap-side-card"><span className="swap-overline">ROUTE DISCOVERY</span><div className="swap-status-line"><i /> Live quote when available</div><p>Quotes use 0x multi-DEX routing when configured, with Uniswap AMM routing as a fallback. A token is tradable only when a valid route and sufficient liquidity are available.</p></div>
         <div className="swap-side-card"><span className="swap-overline">SUPPORTED ASSETS</span>
           <div className="swap-asset-row"><span className="swap-asset-icon clanker-icon">B</span><div><strong>Base ERC-20 tokens</strong><small>Search by name, symbol or address</small></div></div>
           <div className="swap-asset-row"><span className="swap-asset-icon eth-icon">⌕</span><div><strong>Custom token import</strong><small>Read metadata directly from Base</small></div></div>
