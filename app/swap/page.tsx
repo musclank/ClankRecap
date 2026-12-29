@@ -80,6 +80,24 @@ export default function SwapPage() {
   const [noticeKind, setNoticeKind] = useState<"info" | "error" | "success">("info");
   const [txHash, setTxHash] = useState("");
 
+  useEffect(() => {
+    const requestedToken = new URLSearchParams(window.location.search).get("buy");
+    if (!requestedToken || !isAddress(requestedToken)) return;
+    let active = true;
+    void Promise.all([
+      publicClient.readContract({ address: requestedToken as Address, abi: erc20Abi, functionName: "symbol" }),
+      publicClient.readContract({ address: requestedToken as Address, abi: erc20Abi, functionName: "name" }).catch(() => "Custom token"),
+      publicClient.readContract({ address: requestedToken as Address, abi: erc20Abi, functionName: "decimals" })
+    ]).then(([symbol, name, decimals]) => {
+      if (!active) return;
+      setToToken({ address: requestedToken as Address, symbol, name, decimals: Number(decimals) });
+      notify("cOHM selected as the token to receive. A swap route still depends on available liquidity.");
+    }).catch(() => {
+      if (active) notify("Could not verify the requested token contract on Base.", "error");
+    });
+    return () => { active = false; };
+  }, []);
+
   const connected = Boolean(authenticated && account);
   const quoteOutput = quote?.output?.amount ? amountText(quote.output.amount, toToken.decimals) : "—";
   const lowLiquidity = (fromToken.liquidityUsd ?? 0) > 0 && (fromToken.liquidityUsd ?? 0) < 5000 || (toToken.liquidityUsd ?? 0) > 0 && (toToken.liquidityUsd ?? 0) < 5000;
@@ -351,7 +369,7 @@ export default function SwapPage() {
   return <main className="swap-page"><div className="swap-wrap">
     <header className="swap-header">
       <Link href="/clankohm.html" className="swap-brand"><img src="https://unavatar.io/twitter/ClankOHM" alt="" /><span>ClankOHM</span></Link>
-      <nav><Link href="/clankohm.html">Home</Link><Link href="/onchain">Onchain</Link></nav>
+      <nav><Link href="/clankohm.html">Home</Link><Link href="/onchain">Onchain</Link><Link href="/tokenomics">Tokenomics</Link></nav>
     </header>
 
     <section className="swap-intro">
