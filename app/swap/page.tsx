@@ -31,7 +31,7 @@ type QuoteShape = {
 };
 
 const publicClient = createPublicClient({ chain: base, transport: http("https://mainnet.base.org") });
-const WETH: Token = { address: "0x4200000000000000000000000000000000000006", name: "Wrapped Ether", symbol: "WETH", decimals: 18 };
+const NATIVE_ETH: Token = { address: "0x0000000000000000000000000000000000000000", name: "Ether", symbol: "ETH", decimals: 18 };
 const USDC: Token = { address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", name: "USD Coin", symbol: "USDC", decimals: 6 };
 const erc20Abi = [
   { type: "function", name: "symbol", stateMutability: "view", inputs: [], outputs: [{ type: "string" }] },
@@ -52,7 +52,7 @@ export default function SwapPage() {
   const { wallets, ready: walletsReady } = useWallets();
   const wallet = wallets.find(item => item.walletClientType !== "privy") ?? wallets[0];
   const account = (wallet?.address ?? "") as Address;
-  const [fromToken, setFromToken] = useState<Token>(WETH);
+  const [fromToken, setFromToken] = useState<Token>(NATIVE_ETH);
   const [toToken, setToToken] = useState<Token>(USDC);
   const [amount, setAmount] = useState("");
   const [fromBalance, setFromBalance] = useState("—");
@@ -138,8 +138,12 @@ export default function SwapPage() {
       }
       try {
         const [from, to] = await Promise.all([
-          publicClient.readContract({ address: fromToken.address, abi: erc20Abi, functionName: "balanceOf", args: [account] }),
-          publicClient.readContract({ address: toToken.address, abi: erc20Abi, functionName: "balanceOf", args: [account] })
+          fromToken.address.toLowerCase() === NATIVE_ETH.address
+            ? publicClient.getBalance({ address: account })
+            : publicClient.readContract({ address: fromToken.address, abi: erc20Abi, functionName: "balanceOf", args: [account] }),
+          toToken.address.toLowerCase() === NATIVE_ETH.address
+            ? publicClient.getBalance({ address: account })
+            : publicClient.readContract({ address: toToken.address, abi: erc20Abi, functionName: "balanceOf", args: [account] })
         ]);
         if (!cancelled) {
           setFromBalance(Number(formatUnits(from, fromToken.decimals)).toLocaleString("en-US", { maximumFractionDigits: 6 }));
@@ -274,20 +278,22 @@ export default function SwapPage() {
     setTxHash("");
     try {
       notify("Checking token approval…");
-      const approvalResponse = await fetch("/api/swap/approval", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ walletAddress: account, quote })
-      });
-      const approvalData = await approvalResponse.json() as { approval?: TxRequest | null; cancel?: TxRequest | null; error?: string };
-      if (!approvalResponse.ok) throw new Error(approvalData.error || "Approval check failed.");
-      if (approvalData.cancel) {
-        notify("A previous token allowance must be reset. Confirm the reset in your wallet.");
-        await sendWalletTransaction(approvalData.cancel);
-      }
-      if (approvalData.approval) {
-        notify("Approve token spending in your wallet. This is a separate onchain transaction.");
-        await sendWalletTransaction(approvalData.approval);
+      if (fromToken.address.toLowerCase() !== NATIVE_ETH.address) {
+        const approvalResponse = await fetch("/api/swap/approval", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ walletAddress: account, quote })
+        });
+        const approvalData = await approvalResponse.json() as { approval?: TxRequest | null; cancel?: TxRequest | null; error?: string };
+        if (!approvalResponse.ok) throw new Error(approvalData.error || "Approval check failed.");
+        if (approvalData.cancel) {
+          notify("A previous token allowance must be reset. Confirm the reset in your wallet.");
+          await sendWalletTransaction(approvalData.cancel);
+        }
+        if (approvalData.approval) {
+          notify("Approve token spending in your wallet. This is a separate onchain transaction.");
+          await sendWalletTransaction(approvalData.approval);
+        }
       }
       notify("Building the final swap transaction…");
       const swapResponse = await fetch("/api/swap/transaction", {
@@ -365,7 +371,7 @@ export default function SwapPage() {
           </button>)}
           {searchError && <p className="swap-search-state swap-search-error">{searchError}</p>}
           {isAddress(pickerQuery.trim()) && <button type="button" className="swap-import-button" onClick={() => void importToken(activePicker)} disabled={pickerBusy}>Import token from contract</button>}
-          {!pickerQuery && <div className="swap-search-state">Try WETH, USDC, DEGEN, BRETT or paste a token address.</div>}
+          {!pickerQuery && <div className="swap-search-state">Try ETH, USDC, DEGEN, BRETT or paste a token address.</div>}
         </div>}
 
         <div className="swap-controls">
