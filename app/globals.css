@@ -357,3 +357,32 @@ html,body{background:#f5f8ff;color:#0a0b0d}
 .onchain-social-link:hover{color:var(--oc-blue)}
 @media(max-width:900px){.onchain-bento-grid{grid-template-columns:1fr}.base-lookup-section,.token-discovery-section{grid-column:1;grid-row:auto}.token-discovery-section{grid-row:2}.onchain-token-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.onchain-shell{padding:0 14px!important}.onchain-shell>.topbar{height:64px}.onchain-shell .brand{font-size:14px}.onchain-shell .brand-logo{width:30px;height:30px}.onchain-shell .topnav{gap:14px}.onchain-shell .topnav a{font-size:10px}.onchain-hero{padding:42px 0 25px}.onchain-hero h1{font-size:43px}.onchain-hero>p{font-size:12px}.onchain-bento-grid{gap:12px}.onchain-section{padding:14px;border-radius:10px}.onchain-heading h2{font-size:20px}.onchain-search{gap:6px}.onchain-search input{height:41px;font-size:10px;padding:0 9px}.onchain-primary,.onchain-secondary{min-height:41px;padding:0 11px;font-size:10px}.onchain-token-grid{grid-template-columns:1fr}.onchain-token-top{gap:8px}.onchain-token-top h3{font-size:11px}.onchain-external{font-size:8px;padding:5px 6px}.onchain-disclaimer{margin-top:14px;padding:13px}.onchain-shell .home-footer{align-items:flex-start;justify-content:flex-start;gap:12px}.onchain-shell .home-footer>span{font-size:7px}}
+
+
+/* cOHM deployed-token surfaces */
+.official-token-slot{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;width:100%;height:auto;min-height:112px;margin:0 0 19px;padding:13px 15px;border:1px solid #cbd9f4;border-radius:9px;background:linear-gradient(110deg,#edf3ff,#fff);cursor:pointer;text-decoration:none;transition:border-color .18s,transform .18s}
+.official-token-slot:hover{border-color:#557be5;transform:translateY(-1px)}
+.official-token-label{color:#7184aa;font:8px 'DM Mono',monospace;letter-spacing:.12em}
+.official-token-slot strong{color:#152c60;font:800 23px 'Manrope',sans-serif}
+.official-token-address{max-width:100%;color:#667897;font:9px 'DM Mono',monospace;overflow-wrap:anywhere}
+.official-token-link{color:#0000cc;font-size:10px;font-weight:700}
+.tok-contract-inline{display:grid;gap:7px;margin-top:15px;padding-top:13px;border-top:1px solid #e5ebf6}
+.tok-contract-inline>span{color:#8290a8;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.tok-contract-inline code{color:#31466d;font:9px 'DM Mono',monospace;overflow-wrap:anywhere}
+.tok-contract-inline a,.tok-launch-actions a{color:#0000cc;font-size:10px;font-weight:700;text-decoration:none}
+.tok-launch-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.tok-launch-actions a{padding:8px 11px;border:1px solid #d8e2f4;border-radius:6px;background:#f7f9ff}
+.tok-launch-actions a:last-child{background:#0000d5;border-color:#0000d5;color:#fff}
+.cl-token-launch{display:grid;grid-template-columns:1fr;gap:15px;margin:0 0 55px;padding:21px;border:1px solid #263b56;border-radius:12px;background:linear-gradient(115deg,#0c1d31,#101a2a);box-shadow:0 18px 55px #0002}
+.cl-token-launch-identity{display:flex;align-items:center;gap:13px}
+.cl-token-launch-identity>img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid #5475a0}
+.cl-token-launch-identity span{color:#86b9ef;font:9px var(--mono);letter-spacing:.12em}
+.cl-token-launch-identity h2{margin:4px 0;color:#f0f5ff;font:700 20px var(--head)}
+.cl-token-launch-identity h2 b{color:#7db9f3}
+.cl-token-launch-identity small{color:#a6b5c8;font-size:11px}
+.cl-token-launch>code{display:block;padding:10px 12px;border:1px solid #263b56;border-radius:6px;background:#091525;color:#b8cde7;font:10px var(--mono);overflow-wrap:anywhere}
+.cl-token-launch-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cl-token-launch-actions a{padding:9px 12px;border:1px solid #36506f;border-radius:5px;color:#d9eaff;font-size:11px;text-decoration:none}
+.cl-token-launch-actions a:nth-child(2){background:#154c9b;border-color:#2c69bd;color:#fff}
+.cl-token-launch-actions a:hover{border-color:#7db9f3}
+@media(max-width:640px){.cl-token-launch{padding:16px;margin-bottom:38px}.cl-token-launch-identity h2{font-size:18px}.cl-token-launch-actions a{flex:1;text-align:center}.official-token-slot{min-height:108px}.tok-launch-actions a{flex:1;text-align:center}.tok-detail-table>div{align-items:flex-start;flex-direction:column;gap:6px}.tok-detail-table b{text-align:left}}
