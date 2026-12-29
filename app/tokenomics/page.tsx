@@ -65,6 +65,9 @@ export default function TokenomicsPage() {
           <div className="tok-distribution">
             <div className="tok-distribution-icon">◎</div><div><b>Public distribution</b><p>The planned supply is intended for public distribution through Clanker launch mechanics, with no hidden team allocation.</p></div><span className="tok-distribution-value">1B cOHM</span>
           </div>
+          <div className="tok-distribution">
+            <div className="tok-distribution-icon">⇄</div><div><b>Planned liquidity pairing · Clanker token</b><p>cOHM is planned to be paired with a Clanker ecosystem token on Base. Pair asset contract: 0x1bc0c42215582d5A085795f4baDbaC3ff36d1Bcb. The final pool and paired-asset configuration will be verified at launch.</p></div><span className="tok-distribution-value">BASE PAIR</span>
+          </div>
         </section>
 
         <section className="tok-section tok-live-section">
