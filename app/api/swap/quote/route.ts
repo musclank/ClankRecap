@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     if (!Number.isFinite(slippage) || slippage < 0.1 || slippage > 5) return fail("Slippage must be between 0.1% and 5%.", 400);
 
     const baseUnits = parseUnits(amount, decimalsIn);
-    if (baseUnits <= 0n) return fail("The amount is too small for this token.", 400);
+    if (baseUnits <= BigInt(0)) return fail("The amount is too small for this token.", 400);
 
     const native = "0x0000000000000000000000000000000000000000";
     const zeroExNative = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
