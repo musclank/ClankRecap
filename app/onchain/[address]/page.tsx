@@ -125,7 +125,7 @@ export default function TokenDetailPage({ params }: { params: Promise<{ address:
         <Link className="brand" href="/"><img className="brand-logo" src="https://unavatar.io/twitter/ClankOHM" alt="" width="32" height="32"/><span>ClankOHM</span></Link>
         <nav className="topnav"><Link href="/onchain">Onchain</Link><Link href="/">Home</Link><a href="https://x.com/ClankOHM" target="_blank" rel="noopener noreferrer">X / Twitter</a></nav>
       </header>
-      <div className="token-detail-back"><Link href="/onchain">← Back to Onchain</Link><span>BASE MAINNET · CHAIN ID 8453</span></div>
+      <div className="token-detail-back"><span>BASE MAINNET · CHAIN ID 8453</span></div>
       {loading ? <div className="token-detail-empty">Loading token intelligence…</div> : error ? <div className="onchain-error" role="alert">{error}</div> : <>
         <section className="token-detail-hero">
           <span className="kicker">CLANKER TOKEN PROFILE</span>
