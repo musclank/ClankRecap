@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import "./globals.css";
-import PrivyAppProvider from "@/components/privy-app-provider";
+import PrivyClientBoundary from "@/components/privy-client-boundary";
 
 export const metadata: Metadata = {
   title: { default: "ClankOHM — Verified agents for Clanker and stock tokens", template: "%s | ClankOHM" },
@@ -21,5 +21,5 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     const { env } = getCloudflareContext();
     privyAppId = (env as unknown as RuntimeEnv).NEXT_PUBLIC_PRIVY_APP_ID || privyAppId;
   } catch { /* Local builds can use the public environment variable. */ }
-  return <html lang="en"><body><PrivyAppProvider appId={privyAppId}>{children}</PrivyAppProvider></body></html>;
+  return <html lang="en"><body><PrivyClientBoundary appId={privyAppId}>{children}</PrivyClientBoundary></body></html>;
 }
