@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { usePrivy, useWallets } from "@privy-io/react-auth";
-import { createPublicClient, formatUnits, http, isAddress, parseUnits, type Address } from "viem";
+import { createPublicClient, formatUnits, http, isAddress, type Address } from "viem";
 import { base } from "viem/chains";
 
 type Token = {
