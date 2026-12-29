@@ -47,8 +47,12 @@ const erc20Abi = [
 const short = (value: string) => value ? value.slice(0, 6) + "…" + value.slice(-4) : "";
 const money = (value?: number | null) => value == null || !Number.isFinite(value) ? "—" : value >= 1_000_000 ? "$" + (value / 1_000_000).toFixed(2) + "M" : value >= 1_000 ? "$" + (value / 1_000).toFixed(1) + "K" : "$" + value.toFixed(2);
 const amountText = (value: string, decimals: number) => {
-  try { return Number(formatUnits(BigInt(value), decimals)).toLocaleString("en-US", { maximumFractionDigits: 6 }); }
-  catch { return "—"; }
+  try {
+    const [whole, fraction = ""] = formatUnits(BigInt(value), decimals).split(".");
+    const grouped = BigInt(whole).toLocaleString("en-US");
+    const trimmed = fraction.slice(0, 6).replace(/0+$/, "");
+    return trimmed ? grouped + "." + trimmed : grouped;
+  } catch { return "—"; }
 };
 
 export default function SwapPage() {
