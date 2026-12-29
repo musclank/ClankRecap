@@ -262,3 +262,5 @@ html,body{background:#f5f8ff;color:#0a0b0d}
 .swap-wallet-caption{line-height:1.7}
 .swap-main-button:focus-visible,.swap-token-select:focus-visible,.swap-direction button:focus-visible,.swap-picker button:focus-visible{outline:2px solid #0000ff;outline-offset:2px}
 @media(max-width:480px){.swap-picker{padding:11px}.swap-token-select{min-height:39px;padding:0 9px;font-size:11px}.swap-controls{margin:13px 1px}.swap-result{gap:8px}.swap-result-icon{width:29px;height:29px}}
+
+.swap-direction button{width:28px;height:28px;display:grid;place-items:center;border:1px solid #d8e3f5;border-radius:50%;background:#fff;color:#0000ff;font-size:16px;cursor:pointer}.swap-direction button:hover{border-color:#0000ff;background:#f5f8ff}
