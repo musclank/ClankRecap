@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { usePrivy, useWallets } from "@privy-io/react-auth";
 
+type WalletId = "metamask" | "coinbase_wallet" | "rainbow" | "wallet_connect";
+
 type WalletChoice = {
-  id: string;
+  id: WalletId;
   name: string;
   mark: string;
   className: string;
@@ -22,7 +24,7 @@ export default function PrivyLogin() {
   const [connecting, setConnecting] = useState<string | null>(null);
   const [error, setError] = useState("");
 
-  const chooseWallet = async (walletId: string) => {
+  const chooseWallet = async (walletId: WalletId) => {
     setError("");
     setConnecting(walletId);
     try {
