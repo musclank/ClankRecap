@@ -5,7 +5,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 async function getLogoDataUrl() {
-  const response = await fetch("https://iili.io/rZF8K29B.png");
+  const response = await fetch("https://unavatar.io/x/ClankOHM");
   if (!response.ok) throw new Error("Unable to load the official ClankOHM logo");
   const bytes = new Uint8Array(await response.arrayBuffer());
   let binary = "";
