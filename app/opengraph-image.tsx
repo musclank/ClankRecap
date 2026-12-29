@@ -18,7 +18,7 @@ export default function OpenGraphImage() {
         <div style={{ marginLeft: 12, border: "1px solid #d8dcff", borderRadius: 30, padding: "9px 18px", color: "#0000cc", fontSize: 17 }}>BASE ECOSYSTEM</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 22, maxWidth: 900, zIndex: 1 }}>
-        <div style={{ fontSize: 68, lineHeight: 1.08, fontWeight: 750, letterSpacing: -3 }}>Verified agents.<br/>Clear onchain intelligence.</div>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 68, lineHeight: 1.08, fontWeight: 750, letterSpacing: -3 }}><div>Verified agents.</div><div>Clear onchain intelligence.</div></div>
         <div style={{ fontSize: 27, color: "#555d78" }}>Clanker token intelligence and AI workspace on Base.</div>
       </div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", zIndex: 1, fontSize: 19, color: "#5d6480" }}>
