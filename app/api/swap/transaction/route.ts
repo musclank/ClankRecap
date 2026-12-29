@@ -24,8 +24,7 @@ export async function POST(request: Request) {
     const q = quote as Record<string, unknown>;
     const input = q.input as Record<string, unknown> | undefined;
     const output = q.output as Record<string, unknown> | undefined;
-    const swapper = typeof q.swapper === "string" ? q.swapper : "";
-    if (!isAddress(swapper) || !isAddress(String(input?.token ?? "")) || !isAddress(String(output?.token ?? ""))) return fail("The quote is invalid. Request a fresh quote.", 400);
+    if (!isAddress(String(input?.token ?? "")) || !isAddress(String(output?.token ?? ""))) return fail("The quote is invalid. Request a fresh quote.", 400);
 
     const upstream = await fetch("https://trade-api.gateway.uniswap.org/v1/swap", {
       method: "POST",
