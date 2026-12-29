@@ -15,6 +15,9 @@ function fail(error: string, status: number) {
 export async function POST(request: Request) {
   try {
     const env = getCloudflareContext().env as unknown as Env;
+    // Cloudflare secrets are exposed as Worker bindings; OpenNext/Node compatibility may also expose them on process.env.
+    const zeroExApiKey = env.ZERO_EX_API_KEY || process.env.ZERO_EX_API_KEY;
+    const uniswapApiKey = env.UNISWAP_API_KEY || process.env.UNISWAP_API_KEY;
     const clientIp = request.headers.get("cf-connecting-ip");
     if (!env.CLANKRECAP_ONCHAIN_LIMITER || !clientIp) return fail("Quote protection is not configured.", 503);
     const limited = await env.CLANKRECAP_ONCHAIN_LIMITER.limit({ key: `swap-quote:${clientIp}` });
@@ -38,7 +41,7 @@ export async function POST(request: Request) {
 
     const native = "0x0000000000000000000000000000000000000000";
     const zeroExNative = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
-    if (env.ZERO_EX_API_KEY) {
+    if (zeroExApiKey) {
       const params = new URLSearchParams({
         chainId: "8453",
         sellToken: tokenIn.toLowerCase() === native ? zeroExNative : tokenIn,
@@ -47,7 +50,7 @@ export async function POST(request: Request) {
         taker: swapper
       });
       const zeroEx = await fetch("https://api.0x.org/swap/allowance-holder/quote?" + params.toString(), {
-        headers: { "0x-api-key": env.ZERO_EX_API_KEY, "0x-version": "v2", Accept: "application/json" },
+        headers: { "0x-api-key": zeroExApiKey, "0x-version": "v2", Accept: "application/json" },
         signal: AbortSignal.timeout(12_000)
       });
       if (zeroEx.ok) {
@@ -81,11 +84,11 @@ export async function POST(request: Request) {
       }
     }
 
-    if (!env.UNISWAP_API_KEY) return fail(env.ZERO_EX_API_KEY ? "0x could not find an executable route for this pair. Try another token pair or configure UNISWAP_API_KEY as a fallback." : "No swap aggregator is configured. Add ZERO_EX_API_KEY or UNISWAP_API_KEY to Cloudflare Worker secrets.", 503);
+    if (!uniswapApiKey) return fail(zeroExApiKey ? "0x could not find an executable route for this pair. Try another token pair or configure UNISWAP_API_KEY as a fallback." : "No swap aggregator is configured. Add ZERO_EX_API_KEY or UNISWAP_API_KEY to Cloudflare Worker secrets.", 503);
     const upstream = await fetch("https://trade-api.gateway.uniswap.org/v1/quote", {
       method: "POST",
       headers: {
-        "x-api-key": env.UNISWAP_API_KEY,
+        "x-api-key": uniswapApiKey,
         "Content-Type": "application/json",
         Accept: "application/json",
         "x-universal-router-version": "2.1.2",
