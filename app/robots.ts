@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+const baseUrl = "https://clankohm.xyz";
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
@@ -7,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/api/"]
     },
-    sitemap: "https://clank-recap.vercel.app/sitemap.xml",
-    host: "https://clank-recap.vercel.app"
+    sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl
   };
 }
