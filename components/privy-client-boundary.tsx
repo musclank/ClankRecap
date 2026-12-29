@@ -8,7 +8,7 @@ type ProviderComponent = ComponentType<ProviderProps>;
 
 export default function PrivyClientBoundary({ appId, children }: ProviderProps) {
   const pathname = usePathname();
-  const needsPrivy = pathname === "/login" || pathname.startsWith("/login/") || pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  const needsPrivy = pathname === "/login" || pathname.startsWith("/login/") || pathname === "/dashboard" || pathname.startsWith("/dashboard/") || pathname === "/swap" || pathname.startsWith("/swap/");
   const [Provider, setProvider] = useState<ProviderComponent | null>(null);
 
   useEffect(() => {
