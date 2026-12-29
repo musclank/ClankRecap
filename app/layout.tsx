@@ -7,8 +7,9 @@ export const metadata: Metadata = {
   title: { default: "ClankOHM — Verified agents for Clanker and stock tokens", template: "%s | ClankOHM" },
   description: "Verified agents for Clanker and stock tokens on Base. Asset-bound answers, public checks, and inspectable receipts.",
   applicationName: "ClankOHM",
-  metadataBase: new URL("https://clankrecap.papahjahat9999.workers.dev"),
-  openGraph: { title: "ClankOHM — Verified agents on Base", description: "Give your token an agent that shows its work.", siteName: "ClankOHM", type: "website" },
+  metadataBase: new URL("https://clankohm.xyz"),
+  openGraph: { title: "ClankOHM — Verified agents on Base", description: "Give your token an agent that shows its work.", siteName: "ClankOHM", type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image", title: "ClankOHM — Verified agents on Base", description: "Clanker token intelligence and AI workspace on Base." },
   robots: { index: true, follow: true },
 };
 export const viewport: Viewport = { themeColor: "#f5f8ff", colorScheme: "light" };
