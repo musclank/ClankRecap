@@ -91,9 +91,13 @@ export default function SwapPage() {
     ]).then(([symbol, name, decimals]) => {
       if (!active) return;
       setToToken({ address: requestedToken as Address, symbol, name, decimals: Number(decimals) });
-      notify("cOHM selected as the token to receive. A swap route still depends on available liquidity.");
+      setNotice("cOHM selected as the token to receive. A swap route still depends on available liquidity.");
+      setNoticeKind("info");
     }).catch(() => {
-      if (active) notify("Could not verify the requested token contract on Base.", "error");
+      if (active) {
+        setNotice("Could not verify the requested token contract on Base.");
+        setNoticeKind("error");
+      }
     });
     return () => { active = false; };
   }, []);
